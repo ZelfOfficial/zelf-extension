@@ -1,0 +1,53 @@
+<main class="workspace" *transloco="let t">
+    <header><div><p class="eyebrow">Zelf Secur</p><h1>{{ t('enterprise.title') }}</h1></div><button *ngIf="api.keys" (click)="lock()">{{ t('enterprise.lock') }}</button></header>
+    <p role="alert" *ngIf="error" class="error">{{ error }}</p>
+    <p role="status" *ngIf="notice">{{ notice }}</p>
+    <p role="status" *ngIf="busy">{{ t('enterprise.working') }}</p>
+    <section *ngIf="!api.keys" class="setup">
+        <h2>{{ t('enterprise.unlock') }}</h2><p>{{ t('enterprise.local_key_help') }}</p>
+        <form (ngSubmit)="unlock()"><label>{{ t('enterprise.local_password') }}<input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" minlength="12" required /></label>
+        <button class="primary" [disabled]="busy || password.length < 12">{{ t('enterprise.unlock') }}</button></form>
+        <label class="secondary">{{ t('enterprise.restore') }}<input type="file" accept="application/json" (change)="restore($event)" /></label>
+    </section>
+    <ng-container *ngIf="api.keys">
+        <div class="toolbar"><button (click)="exportIdentity()">{{ t('enterprise.share_identity') }}</button><button (click)="exportBackup()">{{ t('enterprise.backup') }}</button></div>
+        <div class="workspace-layout">
+            <aside><h2>{{ t('enterprise.organizations') }}</h2>
+                <button class="list-button" *ngFor="let org of organizations" [class.active]="selected?._id === org._id" (click)="select(org)" [disabled]="busy">{{ org.name }}<small>{{ org.membership.role }}</small></button><ng-container *ngFor="let org of organizations"><button *ngIf="org.successor === api.owner" (click)="recover(org)" [disabled]="busy">{{ t('enterprise.recover') }}: {{ org.name }}</button></ng-container>
+                <form (ngSubmit)="create()"><label>{{ t('enterprise.new_organization') }}<input name="name" [(ngModel)]="name" maxlength="120" required /></label><button [disabled]="busy || !name.trim()">{{ t('enterprise.create') }}</button></form>
+            </aside>
+            <section *ngIf="selected" class="main-panel">
+                <h2>{{ selected.name }}</h2>
+                <nav class="tabs" aria-label="Enterprise"><button *ngFor="let section of ['members', 'vault', 'mailboxes', 'recovery']" [class.active]="tab === section" (click)="tab = section">{{ t('enterprise.' + section) }}</button></nav>
+                <ng-container *ngIf="tab === 'members'">
+                    <div class="table-wrap"><table><thead><tr><th>{{ t('enterprise.member') }}</th><th>{{ t('enterprise.role') }}</th><th>{{ t('enterprise.status') }}</th><th></th></tr></thead><tbody><tr *ngFor="let member of selected.members"><td>{{ member.zelfName }}</td><td>{{ member.role }}</td><td>{{ member.status }}</td><td><button *ngIf="member.role !== 'owner' && member.status === 'active' && selected.membership.role !== 'member'" (click)="revoke(member)" [disabled]="busy">{{ t('enterprise.revoke') }}</button></td></tr></tbody></table></div>
+                    <form *ngIf="selected.membership.role !== 'member'" (ngSubmit)="grant()"><h3>{{ t('enterprise.add_member') }}</h3><label>{{ t('enterprise.identity') }}<textarea name="identity" [(ngModel)]="identity" rows="3" required></textarea></label><label>{{ t('enterprise.role') }}<select name="role" [(ngModel)]="role"><option value="member">{{ t('enterprise.member') }}</option><option value="admin" *ngIf="selected.membership.role === 'owner'">{{ t('enterprise.admin') }}</option></select></label><button class="primary" [disabled]="busy || !identity">{{ t('enterprise.grant') }}</button></form>
+                    <p class="muted">{{ t('enterprise.revocation_help') }}</p><button *ngIf="selected.membership.role !== 'member'" (click)="reshare()" [disabled]="busy">{{ t('enterprise.reshare') }}</button>
+                </ng-container>
+                <ng-container *ngIf="tab === 'vault'">
+                    <p class="muted">{{ t('enterprise.vault_help') }}</p>
+                    <div class="entry" *ngFor="let entry of entries"><div><strong>{{ entry.title }}</strong><small>{{ entry.type }}</small></div><button (click)="open(entry)" [disabled]="busy">{{ t('enterprise.open') }}</button><button (click)="remove(entry)" [disabled]="busy">{{ t('enterprise.delete') }}</button><dl *ngIf="opened?.id === entry._id"><dt>{{ t('enterprise.username') }}</dt><dd>{{ opened?.value.username }}</dd><dt *ngIf="opened?.value.type === 'zotp'">2FA</dt><dd class="secret" *ngIf="opened?.value.type === 'zotp'">{{ code }}</dd><dt>{{ t('enterprise.secret') }}</dt><dd class="secret">{{ opened?.value.secret }}</dd><dt>{{ t('enterprise.website') }}</dt><dd>{{ opened?.value.website }}</dd></dl></div>
+                    <p *ngIf="!entries.length">{{ t('enterprise.empty_vault') }}</p>
+                    <form (ngSubmit)="save()"><h3>{{ t('enterprise.add_entry') }}</h3><label>{{ t('enterprise.type') }}<select name="type" [(ngModel)]="type"><option value="password">{{ t('enterprise.password') }}</option><option value="zotp">2FA</option></select></label><label>{{ t('enterprise.name') }}<input name="title" [(ngModel)]="title" maxlength="160" required /></label><label>{{ t('enterprise.username') }}<input name="username" [(ngModel)]="username" autocomplete="off" /></label><label>{{ t('enterprise.secret') }}<input name="secret" type="password" [(ngModel)]="secret" autocomplete="new-password" required /></label><ng-container *ngIf="type === 'zotp'"><label>{{ t('enterprise.period') }}<select name="period" [(ngModel)]="period"><option [ngValue]="30">30</option><option [ngValue]="60">60</option></select></label><label>{{ t('enterprise.digits') }}<select name="digits" [(ngModel)]="digits"><option [ngValue]="6">6</option><option [ngValue]="8">8</option></select></label><label>{{ t('enterprise.algorithm') }}<select name="algorithm" [(ngModel)]="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label></ng-container><label>{{ t('enterprise.website') }}<input name="website" [(ngModel)]="website" /></label><button class="primary" [disabled]="busy || !secret || !title">{{ t('enterprise.save') }}</button></form>
+                </ng-container>
+                <ng-container *ngIf="tab === 'mailboxes'">
+                    <p class="muted">{{ t('enterprise.mail_help') }}</p>
+                    <ng-container *ngIf="selected.membership.role !== 'member'">
+                        <div class="entry" *ngFor="let mailbox of mailboxes"><div><strong>{{ mailbox.address }}</strong><small>{{ mailbox.zelfName }} · {{ mailbox.state }}</small></div><button *ngIf="mailbox.state !== 'revoked' && mailbox.accountId" (click)="revokeMailbox(mailbox)" [disabled]="busy">{{ t('enterprise.revoke') }}</button></div>
+                        <form (ngSubmit)="createMailbox()"><label>{{ t('enterprise.mail_local_part') }}<input name="mailLocalPart" [(ngModel)]="mailLocalPart" pattern="[a-z0-9][a-z0-9._-]{0,63}" required /></label><label>{{ t('enterprise.member') }}<select name="mailMember" [(ngModel)]="mailMember" required><ng-container *ngFor="let member of selected.members"><option *ngIf="member.status === 'active'" [value]="member.zelfName">{{ member.zelfName }}</option></ng-container></select></label><label>{{ t('enterprise.mail_public_key') }}<textarea name="mailPublicKey" [(ngModel)]="mailPublicKey" rows="4" required></textarea></label><label>{{ t('enterprise.mail_password') }}<input name="mailPassword" type="password" [(ngModel)]="mailPassword" autocomplete="new-password" minlength="16" required /></label><button class="primary" [disabled]="busy || !mailMember || !mailPublicKey || mailPassword.length < 16">{{ t('enterprise.create') }}</button></form>
+                    </ng-container>
+                </ng-container>
+                <ng-container *ngIf="tab === 'recovery'">
+                    <p>{{ t('enterprise.last_check_in') }}: {{ selected.lastCheckIn | date:'medium' }}</p>
+                    <p>{{ t('enterprise.recovery_help') }}</p>
+                    <ng-container *ngIf="selected.membership.role === 'owner'">
+                        <button (click)="checkIn()" [disabled]="busy">{{ t('enterprise.check_in') }}</button>
+                        <form (ngSubmit)="saveRecovery()"><label>{{ t('enterprise.successor') }}<select name="successor" [(ngModel)]="successor"><option value="">{{ t('enterprise.no_successor') }}</option><ng-container *ngFor="let member of selected.members"><option *ngIf="member.role === 'admin' && member.status === 'active'" [value]="member.zelfName">{{ member.zelfName }}</option></ng-container></select></label><label>{{ t('enterprise.inactivity') }}<select name="days" [(ngModel)]="recoveryDays"><option *ngFor="let days of [30,60,90,180,365]" [value]="days">{{ days }}</option></select></label><button [disabled]="busy">{{ t('enterprise.save') }}</button></form>
+                    </ng-container>
+                    <h3>{{ t('enterprise.activity') }}</h3><ul class="activity"><li *ngFor="let event of selected.audit"><time>{{ event.createdAt | date:'short' }}</time> {{ event.actor }} — {{ event.action }}</li></ul>
+                </ng-container>
+            </section>
+            <section *ngIf="!selected" class="empty"><h2>{{ t('enterprise.select_organization') }}</h2><p>{{ t('enterprise.scope') }}</p></section>
+        </div>
+    </ng-container>
+</main>

@@ -75,6 +75,8 @@
 
     <!-- State 2: Preview -->
     <div *ngIf="state === 'preview'" class="privy-modal__content">
+        <p role="note">{{ t('zelf_keys.vault.import_plan_access') }}</p>
+        <p *ngFor="let error of parseErrors" role="alert">{{ error }}</p>
         <!-- Provider Detection Bar -->
         <div class="privy-modal__meta-row">
             <span class="privy-modal__detected-pill">

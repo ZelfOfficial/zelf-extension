@@ -57,6 +57,8 @@ export class FooterNavigationService {
             iconUrl: "assets/icons/settings_icon.svg", // I might need to make sure this icon exists or use a material icon or fallback
             route: "/settings",
         },
+        { id: "zmail", labelKey: "common.zmail", iconUrl: "assets/icons/zmail.svg", route: "/zmail" },
+        { id: "secur-enterprise", labelKey: "common.enterprise", iconUrl: "assets/icons/enterprise.svg", route: "/secur-enterprise" },
     ];
 
     public activeDestination$: Observable<FooterNavDestination>;
@@ -92,7 +94,7 @@ export class FooterNavigationService {
     public getActiveDestination(url: string): FooterNavDestination {
         // Find matching destination or fallback to home
         const active = this.destinations.find(d => this.isActive(url, d.id));
-        return active || this.destinations[0];
+        return active || this.destinations.find(d => d.id === "home")!;
     }
 
     public async navigate(destinationId: string): Promise<boolean> {
@@ -104,7 +106,7 @@ export class FooterNavigationService {
     }
 
     /** Order for the full-page apps hub (Figma "ZELF App 3.0" full menu, #29). zChats, zSignals and zAI are retired. */
-    private readonly _hubDestinationIds: string[] = ["home", "wallet", "zelf-keys", "zelf-authenticator", "legacy", "manage-domains"];
+    private readonly _hubDestinationIds: string[] = ["home", "wallet", "zelf-keys", "zelf-authenticator", "legacy", "manage-domains", "zmail", "secur-enterprise"];
 
     public getHubDestinations(): FooterNavDestination[] {
         return this._hubDestinationIds

@@ -24,6 +24,7 @@ export interface StorePasswordRequest {
 
 /** Per-item payload for bulk password store (auth fields live on the parent request). */
 export interface StorePasswordBulkItem {
+    clientId?: string;
     website: string;
     username: string;
     password: string;
@@ -35,6 +36,8 @@ export interface StorePasswordBulkItem {
 
 /** Bulk store request: one face + masterPassword + encrypted password rows. */
 export interface StorePasswordsBulkRequest {
+    migration?: boolean;
+    importId?: string;
     faceBase64: string;
     masterPassword?: string;
     passwords: StorePasswordBulkItem[];

@@ -25,6 +25,7 @@ import {
 } from "../../shared/biometrics-bottom-sheet/biometrics-bottom-sheet.component";
 
 interface ZelfKeyPasswordRecord {
+    imported?: boolean;
     id: string;
     url: string;
     zelfProof: string;
@@ -188,7 +189,7 @@ export class ZelfKeysPasswordDetailComponent extends CopyToClipboardBase impleme
 
     private async _ensureItemProofReady(): Promise<boolean> {
         if (!this.zelfKeyPasswordRecord) return false;
-        if (this.zelfKeyPasswordRecord.zelfProof?.trim()) return true;
+        if (!this.zelfKeyPasswordRecord.imported && this.zelfKeyPasswordRecord.zelfProof?.trim()) return true;
 
         this.hydratingProof = true;
         this._changeDetectorRef.detectChanges();

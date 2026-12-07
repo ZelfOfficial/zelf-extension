@@ -61,7 +61,7 @@ export const FACE_ALLOWED_BY_ACTION: Record<string, readonly string[]> = {
         "protection",
         "defaultProtection"
     ),
-    "store-passwords-bulk": withCommon("passwords", "protection"),
+    "store-passwords-bulk": withCommon("passwords", "protection", "migration", "importId"),
     "purchase-slot": withCommon("kind", "idempotencyKey"),
     "store-zotp": withCommon(
         "username",

@@ -535,7 +535,8 @@ export class VaultImportService {
         credentials: ImportableCredential[],
         faceBase64: string,
         masterPassword?: string,
-        onProgress?: (progress: ImportBatchProgress) => void
+        onProgress?: (progress: ImportBatchProgress) => void,
+        migration?: { importId: string; nextFace: () => Promise<string> }
     ): Promise<ImportBatchResult> {
         const wallet = await this._walletService.getCurrentWallet();
         if (!wallet?.zelfProof) {
@@ -555,6 +556,8 @@ export class VaultImportService {
 
         for (let batchStart = 0; batchStart < total; batchStart += this.bulkPasswordsMaxBatchSize) {
             const batch = selected.slice(batchStart, batchStart + this.bulkPasswordsMaxBatchSize);
+            // The replay gate intentionally requires a fresh capture for each request.
+            if (migration && batchStart > 0) faceBase64 = await migration.nextFace();
             const passwords: StorePasswordBulkItem[] = [];
 
             for (let i = 0; i < batch.length; i++) {
@@ -565,7 +568,7 @@ export class VaultImportService {
                 }
 
                 const encryptedPassword = await this._httpWrapperService.encryptMessage(cred.password || "");
-                passwords.push(this._buildBulkPasswordItem(cred, encryptedPassword));
+                passwords.push({ ...this._buildBulkPasswordItem(cred, encryptedPassword), ...(migration ? { clientId: cred.id } : {}) });
             }
 
             if (onProgress) {
@@ -576,6 +579,7 @@ export class VaultImportService {
                 faceBase64,
                 masterPassword: wallet.hasPassword ? masterPassword : undefined,
                 passwords,
+                ...(migration ? { migration: true, importId: migration.importId } : {}),
             });
 
             const batchResult = this._parseBulkStoreResponse(batch, response);
@@ -629,26 +633,24 @@ export class VaultImportService {
         response: { data?: { success?: unknown[]; failed?: unknown[]; successCount?: number; failedCount?: number } }
     ): ImportBatchResult {
         const data = response?.data;
+        const successRows = Array.isArray(data?.success) ? data.success : [];
         const failedRows = Array.isArray(data?.failed) ? data.failed : [];
-        const failed: { credential: ImportableCredential; error: string }[] = [];
-
-        failedRows.forEach((row: any) => {
-            const cred = batch[row?.index];
-            if (!cred) return;
-
-            failed.push({
-                credential: cred,
-                error: row?.message || row?.error || row?.code || "Storage failed",
-            });
-        });
-
-        const succeeded =
-            typeof data?.successCount === "number"
-                ? data.successCount
-                : Array.isArray(data?.success)
-                  ? data.success.length
-                  : batch.length - failed.length;
-
+        const accepted = new Set<number>();
+        for (const row of successRows as any[]) {
+            if (Number.isInteger(row?.index) && row.index >= 0 && row.index < batch.length) accepted.add(row.index);
+        }
+        const failures = new Map<number, string>();
+        for (const row of failedRows as any[]) {
+            if (Number.isInteger(row?.index) && row.index >= 0 && row.index < batch.length) {
+                accepted.delete(row.index);
+                failures.set(row.index, row.message || row.error || row.code || "Storage failed");
+            }
+        }
+        // Never infer success from missing results or a count: preserve uncertain rows for retry.
+        const failed = batch.flatMap((credential, index) => accepted.has(index) ? [] : [{
+            credential, error: failures.get(index) || "The server did not confirm this password. Retry the import.",
+        }]);
+        const succeeded = accepted.size;
         return { succeeded, failed };
     }
 }

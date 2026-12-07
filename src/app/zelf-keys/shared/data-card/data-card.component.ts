@@ -4,6 +4,7 @@ import { TranslocoService } from "@jsverse/transloco";
 import { ZelfKeysService } from "app/services/zelf-keys.service";
 
 export interface DataCardItem {
+    locked?: boolean;
     category?: string;
     description?: string;
     id?: string;
@@ -27,7 +28,7 @@ export interface DataCardItem {
     standalone: true,
     imports: [CommonModule],
     template: `
-        <div class="data-card" (click)="onCardClick()">
+        <div class="data-card" role="button" tabindex="0" (click)="onCardClick()" (keydown.enter)="onCardClick()" (keydown.space)="$event.preventDefault(); onCardClick()">
             <div class="data-card__title-row">
                 <span class="material-symbols-outlined data-card__icon">{{ getIcon() }}</span>
                 <h4 class="data-card__title">{{ getTitle() }}</h4>
@@ -39,7 +40,8 @@ export interface DataCardItem {
                     <p *ngIf="getAdditionalInfo()" class="data-card__additional-text">{{ getAdditionalInfo() }}</p>
                 </div>
 
-                <div class="data-card__qr-code">
+                <div *ngIf="item.locked" class="data-card__locked"><span class="material-symbols-outlined" aria-hidden="true">lock</span>{{ lockedText() }}</div>
+                <div *ngIf="!item.locked" class="data-card__qr-code">
                     <img *ngIf="getQRCodeUrl()" [src]="getQRCodeUrl()" alt="QR Code" />
                     <div *ngIf="!getQRCodeUrl()" class="data-card__qr-placeholder">
                         <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
@@ -60,6 +62,8 @@ export class DataCardComponent {
     @Output() cardClick = new EventEmitter<DataCardItem>();
 
     constructor(private _translocoService: TranslocoService) {}
+
+    lockedText(): string { return this._translocoService.translate("zelf_keys.vault.import_locked"); }
 
     getIcon(): string {
         switch (this.category) {

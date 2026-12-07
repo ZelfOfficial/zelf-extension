@@ -264,6 +264,10 @@ export class ZelfKeysPasswordsComponent implements OnInit, OnDestroy {
     }
 
     onPasswordClick(password: any): void {
+        if (password.locked) {
+            void this._chromeService.openExternalUrl("https://zelf.world/pricing");
+            return;
+        }
         this._passwordDataService.setCurrentPassword(password);
 
         this._router.navigate(["/zelf-keys/passwords/detail"]);
