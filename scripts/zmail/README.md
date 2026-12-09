@@ -1,5 +1,13 @@
 # zMail / Enterprise QA — extension #82, #208, #209, #210
 
+## Current scope: proof of concept (2026-12-07)
+
+The initial implementation is the basis of a technical proof of concept. Miguel confirmed the test server was created and Andrés's public SSH key installed on 2026-12-07. SSH access as `forge` on port 22 was subsequently verified with a read-only host inspection; deployment and the test domain remain pending. The companion backend's `deploy/zmail/README.md` contains the PoC sequence, responsibilities, evidence requirements and the verified host's resource constraints plus the provider's documented SMTP restrictions.
+
+Start with Stalwart/JMAP mail and access/revocation, then validate Nostr between two test devices. Use a test backend, test accounts and an agreed UCAN audience shared by client and server; do not connect this experiment to production mailboxes or the mobile apps' database. Models (#208) are a subsequent evaluation; password import (#209) remains a separate validation scope. Finishing the email PoC does not mark all four tickets complete.
+
+The deliverable is a demonstration, test evidence, limitations and a proposed production plan with scope, phases, dependencies and estimates for review. Mobile stability remains the priority; Henry's assigned QA scope is Android and iOS. The implemented behavior below describes available code, not production readiness or completed remote acceptance.
+
 The apps hub exposes **zMail** and **Enterprise** as lazy routes. Existing wallet/identity guards remain in place. zMail carries email through JMAP or client-side Nostr gift wraps; message content and private keys do not go to Zelf's backend. Enterprise administration uses the separate protected Secur API.
 
 ## Implemented behavior
@@ -54,9 +62,9 @@ node scripts/zmail/check-stalwart.mjs
 
 The backend sibling path defaults to `../zelf-backend-hybrid`; override `ZMAIL_TEST_BACKEND` if needed. This test uses a transport bridge to the local Docker port. Real TLS certificates, CORS, the installed extension and external delivery still require staging QA.
 
-## QA acceptance / production gate
+## PoC validation / inputs to the production plan
 
-1. Jim deploys the companion backend and new Stalwart installation using its `deploy/zmail/README.md`: domain, TLS, DNS, dedicated service token, organization-domain mapping and Mongo indexes/replica set.
+1. Miguel and Jim provide the isolated server and SSH access. Jim coordinates domain, TLS/DNS, service credentials and backend dependencies. Andrés deploys the companion backend and Stalwart following `deploy/zmail/README.md`: dedicated service token, organization-domain mapping and isolated Mongo indexes/replica set. Confirm the extension targets that backend and uses the same test UCAN audience.
 2. Verify actual extension onboarding/session renewal and existing wallet/password/2FA flows. Import >100 credentials with fresh face samples per batch, interrupt/retry, upgrade/downgrade, edit/delete and rotate master password. Automated DB tests do not replace biometric QA.
 3. Use two separate users/devices: public-identity exchange, grant, decrypt, TOTP, concurrent edit rejection, revoke admin and descendants, mailbox revocation, encrypted backup/restore and recovery cancellation/completion. Previously copied secrets require rotation at their original services.
 4. JMAP external send/receive, PGP at rest, optional recipient-key E2EE, raw export and headers/IP checks. Plain SMTP content is visible to the delivering servers; only recipient-key encryption provides E2EE. The server must never receive private keys.
