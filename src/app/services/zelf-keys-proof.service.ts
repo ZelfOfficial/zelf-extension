@@ -64,7 +64,7 @@ export class ZelfKeysProofService {
         options?: { keysCategory?: ZelfKeysCacheCategory }
     ): Promise<T> {
         const existingProof = item["zelfProof"] || item["publicData"]?.zelfProof;
-        if (typeof existingProof === "string" && existingProof.trim()) {
+        if (!item["imported"] && typeof existingProof === "string" && existingProof.trim()) {
             if (!item["zelfProof"]) {
                 return this._mergeProof(item, existingProof, item["zelfProofQRCode"]);
             }

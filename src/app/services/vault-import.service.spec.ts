@@ -427,6 +427,23 @@ describe("VaultImportService", () => {
             expect(mockZelfKeysService.storePasswordsBulkWithAuth.calls.argsFor(1)[0].passwords.length).toBe(1);
         });
 
+        it("does not report missing row acknowledgements as successful imports", async () => {
+            mockZelfKeysService.storePasswordsBulkWithAuth.and.resolveTo({ data: { successCount: 1 } });
+            const result = await service.importBatchBulk(credentials,"encrypted-face",undefined,undefined,{importId:"stable-migration-id",nextFace:async () => "fresh-face"});
+            expect(result.succeeded).toBe(0); expect(result.failed.length).toBe(1);
+        });
+        it("preserves import and row ids while requiring a fresh face for the second batch", async () => {
+            const nextFace = jasmine.createSpy().and.resolveTo("second-face");
+            const rows = Array.from({length:101},(_,i) => ({...credentials[0],id:`row-${i}`,selected:true}));
+            await service.importBatchBulk(rows,"first-face",undefined,undefined,{importId:"stable-migration-id",nextFace});
+            expect(nextFace).toHaveBeenCalledTimes(1);
+            const first = mockZelfKeysService.storePasswordsBulkWithAuth.calls.argsFor(0)[0];
+            const second = mockZelfKeysService.storePasswordsBulkWithAuth.calls.argsFor(1)[0];
+            expect(first.migration).toBeTrue(); expect(first.importId).toBe(second.importId);
+            expect(first.passwords[0].clientId).toBe("row-0"); expect(second.passwords[0].clientId).toBe("row-100");
+            expect(second.faceBase64).toBe("second-face");
+        });
+
         it("routes importBatch to bulk mode when requested", async () => {
             await service.importBatch(credentials, "encrypted-face", undefined, undefined, "bulk");
 

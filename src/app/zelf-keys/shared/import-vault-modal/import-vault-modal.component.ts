@@ -1,3 +1,4 @@
+import { firstValueFrom } from "rxjs";
 import { CommonModule } from "@angular/common";
 import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
@@ -34,7 +35,8 @@ export class ImportVaultModalComponent implements OnInit {
 
     hasMasterPassword: boolean = false;
     masterPassword: string = "";
-    showImportModeToggle: boolean = !environment.production;
+    showImportModeToggle: boolean = false;
+    private importId = crypto.randomUUID();
     importBatchMode: ImportBatchMode = "one-by-one";
 
     // States: 'select_file' | 'preview' | 'importing' | 'complete'
@@ -164,6 +166,7 @@ export class ImportVaultModalComponent implements OnInit {
         if (this.selectedProvider === "auto") {
             this.selectedProvider = result.detectedProvider;
         }
+        this.importId = crypto.randomUUID();
         this.credentials = result.credentials;
         this.parseErrors = result.errors;
 
@@ -239,7 +242,7 @@ export class ImportVaultModalComponent implements OnInit {
         this._changeDetectorRef.detectChanges();
 
         try {
-            const { succeeded, failed } = await this._vaultImportService.importBatch(
+            const { succeeded, failed } = await this._vaultImportService.importBatchBulk(
                 this.credentials,
                 faceBase64,
                 masterPasswordEncrypted,
@@ -248,7 +251,18 @@ export class ImportVaultModalComponent implements OnInit {
                     this.progressText = `Storing ${progress.current} of ${progress.total}: ${progress.title}`;
                     this._changeDetectorRef.detectChanges();
                 },
-                this.importBatchMode
+                {
+                    importId: this.importId,
+                    nextFace: async () => {
+                        const sheet = this._bottomSheet.open(BiometricsBottomSheetComponent, {
+                            data: { itemData: { title: this._translocoService.translate("zelf_keys.vault.import_title"), instructions: this._translocoService.translate("zelf_keys.vault.import_next_batch") }, itemType: "password", mode: "capture" },
+                            backdropClass: "zelf-backdrop", panelClass: "zelf-bottom-sheet-biometrics",
+                        });
+                        const capture = await firstValueFrom(sheet.afterDismissed());
+                        if (!capture?.faceBase64) throw new Error(this._translocoService.translate("zelf_keys.vault.import_cancelled"));
+                        return capture.faceBase64;
+                    },
+                }
             );
 
             this.importSucceededCount = succeeded;
@@ -260,7 +274,8 @@ export class ImportVaultModalComponent implements OnInit {
                 await this._zelfKeysDataService.refresh("native-import-passwords");
             }
         } catch (err: any) {
-            console.error("Batch import failed:", err);
+            this.parseErrors = [this._translocoService.translate("zelf_keys.vault.import_retry")];
+            await this._zelfKeysDataService.refresh("native-import-passwords");
             this.state = "preview";
         } finally {
             this.masterPassword = "";

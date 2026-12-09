@@ -10,6 +10,7 @@ module.exports = (env, argv) => {
     return {
         mode: buildMode,
         entry: {
+            "zmail-ai": "./src/app/zmail/local-ai.worker.ts",
             autofill: "./content-scripts/autofill/autofill.ts",
             background: "./background-scripts/background.ts",
             "zelf-inpage": "./content-scripts/provider/zelf-inpage.ts",

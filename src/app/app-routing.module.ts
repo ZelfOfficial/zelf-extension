@@ -44,6 +44,8 @@ const routes: Routes = [
             auth: JWTResolver,
         },
         children: [
+            { path: "zmail", loadComponent: () => import("./zmail/zmail.component").then(m => m.ZmailComponent) },
+            { path: "secur-enterprise", loadComponent: () => import("./secur-enterprise/secur-enterprise.component").then(m => m.SecurEnterpriseComponent) },
             {
                 path: "home",
                 loadComponent: () => import("./home/home.component").then((m) => m.HomeComponent),
