@@ -22,7 +22,7 @@ import { ZelfKeysPlanUsageComponent } from "app/zelf-keys/plan-limits/zelf-keys-
 import { VaultService } from "app/vault.service";
 import { WalletService } from "app/wallet.service";
 import { ZelfLoaderComponent } from "app/zelf-loader/zelf-loader.component";
-import { extractZotpApiErrorMessage, resolveZotpServerErrorCode } from "../zotp-error.util";
+import { extractZotpApiErrorMessage, isZotpOwnershipPasswordError, resolveZotpServerErrorCode } from "../zotp-error.util";
 import { encryptWalletMasterPassword, normalizeWalletMasterPassword } from "../zotp-master-password.util";
 import {
     migrationAlgorithmFromEnum,
@@ -73,6 +73,11 @@ export class AddZotpComponent implements OnInit, OnDestroy {
     hasMasterPassword = false;
     loading: boolean = false;
     mode: "setup-key" | "qr-upload" = "setup-key";
+    /**
+     * The server could not confirm the Zelf ID from the face alone, so it needs the Zelf ID
+     * password to sign the save. Only then is the field shown with the decrypt toggle off (#183).
+     */
+    passwordNeededToSign = false;
     pendingProtection: ZelfKeysProtection = "face";
     pendingZOTP: ZOTP | null = null; // ZOTP waiting to be created/stored after biometrics verification
     qrError: string = "";
@@ -115,6 +120,11 @@ export class AddZotpComponent implements OnInit, OnDestroy {
                 this.form.get("setupKey")?.updateValueAndValidity({ emitEvent: false });
                 this._scheduleSetupKeyHintScroll();
             });
+
+        this.form
+            .get("requireMasterPasswordOnDecrypt")
+            ?.valueChanges.pipe(takeUntil(this.unsubscriber$))
+            .subscribe(() => this._updateMasterPasswordValidators());
     }
 
     private async _loadCurrentWallet(): Promise<void> {
@@ -128,11 +138,19 @@ export class AddZotpComponent implements OnInit, OnDestroy {
         }
     }
 
+    /**
+     * The Zelf ID password is asked for when this 2FA will open with face + password, or when
+     * the server needs it to sign the save. With the toggle off, a face-only save is tried first.
+     */
+    get needsMasterPassword(): boolean {
+        return this.hasMasterPassword && (!!this.form.get("requireMasterPasswordOnDecrypt")?.value || this.passwordNeededToSign);
+    }
+
     private _updateMasterPasswordValidators(): void {
         const control = this.form.get("masterPassword");
         if (!control) return;
 
-        if (this.hasMasterPassword) {
+        if (this.needsMasterPassword) {
             control.setValidators([Validators.required]);
         } else {
             control.clearValidators();
@@ -176,7 +194,7 @@ export class AddZotpComponent implements OnInit, OnDestroy {
             return false;
         }
 
-        if (this.hasMasterPassword && !normalizeWalletMasterPassword(this.form.get("masterPassword")?.value)) {
+        if (this.needsMasterPassword && !normalizeWalletMasterPassword(this.form.get("masterPassword")?.value)) {
             return false;
         }
 
@@ -653,12 +671,14 @@ export class AddZotpComponent implements OnInit, OnDestroy {
 
         this.loading = true;
 
+        let sentPassword = false;
+
         try {
             const plainPassword = this.hasMasterPassword
                 ? normalizeWalletMasterPassword(this.form.get("masterPassword")?.value)
                 : "";
 
-            if (this.hasMasterPassword && !plainPassword) {
+            if (this.needsMasterPassword && !plainPassword) {
                 this._notify(this._translocoService.translate("zotp.protection.errors.password_required"));
                 this._keepFormForRetry();
 
@@ -669,16 +689,18 @@ export class AddZotpComponent implements OnInit, OnDestroy {
                 ? (await encryptWalletMasterPassword(this._httpWrapperService, plainPassword)) || ""
                 : "";
 
-            if (this.hasMasterPassword && !masterPassword) {
+            if (plainPassword && !masterPassword) {
                 this._notify(this._translocoService.translate("zotp.protection.errors.password_required"));
                 this._keepFormForRetry();
 
                 return;
             }
 
+            sentPassword = !!masterPassword;
+
             // Store ZOTP to ZelfKeys API (this is the creation step).
-            // Face-only wallets send no password. Face+password wallets always send the
-            // encrypted master password; the item protection flag is separate.
+            // The password only proves the Zelf ID is yours; a face-only ZOTP is not encrypted
+            // with it. With the decrypt toggle off nothing is sent unless the server asked for it.
             await this._zotpService.storeZOTPToZelfKeys(
                 this.pendingZOTP,
                 encryptedImage,
@@ -689,6 +711,8 @@ export class AddZotpComponent implements OnInit, OnDestroy {
             // Successfully created - return to list
             void this._router.navigate(["/zelf-authenticator"]);
         } catch (error) {
+            if (!sentPassword && this._askForSigningPassword(error)) return;
+
             const outcome = await this._planLimits.recoverFromSaveError(error, "zotp", this._limitContext());
 
             if (outcome !== "not-limit") {
@@ -705,6 +729,18 @@ export class AddZotpComponent implements OnInit, OnDestroy {
         } finally {
             this.loading = false;
         }
+    }
+
+    /** A face-only save on a Zelf ID with a password could not be signed: show the field (#183). */
+    private _askForSigningPassword(error: unknown): boolean {
+        if (!this.hasMasterPassword || !isZotpOwnershipPasswordError(error)) return false;
+
+        this.passwordNeededToSign = true;
+        this._updateMasterPasswordValidators();
+        this._notify(this._translocoService.translate("zotp.protection.sign_password.required"));
+        this._keepFormForRetry();
+
+        return true;
     }
 
     onBiometricsFailed(error: any): void {

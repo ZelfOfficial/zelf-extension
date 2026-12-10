@@ -51,6 +51,16 @@ export function isZotpPasswordRequiredError(error: unknown): boolean {
     return PASSWORD_REQUIRED_CODES.has(resolveZotpServerErrorCode(error));
 }
 
+/**
+ * A save sent without the Zelf ID password failed because the server needs it to prove the
+ * Zelf ID is yours. ZelfProof answers a missing password with either code.
+ */
+export function isZotpOwnershipPasswordError(error: unknown): boolean {
+    const code = resolveZotpServerErrorCode(error);
+
+    return PASSWORD_REQUIRED_CODES.has(code) || code === "ERR_INVALID_PASSWORD";
+}
+
 function validationErrorCopy(validationError: string, transloco: TranslocoService): string | null {
     const text = validationError.trim();
 

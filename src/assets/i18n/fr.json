@@ -2271,6 +2271,10 @@
             },
             "errors": {
                 "password_required": "Un mot de passe principal est requis pour ouvrir ce ZOTP."
+            },
+            "sign_password": {
+                "required": "Votre Zelf ID a un mot de passe. Saisissez-le pour signer l'enregistrement, puis confirmez à nouveau.",
+                "reason": "Votre Zelf ID a un mot de passe et nous en avons besoin pour signer avec votre Zelf ID. Ce code s'ouvrira toujours avec votre visage seul."
             }
         },
         "copy_code": "Copier le code",

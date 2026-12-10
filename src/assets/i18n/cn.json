@@ -2271,6 +2271,10 @@
             },
             "errors": {
                 "password_required": "打开此 ZOTP 需要主密码。"
+            },
+            "sign_password": {
+                "required": "你的 Zelf ID 设有密码。请输入密码以签署此次保存，然后再次确认。",
+                "reason": "你的 Zelf ID 设有密码，我们需要它来用你的 Zelf ID 签名。此验证码仍然只需刷脸即可打开。"
             }
         },
         "copy_code": "复制验证码",
