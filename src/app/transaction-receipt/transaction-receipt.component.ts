@@ -45,8 +45,8 @@ export class TransactionReceiptComponent extends CopyToClipboardBase implements 
 
     /**
      * Polygon source rotation: try chain RPC first (fastest signal a tx exists), then
-     * fall back to the Bogota indexer for richer fields, then back to RPC. Cycles forever
-     * while the backend keeps returning empty data.
+     * fall back to the Bogota indexer for richer fields, then back to RPC. Cycles until polling ends
+     * (see `_RECEIPT_MAX_POLLS`) while the backend keeps returning empty data.
      */
     private static readonly _POLYGON_SOURCE_ROTATION: ReadonlyArray<"rpc" | "bogota"> = [
         "rpc", "rpc", "rpc", "rpc", "rpc",
@@ -54,7 +54,19 @@ export class TransactionReceiptComponent extends CopyToClipboardBase implements 
         "rpc", "rpc", "rpc", "rpc", "rpc",
     ];
 
+    /**
+     * zelf-extension#216: a receipt whose API kept failing polled every second forever, even after
+     * leaving the screen (the in-flight request scheduled the next one after ngOnDestroy).
+     * Polling now stops with the screen, slows down after the first minute, and ends after
+     * `_RECEIPT_MAX_POLLS`; the receipt keeps the pending data it already shows.
+     */
+    private static readonly _RECEIPT_FAST_POLLS = 60;
+    private static readonly _RECEIPT_SLOW_POLL_INTERVAL_MS = 10_000;
+    private static readonly _RECEIPT_MAX_POLLS = 120;
+
     private _timeout!: ReturnType<typeof setTimeout>;
+    private _destroyed = false;
+    private _pollCount = 0;
     private _originalPendingTransaction: any = null; // Store original pending transaction to preserve amount
     private _polygonAttempt: number = 0;
 
@@ -123,6 +135,7 @@ export class TransactionReceiptComponent extends CopyToClipboardBase implements 
     }
 
     ngOnDestroy(): void {
+        this._destroyed = true;
         clearTimeout(this._timeout);
     }
 
@@ -335,9 +348,19 @@ export class TransactionReceiptComponent extends CopyToClipboardBase implements 
 
     private async _retryRequestTransactionDetails(): Promise<void> {
         if (this._timeout) clearTimeout(this._timeout);
+        if (this._destroyed) return;
+
+        this._pollCount += 1;
+        if (this._pollCount > TransactionReceiptComponent._RECEIPT_MAX_POLLS) return;
+
+        const delay =
+            this._pollCount <= TransactionReceiptComponent._RECEIPT_FAST_POLLS
+                ? TransactionReceiptComponent._RECEIPT_POLL_INTERVAL_MS
+                : TransactionReceiptComponent._RECEIPT_SLOW_POLL_INTERVAL_MS;
+
         this._timeout = setTimeout(() => {
-            this._requestTransactionDetails();
-        }, TransactionReceiptComponent._RECEIPT_POLL_INTERVAL_MS);
+            if (!this._destroyed) this._requestTransactionDetails();
+        }, delay);
     }
 
     private _nextPolygonSource(): "rpc" | "bogota" {
