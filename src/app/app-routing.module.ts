@@ -164,6 +164,11 @@ const routes: Routes = [
                         loadComponent: () => import("./zelf-authenticator/add-zotp/add-zotp.component").then((m) => m.AddZotpComponent),
                     },
                     {
+                        path: "import",
+                        loadComponent: () =>
+                            import("./zelf-authenticator/transfer/import/zotp-import.component").then((m) => m.ZotpImportComponent),
+                    },
+                    {
                         path: "detail",
                         loadComponent: () => import("./zelf-authenticator/zotp-detail/zotp-detail.component").then((m) => m.ZotpDetailComponent),
                         canActivate: [ZelfAuthenticatorZotpGuard],

@@ -28,8 +28,14 @@ import { DeleteZotpComponent, DeleteZOTPData } from "./delete-zotp/delete-zotp.c
 import { ExportZotpComponent, ExportZOTPData } from "./export-zotp/export-zotp.component";
 import { RecoverZotpComponent, RecoverZOTPData } from "./recover-zotp/recover-zotp.component";
 import { ShareZotpComponent, ShareZOTPData } from "./share-zotp/share-zotp.component";
+import { ZotpBackupExportComponent, ZotpBackupExportData } from "./transfer/export/zotp-backup-export.component";
+import { ZotpImportContextService } from "./transfer/zotp-import-context.service";
+import { zotpExistingTokens } from "./transfer/zotp-import-review.util";
 import { extractZotpApiErrorMessage, isZotpPasswordRequiredError } from "./zotp-error.util";
 import { encryptWalletMasterPassword } from "./zotp-master-password.util";
+
+/** What happens once the codes are open: show them, share one, or build the backup file (#190). */
+type ZotpUnlockAction = "reveal" | "share" | "export";
 
 @Component({
     imports: [
@@ -55,7 +61,9 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
     private _generatedCodes = new Map<string, string>();
     private _unlockingIds = new Set<string>();
     private _pendingUnlockTargets: ZOTP[] = [];
-    private _pendingPostUnlockAction: "reveal" | "share" = "reveal";
+    private _pendingPostUnlockAction: ZotpUnlockAction = "reveal";
+    /** Last error while opening codes for the backup, shown if none could be opened. */
+    private _exportOpenError: unknown = null;
 
     readonly RING_RADIUS = 14;
     readonly RING_CIRCUMFERENCE = 2 * Math.PI * 14;
@@ -91,7 +99,8 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
         @Optional() private _httpWrapperService?: HttpWrapperService,
         @Optional() private _snackBar?: MatSnackBar,
         @Optional() private _totpService?: TOTPService,
-        @Optional() private _translocoService?: TranslocoService
+        @Optional() private _translocoService?: TranslocoService,
+        @Optional() private _importContext?: ZotpImportContextService
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -166,6 +175,11 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
         return !this.showLoadingState && !this.error && this._sawList;
     }
 
+    /** "Exportar" only with the list read and at least one 2FA, as on Android (#190). */
+    get canExport(): boolean {
+        return this._sawList && !this.loading && !this.error && this.zotps.length > 0;
+    }
+
     getDisplayTitle(zotp: ZOTP): string {
         const issuer = (zotp.issuer || "").trim();
         return issuer || zotp.name || "?";
@@ -217,6 +231,43 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
 
     onCloseAddMenu(): void {
         this.showAddMenuSheet = false;
+    }
+
+    /** "Importar tokens" (#190) with what is already here, so the import leaves it out. */
+    async onImportTokens(): Promise<void> {
+        this.showAddMenuSheet = false;
+
+        try {
+            const rows = this.zotps.map((zotp) => ({ issuer: zotp.issuer, account: zotp.name, secret: this._decryptedSecrets.get(zotp.id) }));
+
+            this._importContext?.set(await zotpExistingTokens(rows));
+        } catch (error) {
+            console.error("Error reading existing 2FA for import:", (error as { name?: string })?.name);
+        }
+
+        void this._router.navigate(["/zelf-authenticator/import"], getDevFaceBypassRouterExtras() ?? {});
+    }
+
+    /** "Exportar" (#190): open every code with one face capture, then the backup file. */
+    async onExportBackup(): Promise<void> {
+        this.showAddMenuSheet = false;
+
+        if (!this.canExport || this.isAnyUnlocking) return;
+
+        if (this.searchControl.value) {
+            this.searchControl.setValue("", { emitEvent: false });
+            this._applyFilters();
+        }
+
+        const locked = this.zotps.filter((zotp) => !this.isUnlocked(zotp));
+
+        if (locked.length === 0) {
+            this._openBackupExport();
+
+            return;
+        }
+
+        await this._startUnlockFlow(locked, "export");
     }
 
     onRecoverZotpShares(): void {
@@ -425,11 +476,11 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
             for (const target of targets) {
                 const requiresPwd = zelfKeysRequiresDecryptPassword(resolveZotpProtection(target));
                 const encryptedPwd = requiresPwd ? this.encryptedUnlockMasterPassword || undefined : undefined;
-                const { secret, zotp: updated } = await this._zotpService.retrieveZOTPSecretWithParams(
-                    target,
-                    encryptedImage,
-                    encryptedPwd
-                );
+                const retrieved = await this._retrieveForAction(target, encryptedImage, encryptedPwd, postAction);
+
+                if (!retrieved) continue;
+
+                const { secret, zotp: updated } = retrieved;
 
                 if (secret) {
                     Object.assign(target, updated);
@@ -448,6 +499,8 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
             this.encryptedUnlockMasterPassword = "";
             this.unlockError = null;
             this._pendingUnlockTargets = [];
+
+            if (postAction === "export") this._openBackupExport();
         } catch (error) {
             console.error("Error unlocking 2FA:", error);
             if (this._translocoService) {
@@ -481,7 +534,63 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
         this.onCancelUnlock();
     }
 
-    private async _startUnlockFlow(targets: ZOTP[], postAction: "reveal" | "share"): Promise<void> {
+    /**
+     * One code for the unlock loop. For the backup, a code that cannot be opened is left out of the
+     * file (and counted) instead of stopping the others; a missing password still asks for it.
+     */
+    private async _retrieveForAction(
+        target: ZOTP,
+        encryptedImage: string,
+        encryptedPwd: string | undefined,
+        postAction: ZotpUnlockAction
+    ): Promise<{ secret: string; zotp: ZOTP } | null> {
+        try {
+            return await this._zotpService.retrieveZOTPSecretWithParams(target, encryptedImage, encryptedPwd);
+        } catch (error) {
+            if (postAction !== "export" || isZotpPasswordRequiredError(error)) throw error;
+
+            console.error("Error opening 2FA for the backup:", { status: (error as { status?: number })?.status });
+            this._exportOpenError = error;
+
+            return null;
+        }
+    }
+
+    /** The backup with the open codes; the ones that did not open are left out and counted. */
+    private _openBackupExport(): void {
+        if (!this._dialog) return;
+
+        const tokens = this.zotps
+            .filter((zotp) => this._decryptedSecrets.has(zotp.id))
+            .map((zotp) => ({ issuer: zotp.issuer || "", account: zotp.name, secret: this._decryptedSecrets.get(zotp.id) as string }));
+
+        const openError = this._exportOpenError;
+
+        this._exportOpenError = null;
+
+        if (tokens.length === 0) {
+            if (this._translocoService) {
+                const msg = openError
+                    ? extractZotpApiErrorMessage(openError, this._translocoService)
+                    : this._translocoService.translate("zotp.transfer.export_nothing_opened");
+                this._snackBar?.open(msg, this._translocoService.translate("common.close"), { duration: 5000 });
+            }
+
+            return;
+        }
+
+        this._dialog.open(ZotpBackupExportComponent, {
+            panelClass: "zelf-dialog",
+            backdropClass: "zelf-backdrop",
+            width: "90vw",
+            maxWidth: "480px",
+            minWidth: "320px",
+            disableClose: true,
+            data: { tokens, leftOut: this.zotps.length - tokens.length } as ZotpBackupExportData,
+        });
+    }
+
+    private async _startUnlockFlow(targets: ZOTP[], postAction: ZotpUnlockAction): Promise<void> {
         if (targets.length === 0) return;
 
         for (const t of targets) {

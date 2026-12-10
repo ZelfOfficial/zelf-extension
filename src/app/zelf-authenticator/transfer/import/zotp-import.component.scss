@@ -1,0 +1,299 @@
+@use "../../../../styles/variables";
+@use "../../../../styles/drag-and-drop";
+
+.zotp-import {
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        padding-bottom: 24px;
+
+        &--center {
+            align-items: center;
+        }
+    }
+
+    &__card {
+        width: 100%;
+        margin: 0;
+        border: 1px solid variables.$themeCardBorder;
+        border-radius: 16px;
+        background: variables.$themeCard;
+        box-sizing: border-box;
+    }
+
+    &__sources {
+        display: flex;
+        flex-direction: column;
+        padding: 6px 0;
+    }
+
+    &__source {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 12px 12px 12px 16px;
+        border: 0;
+        background: transparent;
+        text-align: start;
+        cursor: pointer;
+        color: variables.$themeText;
+
+        &:hover,
+        &:focus-visible {
+            background: rgba(127, 127, 127, 0.08);
+        }
+    }
+
+    &__tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+        color: variables.$secondaryColor;
+        font-family: variables.$themeBodyFamily;
+        font-weight: 600;
+        font-size: 15px;
+
+        &--large {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            font-size: 22px;
+        }
+
+        &--zelf {
+            background: variables.$secondaryColor;
+        }
+    }
+
+    &__zelf-logo {
+        width: 32px;
+        height: 32px;
+        filter: brightness(0) invert(1);
+    }
+
+    &__source-copy {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__source-name {
+        font-family: variables.$themeBodyFamily;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    &__source-subtitle,
+    &__footer,
+    &__drop-hint {
+        font-family: variables.$themeBodyFamily;
+        font-size: 13px;
+        line-height: 18px;
+        color: variables.$themeTextMuted;
+    }
+
+    &__footer {
+        margin: 0;
+        padding: 0 4px;
+    }
+
+    &__chevron,
+    &__arrow {
+        color: variables.$themeTextMuted;
+    }
+
+    &__handoff {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 8px;
+    }
+
+    &__title {
+        margin: 0;
+        font-family: variables.$themeBodyFamily;
+        font-size: 20px;
+        font-weight: 600;
+        text-align: center;
+        color: variables.$themeText;
+
+        &--left {
+            text-align: start;
+        }
+    }
+
+    &__steps {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    &__step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+        color: variables.$secondaryColor;
+        font-family: variables.$themeBodyFamily;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    &__step-text,
+    &__text {
+        margin: 0;
+        font-family: variables.$themeBodyFamily;
+        font-size: 14px;
+        line-height: 20px;
+        color: variables.$themeText;
+        overflow-wrap: anywhere;
+    }
+
+    &__text {
+        &--muted {
+            font-size: 13px;
+            color: variables.$themeTextMuted;
+        }
+
+        &--pre {
+            white-space: pre-line;
+        }
+    }
+
+    &__notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 8%, transparent);
+        box-sizing: border-box;
+        font-family: variables.$themeBodyFamily;
+        font-size: 13px;
+        line-height: 18px;
+        color: variables.$themeText;
+
+        .material-symbols-outlined {
+            font-size: 20px;
+            color: variables.$secondaryColor;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
+    &__drop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    &__accounts {
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 12px 16px 12px 32px;
+        font-family: variables.$themeBodyFamily;
+        font-size: 14px;
+        line-height: 22px;
+        color: variables.$themeText;
+
+        li {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__error {
+        display: block;
+        margin-top: 6px;
+        font-family: variables.$themeBodyFamily;
+        font-size: 12px;
+        color: variables.$error;
+    }
+
+    &__biometrics {
+        padding: 24px 0;
+    }
+
+    &__progress {
+        width: 100%;
+        height: 8px;
+        margin-top: 32px;
+        border-radius: 4px;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+        overflow: hidden;
+    }
+
+    &__progress-bar {
+        height: 100%;
+        border-radius: 4px;
+        background: variables.$secondaryColor;
+        transition: width 0.3s ease;
+    }
+
+    &__modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    &__modal {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+        max-width: 420px;
+        padding: 20px;
+        border-radius: 16px;
+        background: variables.$themeCard;
+        box-sizing: border-box;
+    }
+
+    &__modal-title {
+        margin: 0;
+        font-family: variables.$themeBodyFamily;
+        font-size: 17px;
+        font-weight: 600;
+        color: variables.$themeText;
+    }
+
+    &__modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+}
