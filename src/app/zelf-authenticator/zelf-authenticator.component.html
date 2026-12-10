@@ -224,6 +224,18 @@
                 </span>
                 <span class="zotp-sheet__action-label">{{ t("zotp.recover_zotp") }}</span>
             </button>
+            <button type="button" class="zotp-sheet__action" (click)="onImportTokens()">
+                <span class="zotp-sheet__action-badge" aria-hidden="true">
+                    <span class="material-symbols-outlined zotp-sheet__action-symbol">download</span>
+                </span>
+                <span class="zotp-sheet__action-label">{{ t("zotp.transfer.import_tokens") }}</span>
+            </button>
+            <button type="button" class="zotp-sheet__action" *ngIf="canExport" (click)="onExportBackup()">
+                <span class="zotp-sheet__action-badge" aria-hidden="true">
+                    <span class="material-symbols-outlined zotp-sheet__action-symbol">upload</span>
+                </span>
+                <span class="zotp-sheet__action-label">{{ t("zotp.export") }}</span>
+            </button>
         </div>
     </div>
 
@@ -277,11 +289,14 @@
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-            <biometrics-general
-                displayMode="portrait"
-                (error)="onBiometricsFailed($event)"
-                (imageCaptured)="onBiometricsScanned($event)"
-            ></biometrics-general>
+            <!-- Fixed-height stage: portrait capture sizes itself to its parent (zelf-extension#217). -->
+            <div class="zotp-modal__stage">
+                <biometrics-general
+                    displayMode="portrait"
+                    (error)="onBiometricsFailed($event)"
+                    (imageCaptured)="onBiometricsScanned($event)"
+                ></biometrics-general>
+            </div>
         </div>
     </div>
 </div>

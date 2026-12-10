@@ -237,6 +237,13 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
     private spinStartTime: number = 0;
 
     /**
+     * How long the wheel waits for the claim (zelf-extension#216). The server waits up to 30 s for the
+     * Solana payout and the proxy closes at 60 s, so the wheel must not give up first: a payout that
+     * confirms after the wheel stopped was shown as "expired" while the ZNS still arrived.
+     */
+    static readonly CLAIM_WAIT_MS = 70_000;
+
+    /**
      * Start a claim. Face is captured first; password wallets then enter the Zelf ID secret.
      * The wheel animation starts only after that, once the claim request is sent.
      * If the Solana account is not active, redirect to the deposit page instead.
@@ -411,6 +418,8 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
             this.pendingWinningAmount = response.reward.amount;
             this.pendingNextClaimAvailable = response.reward.nextClaimAvailable;
             this.backendResponseReceived = true;
+
+            if (!this.isSpinning) this._showLateWin();
         } catch (error: unknown) {
             const code = resolveDailyRewardErrorCode(error);
             console.error("Error claiming reward:", code || (error as { status?: number })?.status || "failed");
@@ -424,6 +433,21 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
 
             this._rejectClaim(code, this._translocoService.translate("rewards.error.spin_failed"));
         }
+    }
+
+    /** The payout confirmed after the wheel stopped waiting: show the prize instead of the in-progress message. */
+    private _showLateWin(): void {
+        this.errorMessage = null;
+        this.canRetryClaim = false;
+        this.hasSpunToday = true;
+        this.wonAmount = this.pendingWinningAmount;
+
+        if (this.pendingNextClaimAvailable) {
+            this.nextClaimAvailable = this.pendingNextClaimAvailable;
+            this.startCountdown();
+        }
+
+        this._changeDetectorRef.markForCheck();
     }
 
     /** A failed delivery stays unclaimed. Already-claimed is handled before this runs. */
@@ -476,15 +500,15 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
                     }
                     this._changeDetectorRef.markForCheck();
                 }
-            } else if (elapsedTime >= 10000) {
-                // Timeout - backend took too long
+            } else if (elapsedTime >= DailyRewardsComponent.CLAIM_WAIT_MS) {
+                // No answer yet: the payout may still confirm. A retry is safe, the server never pays twice.
                 this._clearFinalizeInterval();
                 this.stopContinuousSpin();
                 this.animationPhase = "idle";
                 this.isSpinning = false;
                 this._claimOutcome = "failed";
                 this.canRetryClaim = true;
-                this.errorMessage = this._translocoService.translate("rewards.error.timeout");
+                this.errorMessage = this._translocoService.translate("rewards.error.claim_in_progress");
                 this._changeDetectorRef.markForCheck();
             }
         }, 100);

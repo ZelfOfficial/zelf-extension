@@ -69,6 +69,8 @@ export function resolveDailyRewardErrorCode(error: unknown, keys: Record<string,
     if (status === 422) return "ERR_VERIFICATION_FAILED";
     if (status === 401) return "ERR_INVALID_PASSWORD";
     if (status === 409) return "ERR_PASSWORD_REQUIRED";
+    // The proxy gave up while the server was still waiting for the Solana payout; it may still land.
+    if (status === 504) return "DAILY_REWARD_CLAIM_IN_PROGRESS";
 
     return null;
 }

@@ -34,6 +34,10 @@ describe("daily reward identity", () => {
         expect(resolveDailyRewardErrorCode({ status: 409, error: { message: "conflict" } })).toBe("ERR_PASSWORD_REQUIRED");
     });
 
+    it("reads a proxy 504 as a payout still in progress (zelf-extension#216)", () => {
+        expect(resolveDailyRewardErrorCode({ status: 504, error: "<html>Gateway Time-out</html>" })).toBe("DAILY_REWARD_CLAIM_IN_PROGRESS");
+    });
+
     it("treats a face-only public flag as no password", async () => {
         const requires = await resolveRequiresMasterPassword({ hasPassword: "false" }, "", async () => null);
 

@@ -184,6 +184,73 @@ describe("DailyRewardsComponent identity claim", () => {
         expect((component as any)._secrets.masterPassword).toBe("");
         component.ngOnDestroy();
     });
+
+    /** zelf-extension#216: the server waits up to 30 s for the Solana payout; the wheel gave up at 10 s. */
+    describe("slow payout", () => {
+        const win = {
+            success: true,
+            reward: { winningIndex: 0, amount: 15, nextClaimAvailable: new Date(Date.now() + 86_400_000).toISOString() },
+        };
+
+        async function flush(): Promise<void> {
+            for (let i = 0; i < 30; i++) await Promise.resolve();
+        }
+
+        async function startSlowClaim() {
+            const { component, claimDailyReward } = setup(false);
+            let answer!: (value: unknown) => void;
+            claimDailyReward.and.callFake(() => new Promise((resolve) => (answer = resolve)));
+
+            await component.spinWheel();
+            const claim = component.onFaceCaptured("pgp-face");
+            await flush();
+
+            return { component, claim, answer: (value: unknown) => answer(value) };
+        }
+
+        beforeEach(() => {
+            jasmine.clock().install();
+            jasmine.clock().mockDate(new Date());
+        });
+        afterEach(() => jasmine.clock().uninstall());
+
+        it("keeps spinning past 10 s and lands on the prize when the payout confirms at 20 s", async () => {
+            const { component, claim, answer } = await startSlowClaim();
+
+            jasmine.clock().tick(20_000);
+            expect(component.errorMessage).toBeNull();
+            expect(component.isSpinning).toBeTrue();
+
+            answer(win);
+            await claim;
+            jasmine.clock().tick(200);
+            jasmine.clock().tick(3_200);
+
+            expect(component.wonAmount).toBe(15);
+            expect(component.hasSpunToday).toBeTrue();
+            expect(component.errorMessage).toBeNull();
+            component.ngOnDestroy();
+        });
+
+        it("with no answer after the wait says the payout is in progress, then shows a late prize", async () => {
+            const { component, claim, answer } = await startSlowClaim();
+
+            jasmine.clock().tick(DailyRewardsComponent.CLAIM_WAIT_MS + 200);
+            expect(component.errorMessage).toBe("Delivery in progress");
+            expect(component.isSpinning).toBeFalse();
+            expect(component.canRetryClaim).toBeTrue();
+            expect(component.hasSpunToday).toBeFalse();
+
+            answer(win);
+            await claim;
+
+            expect(component.wonAmount).toBe(15);
+            expect(component.hasSpunToday).toBeTrue();
+            expect(component.errorMessage).toBeNull();
+            expect(component.canRetryClaim).toBeFalse();
+            component.ngOnDestroy();
+        });
+    });
 });
 
 describe("DailyRewardsComponent wheel", () => {

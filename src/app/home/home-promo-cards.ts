@@ -33,7 +33,10 @@ export const HOME_PROMO_CARDS: HomePromoCard[] = [
         ctaKey: "home_hub.promo_change_logo_cta",
         route: "/settings",
         queryParams: { edit: "theme" },
-        icon: "palette",
+        // Same artwork, size and left placement as the Android change-icon card (#201).
+        imageUrl: "assets/images/change-logo-coins.png",
+        visualAlign: "start",
+        chevron: true,
     },
     {
         id: "claim-reward",

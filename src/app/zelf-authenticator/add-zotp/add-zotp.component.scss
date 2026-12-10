@@ -77,6 +77,11 @@
         padding: calc(24px * var(--zns-space-scale, 1)) 0;
     }
 
+    // Why the Zelf ID password appears with "Require master password to open" off (#183).
+    &__sign-reason {
+        margin: calc(-4px * var(--zns-space-scale, 1)) 0 calc(12px * var(--zns-space-scale, 1));
+    }
+
     &__setup-key-hint {
         margin: 0 0 10px;
         text-align: left;
