@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Pumili ng natatanging pangalan para sa iyong pagkakakilanlan sa Zelf network",
         "find_import_step_label": "Hakbang {{ current }} ng {{ total }}",
         "find_import_choose_tag_name_title": "Pumili ng iyong Zelf ID",
-        "find_import_choose_tag_name_subtitle": "Iuugnay namin ang pangalang ito sa wallet na kaka-import mo lang.",
+        "find_import_choose_tag_name_subtitle": "Pagkakakilanlan lang ng wallet mo ang pangalang ito. Mababawi ang mga address at pondo mo gamit ang seed phrase.",
         "choose_tag_name_placeholder": "Ilagay ang iyong Zelf ID",
         "preview_name_placeholder": "pangalanmo",
         "search_name_aria": "Maghanap ng pangalang ito",
@@ -855,6 +855,14 @@
                 "device_agnostic": "Hindi nakadepende sa device"
             },
             "zelf_secur_is": "Ang Zelf Secur ay"
+        },
+        "seed_match": {
+            "searching": "Hinahanap ang Zelf ID mo…",
+            "title": "Nahanap namin ang Zelf ID mo",
+            "body": "May Zelf ID na ang seed phrase na ito. Buksan ito para mabawi ang mga address at balanse mo.",
+            "open": "Buksan ang Zelf ID na ito",
+            "other": "Gumamit ng ibang pangalan",
+            "other_hint": "Para buksan ito, kailangan ang mukha mo at, kung mayroon, ang password nito. Kung hindi mo kaya, gumamit ng ibang pangalan: nasa phrase ang pondo mo, hindi sa pangalan."
         }
     },
     "settings": {
