@@ -34,6 +34,8 @@ export class ZOTPService {
     /** One in-flight GET /list?category=zotp shared by prefetch and the vault screen. */
     private _inflight: Promise<ZOTP[]> | null = null;
     private _inflightOwner: string | null = null;
+    /** Bumped when an account is deleted so a list that started earlier cannot put it back. */
+    private _listGeneration = 0;
     private _background: Promise<void> = Promise.resolve();
     /** When true, per-item cache sync updates memory and the caller writes storage once. */
     private _deferCacheWrite = false;
@@ -155,8 +157,11 @@ export class ZOTPService {
 
         this._listLoading$.next(true);
 
+        const generation = this._listGeneration;
+
         try {
             const zotps = await this._fetchShared(keys);
+            if (generation !== this._listGeneration) return this._cache ?? [];
             this._publishList(zotps, "network", started, keys);
             return zotps;
         } catch (error) {
@@ -181,8 +186,11 @@ export class ZOTPService {
         keys: { storageKey: string; timestampKey: string; ownerTag: string },
         started: number
     ): Promise<void> {
+        const generation = this._listGeneration;
+
         return this._fetchShared(keys)
             .then((zotps) => {
+                if (generation !== this._listGeneration) return;
                 this._publishList(zotps, "network", started, keys);
             })
             .catch((error) => {
@@ -739,6 +747,27 @@ export class ZOTPService {
 
         if (updated) {
             await this._addToCache(zotp);
+        }
+    }
+
+    /**
+     * Drop a deleted account from memory immediately and ignore a list request that
+     * started before the delete. Also removes the stored response so it cannot be merged back.
+     */
+    forgetZotp(id: string, zelfKeysId?: string): void {
+        this._listGeneration += 1;
+        this._inflight = null;
+        this._inflightOwner = null;
+
+        const drop = new Set([id, zelfKeysId].filter((value): value is string => !!value));
+
+        if (this._cache) {
+            this._cache = this._cache.filter((zotp) => !drop.has(zotp.id) && !(zotp.zelfKeysId && drop.has(zotp.zelfKeysId)));
+            this._zotps$.next(this._cache);
+        }
+
+        for (const key of drop) {
+            void this._chromeService.removeItem(`zotp_response_${key}`);
         }
     }
 

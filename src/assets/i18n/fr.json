@@ -2217,6 +2217,7 @@
         "errors": {
             "invalid_setup_key": "Clé invalide. Utilisez A–Z et 2–7, au moins 16 caractères.",
             "invalid_totp_params": "Ces paramètres de vérification ne sont pas pris en charge.",
+            "duplicate_for_issuer": "Ce nom de compte est déjà enregistré pour cet émetteur.",
             "proof_load_failed": "Impossible de charger les données chiffrées de ce code. Réessayez."
         },
         "biometrics_failed": "Échec de la vérification biométrique",

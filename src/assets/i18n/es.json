@@ -2282,7 +2282,8 @@
         "errors": {
             "proof_load_failed": "No se pudieron cargar los datos cifrados de este código. Inténtalo de nuevo.",
             "invalid_setup_key": "Clave no válida. Usa A–Z y 2–7, mínimo 16 caracteres.",
-            "invalid_totp_params": "Esos ajustes de verificación no son compatibles."
+            "invalid_totp_params": "Esos ajustes de verificación no son compatibles.",
+            "duplicate_for_issuer": "Este nombre ya está guardado para este emisor."
         },
         "decrypt": {
             "button": "Mostrar código",

@@ -154,6 +154,25 @@ describe("ZOTPService list loading", () => {
         expect(b.length).toBe(1);
     });
 
+    it("does not put a deleted 2FA back when a list that started earlier finishes", async () => {
+        const { chrome, list, service } = setup();
+        let resolveList: (value: unknown) => void = () => undefined;
+        list.and.returnValue(new Promise((resolve) => (resolveList = resolve)));
+        await chrome.setItem(storageKey, [cached("1", "johan@verifik.co", "Vercel"), cached("2", "johan@verifik.co", "Notion")]);
+        await chrome.setItem(timestampKey, Date.now() - 10 * 60 * 1000);
+        await chrome.setItem("zotp_response_1", { response: { zelfProof: "old" } });
+
+        await service.loadZOTPsFromBackend(false);
+        service.forgetZotp("1");
+        resolveList({
+            data: { data: [row("1", "johan@verifik.co", "Vercel"), row("2", "johan@verifik.co", "Notion")] },
+        });
+        await service.whenListSettled();
+
+        expect(service.currentList?.map((item) => item.id)).toEqual(["2"]);
+        expect(await chrome.getItem("zotp_response_1")).toBe("");
+    });
+
     it("publishes an empty vault only after the list call finishes", async () => {
         const { service } = setup(async () => ({ data: { data: [] } }));
 

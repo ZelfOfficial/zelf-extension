@@ -13,6 +13,7 @@ describe("AddZotpComponent face verification", () => {
         "zotp.protection.errors.password_required": "Master password required",
         "zotp.decrypt_failed": "Decrypt failed",
         "zotp.protection.sign_password.required": "Your Zelf ID has a password",
+        "zotp.errors.duplicate_for_issuer": "Already saved for this issuer",
     };
 
     function setup(kind: "face" | "face_password") {
@@ -37,7 +38,11 @@ describe("AddZotpComponent face verification", () => {
                     name: "qa",
                 }),
             } as any,
-            { generateId: () => "zotp-id", storeZOTPToZelfKeys } as any
+            {
+                generateId: () => "zotp-id",
+                storeZOTPToZelfKeys,
+                loadZOTPsFromBackend: jasmine.createSpy("loadZOTPsFromBackend").and.resolveTo([]),
+            } as any
         );
 
         return { component, storeZOTPToZelfKeys, navigate, snack, encryptMessage, ensureCanAdd, recoverFromSaveError };
@@ -273,6 +278,30 @@ describe("AddZotpComponent face verification", () => {
         expect(zotp.protection).toBe("face");
         expect(protection).toBe("face");
         expect(password).toBe("pgp:wallet-secret");
+    });
+
+    it("saves the same email for another issuer and blocks it only for the same issuer", async () => {
+        const { component, storeZOTPToZelfKeys, snack } = setup("face");
+        const load = (component as any)._zotpService.loadZOTPsFromBackend as jasmine.Spy;
+        load.and.resolveTo([
+            { issuer: "Notion", name: "johan@verifik.co" },
+            { issuer: "Stripe", name: "johan@verifik.co" },
+        ]);
+
+        await fill(component);
+        component.form.patchValue({ name: "johan@verifik.co", issuer: "Vercel" });
+        await component.save();
+
+        expect(component.showBiometrics).toBeTrue();
+        expect(snack).not.toHaveBeenCalled();
+
+        component.showBiometrics = false;
+        component.form.patchValue({ issuer: " notion " });
+        await component.save();
+
+        expect(component.showBiometrics).toBeFalse();
+        expect(storeZOTPToZelfKeys).not.toHaveBeenCalled();
+        expect(snack).toHaveBeenCalledWith("Already saved for this issuer", "Close", jasmine.anything());
     });
 
     it("stops a new 2FA at the plan cap before the face step, and retries the scan after a slot purchase", async () => {

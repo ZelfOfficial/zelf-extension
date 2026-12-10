@@ -411,6 +411,7 @@ export class ZelfAuthenticatorComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe(async (deleted) => {
             if (!deleted) return;
             this.onHideSecret(zotp);
+            this._zotpService.forgetZotp(zotp.id, zotp.zelfKeysId);
             await this._zotpService.clearCacheAndRefresh();
             await this._reloadZotps(true);
         });

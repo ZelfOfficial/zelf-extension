@@ -23,6 +23,7 @@ import { VaultService } from "app/vault.service";
 import { WalletService } from "app/wallet.service";
 import { ZelfLoaderComponent } from "app/zelf-loader/zelf-loader.component";
 import { extractZotpApiErrorMessage, isZotpOwnershipPasswordError, resolveZotpServerErrorCode } from "../zotp-error.util";
+import { zotpIdentityConflict } from "../zotp-account-identity.util";
 import { encryptWalletMasterPassword, normalizeWalletMasterPassword } from "../zotp-master-password.util";
 import {
     migrationAlgorithmFromEnum,
@@ -617,6 +618,18 @@ export class AddZotpComponent implements OnInit, OnDestroy {
             this._notify(this._translocoService.translate("zotp.errors.invalid_setup_key"));
 
             return;
+        }
+
+        try {
+            const existing = await this._zotpService.loadZOTPsFromBackend(true);
+
+            if (zotpIdentityConflict(existing, { issuer: formValue.issuer, name: formValue.name })) {
+                this._notify(this._translocoService.translate("zotp.errors.duplicate_for_issuer"));
+
+                return;
+            }
+        } catch (error) {
+            this._logZotpError("Error reading 2FA list before save", error);
         }
 
         const allowed = await this._planLimits.ensureCanAdd("zotp", this._limitContext());

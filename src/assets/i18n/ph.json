@@ -2217,6 +2217,7 @@
         "errors": {
             "invalid_setup_key": "Di-wastong setup key. Gamitin ang A–Z at 2–7, hindi bababa sa 16 character.",
             "invalid_totp_params": "Hindi suportado ang mga setting na ito.",
+            "duplicate_for_issuer": "Naka-save na ang pangalan ng account na ito para sa issuer na ito.",
             "proof_load_failed": "Hindi ma-load ang naka-encrypt na data ng code. Subukan muli."
         },
         "biometrics_failed": "Nabigo ang biometric verification",

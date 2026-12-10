@@ -2217,6 +2217,7 @@
         "errors": {
             "invalid_setup_key": "セットアップキーが無効です。A–Z と 2–7、16 文字以上。",
             "invalid_totp_params": "この検証設定は使えません。",
+            "duplicate_for_issuer": "このアカウント名は、この発行元ですでに保存されています。",
             "proof_load_failed": "このコードの暗号化データを読み込めませんでした。もう一度お試しください。"
         },
         "biometrics_failed": "生体認証に失敗しました",
