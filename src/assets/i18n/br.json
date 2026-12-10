@@ -2220,6 +2220,7 @@
         "errors": {
             "invalid_setup_key": "Chave inválida. Use A–Z e 2–7, pelo menos 16 caracteres.",
             "invalid_totp_params": "Essas configurações de verificação não são suportadas.",
+            "duplicate_for_issuer": "Este nome de conta já está salvo para este emissor.",
             "proof_load_failed": "Não foi possível carregar os dados criptografados deste código. Tente novamente."
         },
         "biometrics_failed": "Verificação biométrica falhou",

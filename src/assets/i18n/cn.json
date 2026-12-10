@@ -2220,6 +2220,7 @@
         "errors": {
             "invalid_setup_key": "设置密钥无效。请使用 A–Z 和 2–7，至少 16 个字符。",
             "invalid_totp_params": "不支持这些验证设置。",
+            "duplicate_for_issuer": "此账户名已在该发行方下保存。",
             "proof_load_failed": "无法加载此验证码的加密数据。请重试。"
         },
         "biometrics_failed": "生物识别验证失败",
