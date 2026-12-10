@@ -150,6 +150,10 @@
             </div>
         </div>
 
+        <p *ngIf="showImportOverflowNote" class="privy-modal__warning">
+            {{ t('zelf_keys.vault.import_overflow_note', { limit: importOpenLimit }) }}
+        </p>
+
         <!-- Actions -->
         <div class="privy-modal__actions">
             <button type="button" class="privy-modal__secondary-btn" (click)="onBackToFileSelect()">

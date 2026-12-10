@@ -576,6 +576,7 @@ export class VaultImportService {
                 faceBase64,
                 masterPassword: wallet.hasPassword ? masterPassword : undefined,
                 passwords,
+                allowPlanOverflow: true,
             });
 
             const batchResult = this._parseBulkStoreResponse(batch, response);
@@ -605,6 +606,7 @@ export class VaultImportService {
             faceBase64,
             masterPassword: wallet.hasPassword ? masterPassword : undefined,
             zelfProof: wallet.zelfProof,
+            allowPlanOverflow: true,
         };
     }
 

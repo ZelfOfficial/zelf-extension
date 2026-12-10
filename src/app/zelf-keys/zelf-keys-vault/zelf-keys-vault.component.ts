@@ -17,6 +17,7 @@ import { ZelfIdsService } from "../../zelf-ids.service";
 
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatMenuModule } from "@angular/material/menu";
+import { ZelfKeysPlanLimitCoordinator } from "../plan-limits/zelf-keys-plan-limit.coordinator";
 import { ZelfKeysPlanUsageComponent } from "../plan-limits/zelf-keys-plan-usage.component";
 import { ExportKeyModalComponent } from "../shared/export-key-modal/export-key-modal.component";
 import { ImportVaultModalComponent } from "../shared/import-vault-modal/import-vault-modal.component";
@@ -37,6 +38,7 @@ export interface VaultItem {
     cardHolderName?: string;
     cardExpires?: string;
     qrImageUrl?: string;
+    planLocked?: boolean;
 }
 
 @Component({
@@ -83,7 +85,8 @@ export class ZelfKeysVaultComponent implements OnInit, OnDestroy {
         private _walletService: WalletService,
         private _zelfIdsService: ZelfIdsService,
         private _zelfKeysDataService: ZelfKeysDataService,
-        @Optional() private _noteDataService?: NoteDataService
+        @Optional() private _noteDataService?: NoteDataService,
+        @Optional() private _planLimits?: ZelfKeysPlanLimitCoordinator
     ) {}
 
     public get currentPlan(): string {
@@ -219,6 +222,7 @@ export class ZelfKeysVaultComponent implements OnInit, OnDestroy {
             alias: p.publicData?.alias || p.alias || "",
             folder: p.publicData?.folder || p.folder || "",
             raw: p,
+            planLocked: p.planLocked === true,
         }));
 
         const notes: VaultItem[] = (data.notes || []).map((n: any) => ({
@@ -578,7 +582,17 @@ export class ZelfKeysVaultComponent implements OnInit, OnDestroy {
         return this._getMaskedCardNumber(card.cardNumber || "");
     }
 
+    private async _openLockedPassword(): Promise<void> {
+        const wallet = await this._walletService.getCurrentWallet();
+        await this._planLimits?.openPurchaseSheet("password", { hasMasterPassword: !!wallet?.hasPassword });
+    }
+
     onItemClick(item: VaultItem): void {
+        if (item.type === "password" && item.planLocked) {
+            void this._openLockedPassword();
+            return;
+        }
+
         if (item.type === "password") {
             this._passwordDataService.setCurrentPassword(item.raw);
             void this._router.navigate(["/zelf-keys/passwords/detail"]);

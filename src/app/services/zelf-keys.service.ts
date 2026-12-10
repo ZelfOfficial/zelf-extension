@@ -20,6 +20,11 @@ export interface StorePasswordRequest {
     faceBase64: string; // Encrypted face image from biometrics
     masterPassword?: string; // Wallet master password (encrypted)
     zelfProof?: string;
+    /**
+     * Import/migration only. The server stores every row and locks the ones past the plan cap.
+     * Manual saves omit this and still stop at the cap.
+     */
+    allowPlanOverflow?: boolean;
 }
 
 /** Per-item payload for bulk password store (auth fields live on the parent request). */
@@ -38,6 +43,8 @@ export interface StorePasswordsBulkRequest {
     faceBase64: string;
     masterPassword?: string;
     passwords: StorePasswordBulkItem[];
+    /** Import/migration only. See StorePasswordRequest.allowPlanOverflow. */
+    allowPlanOverflow?: boolean;
 }
 
 /** Per-row success from POST /api/zelf-keys/store/passwords. */
@@ -101,6 +108,8 @@ export interface RetrieveRequest {
         protection?: "face" | "face_password";
         v?: string | number;
     };
+    /** Password pin id. The server refuses a row past the plan cap with ERR_PLAN_ITEM_LOCKED. */
+    id?: string;
 }
 
 /**
