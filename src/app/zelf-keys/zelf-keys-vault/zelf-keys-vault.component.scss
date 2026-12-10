@@ -418,6 +418,17 @@ $vault-orange: #ff5721;
         &:hover {
             transform: translateY(-1px);
         }
+
+        &--locked {
+            opacity: 0.72;
+        }
+    }
+
+    &__card-lock {
+        color: variables.$secondaryColor;
+        font-size: calc(12px * var(--zns-font-scale, 1));
+        font-weight: 600;
+        line-height: 1.2;
     }
 
     &__card-icon-box {

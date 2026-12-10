@@ -185,6 +185,7 @@ export class CredentialManagerService {
             const targetDomain = website.replace(/^https?:\/\//, "").replace(/^www\./, "");
 
             const passwords: PasswordEntry[] = response.data
+                .filter((password: any) => password.planLocked !== true)
                 .filter((password: any) => password.publicData?.type === "website_password")
                 .filter((password: any) => {
                     if (!website) return true;

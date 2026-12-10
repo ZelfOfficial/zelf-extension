@@ -16,6 +16,7 @@ import {
     VaultImportService,
 } from "../../../services/vault-import.service";
 import { ZelfKeysDataService } from "../../../services/zelf-keys-data.service";
+import { ZelfKeysPlanLimitCoordinator } from "../../plan-limits/zelf-keys-plan-limit.coordinator";
 import { BiometricsBottomSheetComponent, BiometricsBottomSheetData } from "../biometrics-bottom-sheet/biometrics-bottom-sheet.component";
 
 export interface ImportVaultModalData {
@@ -62,6 +63,9 @@ export class ImportVaultModalComponent implements OnInit {
     progressPercent: number = 0;
     importSucceededCount: number = 0;
     importFailedItems: { credential: ImportableCredential; error: string }[] = [];
+    /** Plan cap from GET /limits. Null when the plan is unlimited or the limits could not be read. */
+    importOpenLimit: number | null = null;
+    private _passwordsUsed = 0;
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: ImportVaultModalData,
@@ -70,6 +74,7 @@ export class ImportVaultModalComponent implements OnInit {
         private _changeDetectorRef: ChangeDetectorRef,
         private _httpWrapperService: HttpWrapperService,
         private _translocoService: TranslocoService,
+        private _planLimits: ZelfKeysPlanLimitCoordinator,
         private _vaultImportService: VaultImportService,
         private _zelfKeysDataService: ZelfKeysDataService
     ) {
@@ -88,6 +93,11 @@ export class ImportVaultModalComponent implements OnInit {
 
     get selectedCount(): number {
         return this.credentials.filter((c) => c.selected).length;
+    }
+
+    /** True when this import will save rows the current plan cannot open yet. */
+    get showImportOverflowNote(): boolean {
+        return this.importOpenLimit != null && this._passwordsUsed + this.selectedCount > this.importOpenLimit;
     }
 
     get allSelected(): boolean {
@@ -169,7 +179,23 @@ export class ImportVaultModalComponent implements OnInit {
 
         if (this.credentials.length > 0) {
             this.state = "preview";
+            void this._loadImportLimit();
         }
+        this._changeDetectorRef.detectChanges();
+    }
+
+    private async _loadImportLimit(): Promise<void> {
+        const availability = await this._planLimits.refresh();
+        const usage = this._planLimits.limits?.kinds.password;
+
+        if (availability !== "ok" || !usage || usage.limit == null) {
+            this.importOpenLimit = null;
+            this._passwordsUsed = 0;
+        } else {
+            this.importOpenLimit = usage.limit;
+            this._passwordsUsed = usage.used;
+        }
+
         this._changeDetectorRef.detectChanges();
     }
 

@@ -211,7 +211,16 @@ export class ZelfKeysPasswordDetailComponent extends CopyToClipboardBase impleme
         }
     }
 
+    get planLocked(): boolean {
+        return (this.zelfKeyPasswordRecord as { planLocked?: boolean } | null)?.planLocked === true;
+    }
+
     async onDecryptClick(): Promise<void> {
+        if (this.planLocked) {
+            this.error = this._translocoService.translate("zelf_keys.vault.plan_locked_hint");
+            return;
+        }
+
         if (this.decryptedData) {
             this._scrollToSectionService.scrollToSection("password-decrypted-content", "password");
             return;

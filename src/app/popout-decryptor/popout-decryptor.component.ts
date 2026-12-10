@@ -858,12 +858,14 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             const { publicKey: clientPublicKey, privateKey: clientPrivateKey } = await this._vaultService.generateEphemeralKeyPair();
 
             const versionHint = this.record.v || this.record.publicData?.v;
+            const recordId = this.record.requestId || this.record.id;
             const payload = {
                 faceBase64: await this._faceCaptureService.encryptCapturePayload(base64Data),
                 type: this.record.type,
                 zelfProof: this.record.zelfProof,
                 clientPublicKey,
                 ...(versionHint != null && String(versionHint).trim() ? { v: String(versionHint) } : {}),
+                ...(this.record.type === "password" && recordId ? { id: recordId } : {}),
             };
 
             const response = await this._zelfKeysService.retrieve(payload);

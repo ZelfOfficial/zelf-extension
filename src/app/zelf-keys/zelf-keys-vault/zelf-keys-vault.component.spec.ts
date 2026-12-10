@@ -138,6 +138,26 @@ describe("ZelfKeysVaultComponent", () => {
         });
     });
 
+    it("opens the plan sheet instead of the password when the row is past the plan cap", async () => {
+        await component.ngOnInit();
+        const openPurchaseSheet = jasmine.createSpy("openPurchaseSheet").and.resolveTo(false);
+        (component as any)._planLimits = { openPurchaseSheet };
+
+        component.onItemClick({
+            type: "password",
+            title: "Locked",
+            subtitle: "a@a.com",
+            alias: "",
+            folder: "",
+            raw: { id: "locked" },
+            planLocked: true,
+        });
+        await openPurchaseSheet.calls.mostRecent()?.returnValue;
+
+        expect(openPurchaseSheet).toHaveBeenCalledWith("password", jasmine.objectContaining({ hasMasterPassword: false }));
+        expect(routerSpy.navigate).not.toHaveBeenCalledWith(["/zelf-keys/passwords/detail"]);
+    });
+
     it("opens note detail when clicking a note item", async () => {
         await component.ngOnInit();
         component.selectTab("notes");

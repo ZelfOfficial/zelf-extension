@@ -361,6 +361,7 @@
                     <div
                         *ngIf="item.type !== 'card'"
                         class="vault-home__card"
+                        [class.vault-home__card--locked]="item.planLocked"
                         (click)="onItemClick(item)"
                         role="button"
                         tabindex="0"
@@ -383,6 +384,7 @@
 
                         <div class="vault-home__card-info">
                             <span class="vault-home__card-title">{{ item.title }}</span>
+                            <span class="vault-home__card-lock" *ngIf="item.planLocked">{{ t("zelf_keys.vault.plan_locked") }}</span>
                             <span class="vault-home__card-subtitle" *ngIf="item.subtitle">{{ item.subtitle }}</span>
                             <div class="vault-home__card-folder" *ngIf="item.folder">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">

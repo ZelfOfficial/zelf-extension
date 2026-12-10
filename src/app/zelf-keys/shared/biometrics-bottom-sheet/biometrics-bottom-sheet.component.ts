@@ -161,12 +161,14 @@ export class BiometricsBottomSheetComponent implements OnInit {
         const { publicKey: clientPublicKey, privateKey: clientPrivateKey } = await this._vaultService.generateEphemeralKeyPair();
 
         const versionHint = this.itemData?.publicData?.v || this.itemData?.v;
+        const recordId = this.itemData?.id || this.itemData?.ipfs?.id;
         const payload = {
             zelfProof: this.itemData.zelfProof,
             faceBase64: faceBase64,
             type: this.itemType,
             clientPublicKey,
             ...(versionHint != null && String(versionHint).trim() ? { v: String(versionHint) } : {}),
+            ...(this.itemType === "password" && recordId ? { id: recordId } : {}),
         };
 
         const response = await this._zelfKeysService.retrieve(payload);

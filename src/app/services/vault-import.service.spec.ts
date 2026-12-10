@@ -284,6 +284,7 @@ describe("VaultImportService", () => {
                 jasmine.objectContaining({
                     password: "encrypted:secret123",
                     faceBase64,
+                    allowPlanOverflow: true,
                 })
             );
             expect(mockZelfKeysService.storePasswordsBulkWithAuth).not.toHaveBeenCalled();
@@ -352,6 +353,7 @@ describe("VaultImportService", () => {
             expect(mockZelfKeysService.storePasswordsBulkWithAuth).toHaveBeenCalledWith(
                 jasmine.objectContaining({
                     faceBase64,
+                    allowPlanOverflow: true,
                     passwords: [
                         jasmine.objectContaining({
                             website: "https://github.com",
