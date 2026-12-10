@@ -855,7 +855,22 @@
                 "device_agnostic": "डिवाइस से स्वतंत्र"
             },
             "zelf_secur_is": "Zelf Secur है"
-        }
+        },
+        "import_qr_title": "अपने Zelf ID का QR आयात करें",
+        "import_qr_subtitle": "पहले वाले Zelf ID का QR अपलोड करें। हम उसका वॉलेट {{name}} से जोड़ देंगे।",
+        "import_qr_upload_hint": "आपके Zelf ID QR की PNG या JPG इमेज",
+        "import_qr_reading": "आपका QR पढ़ा जा रहा है…",
+        "import_qr_found_title": "हमें आपका वॉलेट मिल गया",
+        "import_qr_found_message": "यह QR {{oldName}} का है। वही वॉलेट, अपने पतों और फंड के साथ, {{newName}} से जुड़ जाएगा।",
+        "import_qr_unlock_note": "इसके बाद, अगर QR पर पासवर्ड या PIN है तो उससे अनलॉक करें और अपना चेहरा सत्यापित करें।",
+        "import_qr_link_button": "{{name}} से जोड़ें",
+        "import_qr_other": "दूसरा QR इस्तेमाल करें",
+        "import_qr_active_title": "यह Zelf ID अभी भी सक्रिय है",
+        "import_qr_active_message": "यह QR {{oldName}} का है, जो अभी भी सक्रिय है। नया नाम बनाने के बजाय इससे साइन इन करें।",
+        "import_qr_active_button": "{{oldName}} से साइन इन करें",
+        "import_qr_grace_title": "आप इस Zelf ID को रिन्यू कर सकते हैं",
+        "import_qr_grace_message": "यह QR {{oldName}} का है। इसकी अवधि खत्म हो गई है, लेकिन यह अभी भी आपके वॉलेट से जुड़ा है। रिन्यू करने के लिए इसे खोलें।",
+        "import_qr_grace_button": "{{oldName}} खोलें"
     },
     "settings": {
         "networks_label": "नेटवर्क",
@@ -1169,7 +1184,8 @@
         "loading": "लोड हो रहा है…",
         "show_password": "पासवर्ड दिखाएँ",
         "zelf_id": "Zelf ID",
-        "error": "त्रुटि"
+        "error": "त्रुटि",
+        "import_qr_code": "QR कोड आयात करें"
     },
     "token": {
         "24h_performance": "24 घंटे का प्रदर्शन",
@@ -1332,7 +1348,8 @@
         "face_locked_about_hours": "लगभग {{ hours }} घंटे",
         "face_replay_detected": "यह फ़ोटो पहले ही उपयोग की गई थी। कृपया नई फ़ोटो लें और पुनः प्रयास करें।",
         "BDAG_DEPRECATED": "Zelf BlockDAG (BDAG) का समर्थन समाप्त कर रहा है। अब आप BDAG सक्रिय नहीं कर सकते और नए .bdag नाम पंजीकृत नहीं कर सकते। आपके फंड सुरक्षित हैं। यदि आपके पास BDAG है, तो अपने 12 या 24 रिकवरी शब्द निर्यात करें और उन्हें दूसरे वॉलेट में आयात करें। यदि आपके पास .bdag नाम है, तो आप वही नाम .zelf पर मुफ्त में क्लेम कर सकते हैं। आपके अन्य वॉलेट और संपत्तियाँ प्रभावित नहीं होतीं।",
-        "unknown": "अज्ञात त्रुटि"
+        "unknown": "अज्ञात त्रुटि",
+        "ERR_ZELF_PROOF_IN_USE": "यह QR अभी भी अपने Zelf ID से जुड़ा है। साइन इन या रिन्यू करने के लिए QR से उस Zelf ID को खोलें।"
     },
     "swap": {
         "automatic": "स्वचालित",

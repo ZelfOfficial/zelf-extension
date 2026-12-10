@@ -855,7 +855,22 @@
                 "device_agnostic": "Не зависит от устройства"
             },
             "zelf_secur_is": "Zelf Secur — это"
-        }
+        },
+        "import_qr_title": "Импортируйте QR вашего Zelf ID",
+        "import_qr_subtitle": "Загрузите QR Zelf ID, который у вас уже был. Мы привяжем его кошелёк к {{name}}.",
+        "import_qr_upload_hint": "Изображение PNG или JPG с QR вашего Zelf ID",
+        "import_qr_reading": "Читаем ваш QR…",
+        "import_qr_found_title": "Мы нашли ваш кошелёк",
+        "import_qr_found_message": "Этот QR принадлежит {{oldName}}. Тот же кошелёк, с его адресами и средствами, будет привязан к {{newName}}.",
+        "import_qr_unlock_note": "Затем разблокируйте QR паролем или PIN-кодом, если они есть, и подтвердите лицо.",
+        "import_qr_link_button": "Привязать к {{name}}",
+        "import_qr_other": "Другой QR",
+        "import_qr_active_title": "Этот Zelf ID всё ещё активен",
+        "import_qr_active_message": "Этот QR принадлежит {{oldName}}, который всё ещё активен. Войдите с ним вместо создания нового имени.",
+        "import_qr_active_button": "Войти с {{oldName}}",
+        "import_qr_grace_title": "Этот Zelf ID можно продлить",
+        "import_qr_grace_message": "Этот QR принадлежит {{oldName}}. Срок истёк, но он всё ещё привязан к вашему кошельку. Откройте его, чтобы продлить.",
+        "import_qr_grace_button": "Открыть {{oldName}}"
     },
     "settings": {
         "networks_label": "Сети",
@@ -1169,7 +1184,8 @@
         "loading": "Загрузка…",
         "show_password": "Показать пароль",
         "zelf_id": "Zelf ID",
-        "error": "Ошибка"
+        "error": "Ошибка",
+        "import_qr_code": "Импортировать QR-код"
     },
     "token": {
         "24h_performance": "Изменение за 24ч",
@@ -1332,7 +1348,8 @@
         "face_locked_about_hours": "около {{ hours }} ч.",
         "face_replay_detected": "Это фото уже использовалось. Сделайте новое фото и попробуйте снова.",
         "BDAG_DEPRECATED": "Zelf прекращает поддержку BlockDAG (BDAG). Вы больше не можете активировать BDAG или регистрировать новые имена .bdag. Ваши средства в безопасности. Если у вас есть BDAG, экспортируйте 12 или 24 слова восстановления и импортируйте их в другой кошелёк. Если у вас есть имя .bdag, вы можете бесплатно получить то же имя на .zelf. Ваши другие кошельки и активы не затронуты.",
-        "unknown": "Неизвестная ошибка"
+        "unknown": "Неизвестная ошибка",
+        "ERR_ZELF_PROOF_IN_USE": "Этот QR всё ещё привязан к своему Zelf ID. Откройте этот Zelf ID с QR, чтобы войти или продлить его."
     },
     "swap": {
         "automatic": "Автоматический",

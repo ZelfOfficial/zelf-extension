@@ -855,7 +855,22 @@
                 "device_agnostic": "ڈیوائس سے آزاد"
             },
             "zelf_secur_is": "Zelf Secur ہے"
-        }
+        },
+        "import_qr_title": "اپنے Zelf ID کا کیو آر درآمد کریں",
+        "import_qr_subtitle": "پہلے والے Zelf ID کا کیو آر اپ لوڈ کریں۔ ہم اس کا والیٹ {{name}} سے جوڑ دیں گے۔",
+        "import_qr_upload_hint": "آپ کے Zelf ID کیو آر کی PNG یا JPG تصویر",
+        "import_qr_reading": "آپ کا کیو آر پڑھا جا رہا ہے…",
+        "import_qr_found_title": "ہمیں آپ کا والیٹ مل گیا",
+        "import_qr_found_message": "یہ کیو آر {{oldName}} کا ہے۔ وہی والیٹ، اپنے پتوں اور فنڈز کے ساتھ، {{newName}} سے جڑ جائے گا۔",
+        "import_qr_unlock_note": "اس کے بعد، اگر کیو آر پر پاس ورڈ یا PIN ہے تو اس سے ان لاک کریں اور اپنا چہرہ تصدیق کریں۔",
+        "import_qr_link_button": "{{name}} سے جوڑیں",
+        "import_qr_other": "دوسرا کیو آر استعمال کریں",
+        "import_qr_active_title": "یہ Zelf ID ابھی بھی فعال ہے",
+        "import_qr_active_message": "یہ کیو آر {{oldName}} کا ہے، جو ابھی بھی فعال ہے۔ نیا نام بنانے کے بجائے اسی سے سائن ان کریں۔",
+        "import_qr_active_button": "{{oldName}} سے سائن ان کریں",
+        "import_qr_grace_title": "آپ اس Zelf ID کی تجدید کر سکتے ہیں",
+        "import_qr_grace_message": "یہ کیو آر {{oldName}} کا ہے۔ اس کی مدت ختم ہو گئی ہے، لیکن یہ ابھی بھی آپ کے والیٹ سے جڑا ہے۔ تجدید کے لیے اسے کھولیں۔",
+        "import_qr_grace_button": "{{oldName}} کھولیں"
     },
     "settings": {
         "networks_label": "نیٹ ورکس",
@@ -1169,7 +1184,8 @@
         "loading": "لوڈ ہو رہا ہے…",
         "show_password": "پاس ورڈ دکھائیں",
         "zelf_id": "Zelf ID",
-        "error": "خرابی"
+        "error": "خرابی",
+        "import_qr_code": "کیو آر کوڈ درآمد کریں"
     },
     "token": {
         "24h_performance": "24 گھنٹے کی کارکردگی",
@@ -1332,7 +1348,8 @@
         "face_locked_about_hours": "تقریباً {{ hours }} گھنٹے",
         "face_replay_detected": "یہ تصویر پہلے استعمال ہو چکی ہے۔ نئی تصویر لیں اور دوبارہ کوشش کریں۔",
         "BDAG_DEPRECATED": "Zelf BlockDAG (BDAG) کی معاونت ختم کر رہا ہے۔ اب آپ BDAG فعال نہیں کر سکتے اور نہ ہی نئے .bdag نام رجسٹر کر سکتے ہیں۔ آپ کے فنڈز محفوظ ہیں۔ اگر آپ کے پاس BDAG ہے تو اپنے 12 یا 24 بازیابی الفاظ برآمد کریں اور انہیں کسی اور والیٹ میں درآمد کریں۔ اگر آپ کے پاس .bdag نام ہے تو آپ وہی نام .zelf پر مفت حاصل کر سکتے ہیں۔ آپ کے دیگر والیٹس اور اثاثے متاثر نہیں ہوتے۔",
-        "unknown": "نامعلوم خرابی"
+        "unknown": "نامعلوم خرابی",
+        "ERR_ZELF_PROOF_IN_USE": "یہ کیو آر ابھی بھی اپنے Zelf ID سے جڑا ہے۔ سائن ان یا تجدید کے لیے کیو آر سے اس Zelf ID کو کھولیں۔"
     },
     "swap": {
         "automatic": "خودکار",

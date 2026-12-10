@@ -855,7 +855,22 @@
                 "device_agnostic": "ไม่ขึ้นกับอุปกรณ์"
             },
             "zelf_secur_is": "Zelf Secur คือ"
-        }
+        },
+        "import_qr_title": "นำเข้า QR ของ Zelf ID",
+        "import_qr_subtitle": "อัปโหลด QR ของ Zelf ID ที่คุณเคยมี เราจะเชื่อมกระเป๋าเงินของมันกับ {{name}}",
+        "import_qr_upload_hint": "รูปภาพ PNG หรือ JPG ของ QR Zelf ID",
+        "import_qr_reading": "กำลังอ่าน QR…",
+        "import_qr_found_title": "เราพบกระเป๋าเงินของคุณแล้ว",
+        "import_qr_found_message": "QR นี้เป็นของ {{oldName}} กระเป๋าเงินเดิมพร้อมที่อยู่และเงินทุนจะเชื่อมกับ {{newName}}",
+        "import_qr_unlock_note": "จากนั้น ปลดล็อก QR ด้วยรหัสผ่านหรือ PIN หากมี และยืนยันใบหน้าของคุณ",
+        "import_qr_link_button": "เชื่อมกับ {{name}}",
+        "import_qr_other": "ใช้ QR อื่น",
+        "import_qr_active_title": "Zelf ID นี้ยังใช้งานอยู่",
+        "import_qr_active_message": "QR นี้เป็นของ {{oldName}} ซึ่งยังใช้งานอยู่ ลงชื่อเข้าใช้ด้วย Zelf ID นี้แทนการสร้างชื่อใหม่",
+        "import_qr_active_button": "ลงชื่อเข้าใช้ด้วย {{oldName}}",
+        "import_qr_grace_title": "คุณต่ออายุ Zelf ID นี้ได้",
+        "import_qr_grace_message": "QR นี้เป็นของ {{oldName}} ซึ่งหมดอายุแล้ว แต่ยังเชื่อมกับกระเป๋าเงินของคุณ เปิดเพื่อต่ออายุ",
+        "import_qr_grace_button": "เปิด {{oldName}}"
     },
     "settings": {
         "networks_label": "เครือข่าย",
@@ -1169,7 +1184,8 @@
         "loading": "กำลังโหลด…",
         "show_password": "แสดงรหัสผ่าน",
         "zelf_id": "Zelf ID",
-        "error": "ข้อผิดพลาด"
+        "error": "ข้อผิดพลาด",
+        "import_qr_code": "นำเข้ารหัส QR"
     },
     "token": {
         "24h_performance": "ประสิทธิภาพ 24 ชั่วโมง",
@@ -1332,7 +1348,8 @@
         "face_locked_about_hours": "ประมาณ {{ hours }} ชั่วโมง",
         "face_replay_detected": "ใช้รูปนี้ไปแล้ว กรุณาถ่ายรูปใหม่แล้วลองอีกครั้ง",
         "BDAG_DEPRECATED": "Zelf กำลังยุติการสนับสนุน BlockDAG (BDAG) คุณไม่สามารถเปิดใช้งาน BDAG หรือลงทะเบียนชื่อ .bdag ใหม่ได้อีกต่อไป เงินของคุณปลอดภัย หากคุณถือ BDAG ให้ส่งออกคำกู้คืน 12 หรือ 24 คำ แล้วนำเข้าไปยังกระเป๋าอื่น หากคุณมีชื่อ .bdag คุณสามารถรับชื่อเดียวกันบน .zelf ได้ฟรี กระเป๋าและสินทรัพย์อื่นของคุณไม่ได้รับผลกระทบ",
-        "unknown": "ข้อผิดพลาดที่ไม่ทราบสาเหตุ"
+        "unknown": "ข้อผิดพลาดที่ไม่ทราบสาเหตุ",
+        "ERR_ZELF_PROOF_IN_USE": "QR นี้ยังเชื่อมกับ Zelf ID เดิม เปิด Zelf ID นั้นด้วย QR เพื่อลงชื่อเข้าใช้หรือต่ออายุ"
     },
     "swap": {
         "automatic": "อัตโนมัติ",

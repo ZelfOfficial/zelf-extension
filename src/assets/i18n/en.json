@@ -856,7 +856,22 @@
                 "device_agnostic": "Device Agnostic"
             },
             "zelf_secur_is": "Zelf Secur is"
-        }
+        },
+        "import_qr_title": "Import your Zelf ID QR",
+        "import_qr_subtitle": "Upload the QR of a Zelf ID you had before. We'll link its wallet to {{name}}.",
+        "import_qr_upload_hint": "PNG or JPG image of your Zelf ID QR",
+        "import_qr_reading": "Reading your QR…",
+        "import_qr_found_title": "We found your wallet",
+        "import_qr_found_message": "This QR belongs to {{oldName}}. The same wallet, with its addresses and funds, will be linked to {{newName}}.",
+        "import_qr_unlock_note": "Next, unlock the QR with its password or PIN, if it has one, and verify your face.",
+        "import_qr_link_button": "Link to {{name}}",
+        "import_qr_other": "Use another QR",
+        "import_qr_active_title": "This Zelf ID is still active",
+        "import_qr_active_message": "This QR belongs to {{oldName}}, which is still active. Sign in with it instead of creating a new name.",
+        "import_qr_active_button": "Sign in with {{oldName}}",
+        "import_qr_grace_title": "You can renew this Zelf ID",
+        "import_qr_grace_message": "This QR belongs to {{oldName}}. It expired, but it's still linked to your wallet. Open it to renew it.",
+        "import_qr_grace_button": "Open {{oldName}}"
     },
     "welcomeZelfid": {
         "plan_free": "Free for {{years}} years.",
@@ -1199,7 +1214,8 @@
         "validity_one_year": "Validity: 1 year",
         "validity_years": "Validity: {{years}} years",
         "aptos_address": "Aptos Address",
-        "error": "Error"
+        "error": "Error",
+        "import_qr_code": "Import QR Code"
     },
     "token": {
         "24h_performance": "24h Performance",
@@ -1363,7 +1379,8 @@
         "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "BDAG_DEPRECATED": "Zelf is ending support for BlockDAG (BDAG). You can't activate BDAG or register new .bdag names anymore. Your funds are safe. If you hold BDAG, export your 12 or 24 recovery words and import them into another wallet. If you have a .bdag name, you can claim the same name on .zelf for free. Your other wallets and assets aren't affected.",
-        "unknown": "Unknown error"
+        "unknown": "Unknown error",
+        "ERR_ZELF_PROOF_IN_USE": "This QR is still linked to its Zelf ID. Open that Zelf ID with the QR to sign in or renew it."
     },
     "swap": {
         "all_networks": "All networks",
