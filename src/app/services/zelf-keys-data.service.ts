@@ -23,6 +23,19 @@ export function isListAuthError(error: unknown): boolean {
 
     return status === 401 || status === 403;
 }
+
+/** The session exists, but this request did not prove the Zelf ID. Minting another one will not. */
+export function isSessionNotVerified(error: unknown): boolean {
+    if (!error || typeof error !== "object") return false;
+
+    const status = (error as { status?: unknown; statusCode?: unknown }).status ?? (error as { statusCode?: unknown }).statusCode;
+    if (status !== 403) return false;
+
+    const body = (error as { error?: { message?: unknown; code?: unknown }; message?: unknown; code?: unknown }).error;
+    const message = String(body?.message || body?.code || (error as { message?: unknown }).message || (error as { code?: unknown }).code || "");
+
+    return message.includes("ERR_SESSION_NOT_VERIFIED");
+}
 const CACHE_KEY_PREFIX = "zelfKeysData";
 const CACHE_TTL_PREFIX = "zelfKeysDataTtl";
 const LEGACY_CACHE_KEY = "zelfKeysData";
@@ -174,7 +187,7 @@ export class ZelfKeysDataService {
         } catch (error) {
             this._authService.releaseVerifiedSession();
 
-            if (!retried && isListAuthError(error)) {
+            if (!retried && isListAuthError(error) && !isSessionNotVerified(error)) {
                 this._log("list unauthorized — recreating the session once", { reason, ownerTag });
                 await this._authService.reauthenticateSession();
 
@@ -393,9 +406,15 @@ export class ZelfKeysDataService {
             ownerTag,
         });
 
+        if (this._needsReverify$.value && !forceRefresh && !this._authService.keepingVerifiedSession) {
+            this._loading$.next(false);
+            this._log("list skipped — session still needs a face", { reason, ownerTag });
+
+            return emptyData;
+        }
+
         this._loading$.next(true);
         this._error$.next(null);
-        this._needsReverify$.next(false);
 
         try {
             if (!forceRefresh) {
@@ -416,6 +435,7 @@ export class ZelfKeysDataService {
                     }
 
                     this._memoryOwnerTag = ownerTag;
+                    this._needsReverify$.next(false);
                     this._data$.next(cachedData);
                     this._loading$.next(false);
 
@@ -450,6 +470,7 @@ export class ZelfKeysDataService {
             await this._chromeService.setItemSession(ttlKey, Date.now() + TTL_ONE_HOUR);
 
             this._memoryOwnerTag = ownerTag;
+            this._needsReverify$.next(false);
             this._data$.next(data);
             this._loading$.next(false);
 

@@ -41,7 +41,15 @@ describe("ZelfKeysDataService vault list session", () => {
             { list } as any
         );
 
-        return { service, calls, reauthenticateSession, list };
+        return {
+            service,
+            calls,
+            reauthenticateSession,
+            list,
+            setHold: (value: boolean) => {
+                hold = value;
+            },
+        };
     }
 
     it("does not mint a session between unlock and the first list", async () => {
@@ -92,5 +100,29 @@ describe("ZelfKeysDataService vault list session", () => {
         expect(data.passwords).toEqual([]);
         expect(service.data).toBeNull();
         expect(service.needsReverify).toBeTrue();
+    });
+
+    it("keeps the locked vault when the session is not verified and does not list again", async () => {
+        const { service, reauthenticateSession, list, setHold } = setup({
+            hold: true,
+            list: async () => {
+                throw { status: 403, error: { message: "ERR_SESSION_NOT_VERIFIED", code: "Forbidden" } };
+            },
+        });
+
+        const data = await service.load(true, "vault-enter");
+
+        expect(reauthenticateSession).not.toHaveBeenCalled();
+        expect(data.passwords).toEqual([]);
+        expect(service.data).toBeNull();
+        expect(service.needsReverify).toBeTrue();
+
+        setHold(false);
+        list.calls.reset();
+        await service.load(false, "vault-poll");
+
+        expect(list).not.toHaveBeenCalled();
+        expect(service.needsReverify).toBeTrue();
+        expect(service.data).toBeNull();
     });
 });
