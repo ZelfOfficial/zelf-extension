@@ -163,19 +163,20 @@ export class ZelfKeysPaymentCardFormComponent implements OnInit {
         this.transformedCardData = {
             alias: this.cardData.alias.trim(),
             cardName: normalizeCardHolderName(this.cardData.cardName),
-            cardNumber: await this._httpWrapperService.encryptMessage(this.cardData.cardNumber),
-            expiryMonth: this.cardData.expiryMonth.padStart(2, "0"), // Ensure 2 digits
+            cardNumber: this.cardData.cardNumber,
+            expiryMonth: this.cardData.expiryMonth.padStart(2, "0"),
             expiryYear: this.cardData.expiryYear,
-            cvv: await this._httpWrapperService.encryptMessage(this.cardData.cvv),
+            cvv: this.cardData.cvv,
             bankName: this.cardData.bankName,
             folder: this.cardData.folder,
             insideFolder: this.cardData.insideFolder,
             useMasterPassword: this.cardData.useMasterPassword,
-            masterPassword: await this._httpWrapperService.encryptMessage(this.cardData.masterPassword),
+            masterPassword: this.cardData.masterPassword || "",
             type: "payment-cards",
         };
 
-        await this.dataPassingService.storeData("payment-cards", this.transformedCardData);
+        const { cardNumber: _cardNumber, cvv: _cvv, masterPassword: _masterPassword, ...listed } = this.transformedCardData;
+        await this.dataPassingService.storeData("payment-cards", listed);
 
         // Show biometrics bottom sheet instead of navigating
         this._openBiometricsBottomSheet();

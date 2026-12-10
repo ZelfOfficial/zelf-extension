@@ -376,9 +376,7 @@ export class ZelfKeysPasswordDetailComponent extends CopyToClipboardBase impleme
 
         this.deleting = true;
 
-        const masterPassword = this.hasMasterPassword
-            ? await this._httpWrapperService.encryptMessage(this.deleteMasterPassword)
-            : "";
+        const masterPassword = this.hasMasterPassword ? this.deleteMasterPassword : "";
         const data: BiometricsBottomSheetData = {
             itemData: {
                 ...this.zelfKeyPasswordRecord,

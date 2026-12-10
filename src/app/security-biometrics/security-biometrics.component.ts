@@ -31,6 +31,8 @@ import { ZelfLoaderComponent } from "app/zelf-loader/zelf-loader.component";
 import { syncDevFaceBypassFromQueryParams } from "app/utils/dev-biometrics-bypass.util";
 import { BiometricsGeneralComponent } from "../biometrics-general/biometrics.component";
 import { releaseAllCameraStreams } from "app/services/media-stream.service";
+import { FaceCaptureService } from "app/services/face-capture.service";
+import { isEncryptionKeyMismatch, sendWithSessionKeyRetry } from "app/interceptors/session-key-retry";
 
 @Component({
     imports: [
@@ -69,6 +71,7 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
     captureNotice = "";
 
     private _faceLockTimer?: ReturnType<typeof setInterval>;
+    private _retryCapture = false;
 
     constructor(
         private _activatedRoute: ActivatedRoute,
@@ -85,7 +88,8 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
         private _signingAuthorization: SigningAuthorizationService,
         private _faceApi: FaceApiService,
         private _changeDetectorRef: ChangeDetectorRef,
-        private _referralCapacity: ReferralCapacityService
+        private _referralCapacity: ReferralCapacityService,
+        private _faceCaptureService: FaceCaptureService | null = null
     ) {
         this.form = this._formBuilder.group({
             hideBiometricsCheckbox: [false],
@@ -175,10 +179,10 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
         }
     }
 
-    async _createTag(payload: any): Promise<void> {
+    async _createTag(payload: any, rethrowKeyMismatch = false): Promise<void> {
         const mnemonicCount = (await this._tagsService.getMnemonicCount()) || 12;
 
-        this._tagsService
+        return this._tagsService
             .leaseTag({
                 ...payload,
                 type: "create",
@@ -196,54 +200,57 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
                 await this._walletService.switchWallet(newWallet);
                 await this._showSuccessAndContinue(() => this._redirect());
             })
-            .catch(this.onBiometricsFailed);
+            .catch((error) => this._rejectOrShow(error, rethrowKeyMismatch));
     }
 
-    private async _decryptTag(payload: any): Promise<void> {
+    private async _decryptTag(payload: any, options?: { rethrowKeyMismatch?: boolean; usedRealPassword?: boolean }): Promise<void> {
         const zelfProof = await this._tagsService.getZelfProof();
         const userFingerprint = this._walletService.getUserFingerprint();
-        const usedRealPassword = Boolean(this._vaultService.password && this._vaultService.password !== FACE_ONLY_PASSPHRASE);
+        const usedRealPassword =
+            options?.usedRealPassword ?? Boolean(this._vaultService.password && this._vaultService.password !== FACE_ONLY_PASSPHRASE);
 
-        this._tagsService
-            .decryptTag({
+        try {
+            const response = await this._tagsService.decryptTag({
                 ...payload,
                 zelfProof,
                 identifier: userFingerprint.hash,
-            })
-            .then(async (response) => {
-                if (!response?.data || response.data.available) {
-                    this.onBiometricsFailed({ status: 404, error: { message: "tag_not_found", code: "NotFound" } });
-                    return;
-                }
+            });
 
-                await this._chromeService.removeItem("flow");
-                await this._chromeService.removeItem("tagName");
-                await this._chromeService.removeItem("newTagName");
+            if (!response?.data || response.data.available) {
+                this.onBiometricsFailed({ status: 404, error: { message: "tag_not_found", code: "NotFound" } });
+                return;
+            }
 
-                const currentWallet = await this._walletService.getCurrentWallet?.();
-                const newWallet = new TagModel(response.data);
+            await this._chromeService.removeItem("flow");
+            await this._chromeService.removeItem("tagName");
+            await this._chromeService.removeItem("newTagName");
 
-                if (usedRealPassword || currentWallet?.publicData?.hasPassword === "true") {
-                    newWallet.updatePublicData({ hasPassword: "true" });
-                    newWallet.hasPassword = true;
-                }
+            const currentWallet = await this._walletService.getCurrentWallet?.();
+            const newWallet = new TagModel(response.data);
 
-                await this._walletService.switchWallet(newWallet);
+            if (usedRealPassword || currentWallet?.publicData?.hasPassword === "true") {
+                newWallet.updatePublicData({ hasPassword: "true" });
+                newWallet.hasPassword = true;
+            }
 
-                // #88: only a face decrypt that succeeded on this screen, started from a signing screen, approves it.
-                if (this._isSigningReturn()) this._signingAuthorization.approvePending();
-                else this._signingAuthorization.revoke();
+            await this._walletService.switchWallet(newWallet);
 
-                await this._showSuccessAndContinue(() => this._redirect());
-            })
-            .catch(this.onBiometricsFailed);
+            // #88: only a face decrypt that succeeded on this screen, started from a signing screen, approves it.
+            if (this._isSigningReturn()) this._signingAuthorization.approvePending();
+            else this._signingAuthorization.revoke();
+
+            await this._showSuccessAndContinue(() => this._redirect());
+        } catch (error) {
+            if (options?.rethrowKeyMismatch && isEncryptionKeyMismatch(error)) throw error;
+
+            this.onBiometricsFailed(error);
+        }
     }
 
-    private async _importTag(payload: any): Promise<void> {
-        this._tagsService
+    private async _importTag(payload: any, rethrowKeyMismatch = false): Promise<void> {
+        return this._tagsService
             .leaseTag({
                 ...payload,
-                mnemonic: await this._httpWrapperService.encryptMessage(this._vaultService.mnemonic),
                 type: "import",
             })
             .then(async (response) => {
@@ -260,11 +267,11 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
                 await this._walletService.switchWallet(newWallet);
                 await this._showSuccessAndContinue(() => this._redirect());
             })
-            .catch(this.onBiometricsFailed);
+            .catch((error) => this._rejectOrShow(error, rethrowKeyMismatch));
     }
 
-    private async _tagLeaseRecovery(payload: any): Promise<void> {
-        this._tagsService
+    private async _tagLeaseRecovery(payload: any, rethrowKeyMismatch = false): Promise<void> {
+        return this._tagsService
             .leaseRecovery({
                 ...payload,
                 zelfProof: this.zelfProof,
@@ -288,7 +295,13 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
                     });
                 });
             })
-            .catch(this.onBiometricsFailed);
+            .catch((error) => this._rejectOrShow(error, rethrowKeyMismatch));
+    }
+
+    private _rejectOrShow(error: unknown, rethrowKeyMismatch: boolean): void {
+        if (rethrowKeyMismatch && isEncryptionKeyMismatch(error)) throw error;
+
+        this.onBiometricsFailed(error);
     }
 
     /** #88: screens whose pending signature this face step may approve (one-time, per request). */
@@ -332,6 +345,19 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
     }
 
     goBack(): void {
+        if (this._retryCapture) {
+            this._retryCapture = false;
+            this._canNavigate = true;
+            this.errorTitle = "";
+            this.errorMessage = "";
+            this.apiLoading = false;
+            this.apiSuccess = false;
+            this.showBiometrics = false;
+            this._changeDetectorRef.detectChanges();
+            this.showBiometrics = true;
+            return;
+        }
+
         this._canNavigate = true;
         releaseAllCameraStreams();
         this._signingAuthorization.revoke();
@@ -367,6 +393,8 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
             this._returnToFaceCapture(this._errorService.translateFaceReplay(extractFaceClientMessage(exception)));
             return;
         }
+
+        if (isEncryptionKeyMismatch(exception)) this._retryCapture = true;
 
         const errorKey = this._errorService.resolveErrorKey(exception);
 
@@ -407,13 +435,12 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
         this.errorMessage = this._errorService.translateErrorMessage(errorKey, "errors.generic_identity");
     };
 
-    onBiometricsScanned = async (encryptedImage: string): Promise<void> => {
+    onBiometricsScanned = async (plainImage: string): Promise<void> => {
         this.captureNotice = "";
         this.apiLoading = true;
         this.apiSuccess = false;
 
         const referralTagName = await this._tagsService.getReferral();
-
         const domain = await this._tagsService.getDomain();
 
         if ((this.flow === "create" || this.flow === "import") && referralTagName) {
@@ -435,25 +462,56 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
                   ? await this._tagsService.getNewTagName()
                   : await this._tagsService.getTagName();
 
-        const payload: any = {
-            faceBase64: encryptedImage,
-            os: "DESKTOP",
-            password: await this._httpWrapperService.encryptMessage(this._vaultService.password),
-            referralTagName,
-            domain,
-            tagName,
+        let face = plainImage;
+        let password = this._vaultService.password || "";
+        let mnemonic = this._vaultService.mnemonic || "";
+        const usedRealPassword = Boolean(password && password !== FACE_ONLY_PASSPHRASE);
+
+        const attempt = async () => {
+            const payload: any = {
+                faceBase64: await this._encryptFace(face),
+                os: "DESKTOP",
+                password: await this._httpWrapperService.encryptMessage(password),
+                referralTagName,
+                domain,
+                tagName,
+            };
+
+            if (this.flow === "import") {
+                payload.mnemonic = await this._httpWrapperService.encryptMessage(mnemonic);
+                await this._importTag(payload, true);
+                return;
+            }
+
+            if (this.flow === "create") {
+                await this._createTag(payload, true);
+                return;
+            }
+
+            if (this.flow === "recover") {
+                await this._tagLeaseRecovery(payload, true);
+                return;
+            }
+
+            await this._decryptTag(payload, { rethrowKeyMismatch: true, usedRealPassword });
         };
 
-        if (this.flow === "create") {
-            this._createTag(payload);
-        } else if (this.flow === "import") {
-            this._importTag(payload);
-        } else if (this.flow === "recover") {
-            this._tagLeaseRecovery(payload);
-        } else {
-            this._decryptTag(payload);
+        try {
+            await sendWithSessionKeyRetry(attempt);
+        } catch (error) {
+            this.onBiometricsFailed(error);
+        } finally {
+            face = "";
+            password = "";
+            mnemonic = "";
         }
     };
+
+    private async _encryptFace(plainImage: string): Promise<string> {
+        if (this._faceCaptureService) return this._faceCaptureService.encryptCapturePayload(plainImage);
+
+        return this._httpWrapperService.encryptMessage(plainImage);
+    }
 
     async startBiometrics(): Promise<void> {
         this._chromeService.setItem("hideBiometricsMessage", this.form.controls.hideBiometricsCheckbox.value);

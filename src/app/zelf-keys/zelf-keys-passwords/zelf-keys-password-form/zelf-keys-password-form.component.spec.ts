@@ -48,8 +48,12 @@ describe("PasswordFormComponent plan limits", () => {
 
         await component.onSave();
 
-        expect(encryptMessage).toHaveBeenCalled();
+        // The secrets are encrypted per request by the interceptor retry, not here, and never go in the list data.
+        expect(encryptMessage).not.toHaveBeenCalled();
         expect(storeData).toHaveBeenCalledWith("passwords", jasmine.any(Object));
+        const listed = storeData.calls.mostRecent().args[1];
+        expect(listed.password).toBeUndefined();
+        expect(listed.masterPassword).toBeUndefined();
         expect(open).toHaveBeenCalled();
     });
 

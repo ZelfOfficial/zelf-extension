@@ -261,13 +261,14 @@ export class PasswordFormComponent implements OnInit {
             email: formValue.email,
             folder: formValue.folder,
             insideFolder: formValue.insideFolder,
-            masterPassword: await this._httpWrapperService.encryptMessage(formValue.masterPassword),
-            password: await this._httpWrapperService.encryptMessage(formValue.password),
+            masterPassword: formValue.masterPassword || "",
+            password: formValue.password,
             type: "passwords",
             url: formValue.url,
         };
 
-        await this._dataPassingService.storeData("passwords", this.transformedPasswordData);
+        const { password: _password, masterPassword: _masterPassword, ...listed } = this.transformedPasswordData;
+        await this._dataPassingService.storeData("passwords", listed);
 
         this._openBiometricsBottomSheet();
     }

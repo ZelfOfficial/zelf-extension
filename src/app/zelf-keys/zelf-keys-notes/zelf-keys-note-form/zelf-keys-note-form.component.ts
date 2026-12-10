@@ -130,16 +130,17 @@ Notes:
         this.transformedNoteData = {
             title: this.noteData.title,
             keyValuePairs: {
-                content: await this._httpWrapperService.encryptMessage(this.noteData.content),
+                content: this.noteData.content,
             },
             folder: this.noteData.folder,
             insideFolder: this.noteData.insideFolder,
             useMasterPassword: this.noteData.useMasterPassword,
-            masterPassword: await this._httpWrapperService.encryptMessage(this.noteData.masterPassword),
+            masterPassword: this.noteData.masterPassword || "",
             type: "notes",
         };
 
-        await this._dataPassingService.storeData("notes", this.transformedNoteData);
+        const { masterPassword: _masterPassword, keyValuePairs: _pairs, ...listed } = this.transformedNoteData;
+        await this._dataPassingService.storeData("notes", listed);
 
         this._openBiometricsBottomSheet();
     }
