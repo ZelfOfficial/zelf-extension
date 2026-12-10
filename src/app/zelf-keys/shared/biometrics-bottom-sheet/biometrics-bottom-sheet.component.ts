@@ -13,6 +13,18 @@ import { DataBiometricsComponent } from "../data-biometrics/data-biometrics.comp
 import { VaultService } from "app/vault.service";
 import { isPlanLimitReachedError } from "../../plan-limits/zelf-keys-plan-limits.util";
 
+/** Id of the password row the API refused as a duplicate, when the body carries one. */
+export function passwordAlreadyExistsId(error: unknown): string | null {
+    const body = (error as { error?: { code?: unknown; message?: unknown; id?: unknown } })?.error || (error as { code?: unknown; message?: unknown; id?: unknown });
+    const code = String(body?.code || body?.message || "");
+
+    if (!code.includes("ERR_PASSWORD_ALREADY_EXISTS")) return null;
+
+    const id = (body as { id?: unknown })?.id;
+
+    return typeof id === "string" && id.trim() ? id.trim() : null;
+}
+
 export interface BiometricResult {
     faceBase64: string;
     password: string;
@@ -116,6 +128,7 @@ export class BiometricsBottomSheetComponent implements OnInit {
             case "password":
                 const passwordPayload = {
                     alias: this.itemData.alias,
+                    ...(this.itemData.id ? { id: this.itemData.id } : {}),
                     faceBase64: faceBase64,
                     folder: this.itemData.folder,
                     insideFolder: this.itemData.insideFolder,
@@ -362,6 +375,15 @@ export class BiometricsBottomSheetComponent implements OnInit {
             if (isPlanLimitReachedError(error)) {
                 this.isLoading = false;
                 this._bottomSheetRef.dismiss({ planLimitReached: error });
+
+                return;
+            }
+
+            const existingPasswordId = passwordAlreadyExistsId(error);
+            if (existingPasswordId) {
+                this.isLoading = false;
+                const update = window.confirm(this._translocoService.translate("zelf_keys.vault.password_already_exists"));
+                this._bottomSheetRef.dismiss(update ? { passwordAlreadyExists: { id: existingPasswordId } } : undefined);
 
                 return;
             }

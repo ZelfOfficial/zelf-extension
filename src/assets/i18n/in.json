@@ -574,6 +574,8 @@
             "retry": "फिर कोशिश करें",
             "empty_title": "आपकी तिजोरी यहाँ से शुरू होती है",
             "empty_description": "पासवर्ड या कार्ड जोड़कर चेहरे से सुरक्षित करें।",
+            "password_already_exists": "यह लॉगिन पहले से है। अपडेट करें?",
+            "import_password_already_exists": "यह लॉगिन पहले से है और छोड़ दिया गया।",
             "add_first": "अपना पहला पासवर्ड जोड़ें",
             "no_results": "कुछ नहीं मिला",
             "no_results_description": "कोई और खोज या फ़ोल्डर आज़माएँ।",

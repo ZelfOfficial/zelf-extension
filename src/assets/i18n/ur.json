@@ -574,6 +574,8 @@
             "retry": "دوبارہ کوشش کریں",
             "empty_title": "Your vault starts here",
             "empty_description": "پاس ورڈ یا کارڈ شامل کریں اور چہرے سے محفوظ کریں۔",
+            "password_already_exists": "یہ لاگ اِن پہلے سے موجود ہے۔ اپ ڈیٹ کریں؟",
+            "import_password_already_exists": "یہ لاگ اِن پہلے سے موجود ہے، اس لیے چھوڑ دیا گیا۔",
             "add_first": "اپنا پہلا پاس ورڈ شامل کریں",
             "no_results": "کچھ نہیں ملا",
             "no_results_description": "کوئی اور تلاش یا فولڈر آزمائیں۔",

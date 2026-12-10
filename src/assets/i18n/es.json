@@ -24,6 +24,8 @@
             "retry": "Reintentar",
             "empty_title": "Tu bóveda empieza aquí",
             "empty_description": "Añade una contraseña o tarjeta de pago para protegerla con tu rostro.",
+            "password_already_exists": "Este inicio de sesión ya existe. ¿Actualizarlo?",
+            "import_password_already_exists": "Este inicio de sesión ya existe y se omitió.",
             "add_first": "Añade tu primera contraseña",
             "no_results": "No se encontraron resultados",
             "no_results_description": "Prueba con otra búsqueda o carpeta.",

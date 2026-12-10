@@ -574,6 +574,8 @@
             "retry": "다시 시도",
             "empty_title": "여기서 보관함이 시작됩니다",
             "empty_description": "비밀번호나 카드를 추가해 얼굴로 보호하세요.",
+            "password_already_exists": "이 로그인이 이미 있습니다. 업데이트할까요?",
+            "import_password_already_exists": "이 로그인이 이미 있어 건너뛰었습니다.",
             "add_first": "첫 비밀번호 추가",
             "no_results": "결과 없음",
             "no_results_description": "다른 검색어나 폴더를 시도하세요.",

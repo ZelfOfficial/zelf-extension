@@ -108,6 +108,10 @@ export function extractZotpApiErrorMessage(error: unknown, transloco: TranslocoS
         return transloco.translate("zotp.errors.invalid_totp_params");
     }
 
+    if (serverCode === "ERR_ZOTP_ALREADY_EXISTS") {
+        return transloco.translate("zotp.errors.duplicate_for_issuer");
+    }
+
     if (serverCode === ERR_ZELFKEY_PROOF_UNAVAILABLE || topMessage === ERR_ZELFKEY_PROOF_UNAVAILABLE) {
         return transloco.translate("zotp.errors.proof_load_failed");
     }

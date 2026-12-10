@@ -77,4 +77,34 @@ describe("BiometricsBottomSheetComponent API errors (decrypt audit)", () => {
         expect(component.hasStorageError).toBeFalse();
         expect(component.errorMessage).toBe("");
     });
+
+    it("asks to update when the website and username already exist", async () => {
+        const dismiss = jasmine.createSpy("dismiss");
+        spyOn(window, "confirm").and.returnValue(true);
+        const component = new BiometricsBottomSheetComponent(
+            {
+                itemData: { email: "a@a.com", password: "secret", url: "https://example.com" },
+                itemType: "password",
+                mode: "encrypt",
+            } as any,
+            { dismiss } as any,
+            { detectChanges() {} } as any,
+            {} as any,
+            new ErrorService(transloco),
+            { translate: (key: string) => key } as any,
+            {} as any,
+            {} as any,
+            {
+                storePasswordWithAuth: jasmine.createSpy().and.rejectWith({
+                    status: 409,
+                    error: { code: "ERR_PASSWORD_ALREADY_EXISTS", message: "already", id: "p1" },
+                }),
+            } as any
+        );
+        component.wallet = { zelfProof: "proof", hasPassword: false };
+
+        await component.onBiometricsSuccess({ faceBase64: "face" });
+
+        expect(dismiss).toHaveBeenCalledWith({ passwordAlreadyExists: { id: "p1" } });
+    });
 });

@@ -574,6 +574,8 @@
             "retry": "Subukan muli",
             "empty_title": "Dito nagsisimula ang iyong vault",
             "empty_description": "Magdagdag ng password o card para protektahan ito gamit ang mukha.",
+            "password_already_exists": "May ganito nang login. I-update ito?",
+            "import_password_already_exists": "May ganito nang login kaya nilaktawan ito.",
             "add_first": "Idagdag ang unang password",
             "no_results": "Walang nahanap",
             "no_results_description": "Subukan ang ibang paghahanap o folder.",
