@@ -12,6 +12,7 @@ describe("AddZotpComponent face verification", () => {
         "zotp.errors.invalid_setup_key": "Setup key rejected",
         "zotp.protection.errors.password_required": "Master password required",
         "zotp.decrypt_failed": "Decrypt failed",
+        "zotp.protection.sign_password.required": "Your Zelf ID has a password",
     };
 
     function setup(kind: "face" | "face_password") {
@@ -127,11 +128,14 @@ describe("AddZotpComponent face verification", () => {
         expect(navigate).toHaveBeenCalledWith(["/zelf-authenticator"]);
     });
 
-    it("asks a face+password wallet for the password and sends it with the face scan", async () => {
+    it("asks a face+password wallet for the password when the code opens with face + password", async () => {
         const { component, storeZOTPToZelfKeys, navigate, encryptMessage } = setup("face_password");
 
         await fill(component, SETUP_KEY);
+        component.toggleRequireMasterPasswordOnDecrypt();
 
+        expect(component.needsMasterPassword).toBeTrue();
+        expect(component.form.get("masterPassword")?.hasError("required")).toBeTrue();
         expect(component.isFormReadyToSave).toBeFalse();
 
         await component.save();
@@ -140,7 +144,6 @@ describe("AddZotpComponent face verification", () => {
         expect(storeZOTPToZelfKeys).not.toHaveBeenCalled();
 
         component.form.get("masterPassword")?.setValue("wallet-secret");
-        component.form.get("requireMasterPasswordOnDecrypt")?.setValue(true);
 
         expect(component.isFormReadyToSave).toBeTrue();
 
@@ -161,6 +164,98 @@ describe("AddZotpComponent face verification", () => {
         expect(password).toBe("pgp:wallet-secret");
         expect(protection).toBe("face_password");
         expect(navigate).toHaveBeenCalledWith(["/zelf-authenticator"]);
+    });
+
+    it("saves a face-only 2FA on a Zelf ID with a password without asking for it (#183)", async () => {
+        const { component, storeZOTPToZelfKeys, navigate, encryptMessage } = setup("face_password");
+
+        await fill(component);
+
+        expect(component.form.get("requireMasterPasswordOnDecrypt")?.value).toBeFalse();
+        expect(component.needsMasterPassword).toBeFalse();
+        expect(component.form.get("masterPassword")?.valid).toBeTrue();
+        expect(component.isFormReadyToSave).toBeTrue();
+
+        await component.save();
+        expect(component.showBiometrics).toBeTrue();
+
+        await component.onBiometricsScanned(FACE);
+
+        const [zotp, face, password, protection] = storeZOTPToZelfKeys.calls.mostRecent().args;
+
+        expect(encryptMessage).not.toHaveBeenCalled();
+        expect(zotp.protection).toBe("face");
+        expect(face).toBe(FACE);
+        expect(password).toBe("");
+        expect(protection).toBe("face");
+        expect(navigate).toHaveBeenCalledWith(["/zelf-authenticator"]);
+    });
+
+    for (const code of ["ERR_PASSWORD_REQUIRED", "ERR_INVALID_PASSWORD"]) {
+        it(`asks for the Zelf ID password only after the server needs it to sign (${code})`, async () => {
+            const { component, storeZOTPToZelfKeys, navigate, snack, recoverFromSaveError } = setup("face_password");
+
+            await fill(component);
+            await component.save();
+
+            storeZOTPToZelfKeys.and.rejectWith({ status: code === "ERR_PASSWORD_REQUIRED" ? 409 : 401, error: { message: code, code } });
+
+            await component.onBiometricsScanned(FACE);
+
+            expect(recoverFromSaveError).not.toHaveBeenCalled();
+            expect(navigate).not.toHaveBeenCalled();
+            expect(component.passwordNeededToSign).toBeTrue();
+            expect(component.needsMasterPassword).toBeTrue();
+            expect(component.showBiometrics).toBeFalse();
+            expect(component.isFormReadyToSave).toBeFalse();
+            expect(component.form.get("setupKey")?.value).toBe(SETUP_KEY);
+            expect(snack.calls.mostRecent().args[0]).toBe("Your Zelf ID has a password");
+
+            storeZOTPToZelfKeys.and.resolveTo({ id: "stored" });
+            component.form.get("masterPassword")?.setValue("wallet-secret");
+
+            expect(component.isFormReadyToSave).toBeTrue();
+
+            await component.save();
+            await component.onBiometricsScanned(FACE);
+
+            const [zotp, , password, protection] = storeZOTPToZelfKeys.calls.mostRecent().args;
+
+            expect(password).toBe("pgp:wallet-secret");
+            expect(zotp.protection).toBe("face");
+            expect(protection).toBe("face");
+            expect(navigate).toHaveBeenCalledWith(["/zelf-authenticator"]);
+        });
+    }
+
+    it("shows the server error when a typed Zelf ID password is wrong", async () => {
+        const { component, storeZOTPToZelfKeys, snack } = setup("face_password");
+
+        await fill(component, SETUP_KEY, "wrong-secret");
+        component.toggleRequireMasterPasswordOnDecrypt();
+        await component.save();
+
+        storeZOTPToZelfKeys.and.rejectWith({ status: 401, error: { message: "ERR_INVALID_PASSWORD", code: "ERR_INVALID_PASSWORD" } });
+
+        await component.onBiometricsScanned(FACE);
+
+        expect(component.passwordNeededToSign).toBeFalse();
+        expect(snack.calls.mostRecent().args[0]).not.toBe("Your Zelf ID has a password");
+    });
+
+    it("never asks a face-only Zelf ID for a password, even if the server answers with a password error", async () => {
+        const { component, storeZOTPToZelfKeys, recoverFromSaveError } = setup("face");
+
+        await fill(component);
+        await component.save();
+
+        storeZOTPToZelfKeys.and.rejectWith({ status: 409, error: { message: "ERR_PASSWORD_REQUIRED", code: "ERR_PASSWORD_REQUIRED" } });
+
+        await component.onBiometricsScanned(FACE);
+
+        expect(component.passwordNeededToSign).toBeFalse();
+        expect(component.needsMasterPassword).toBeFalse();
+        expect(recoverFromSaveError).toHaveBeenCalled();
     });
 
     it("still sends the wallet password when the ZOTP itself stays face-only", async () => {

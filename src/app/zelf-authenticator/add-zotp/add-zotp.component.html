@@ -178,8 +178,11 @@
                     </div>
                 </div>
 
-                <div class="password-form__wallet-panel" *ngIf="hasMasterPassword && canShowProtectionOption">
+                <div class="password-form__wallet-panel" *ngIf="needsMasterPassword && canShowProtectionOption">
                     <h3 class="password-form__wallet-panel-title">{{ t("billing.passwords.form.master_password.section_title") }}</h3>
+                    <p class="password-form__wallet-hint add-zotp__sign-reason" *ngIf="passwordNeededToSign && !form.get('requireMasterPasswordOnDecrypt')?.value">
+                        {{ t("zotp.protection.sign_password.reason") }}
+                    </p>
                     <div class="zelf-input zelf-input--wide">
                         <input
                             [type]="showMasterPassword ? 'text' : 'password'"

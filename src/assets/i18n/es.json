@@ -2300,6 +2300,10 @@
             },
             "errors": {
                 "password_required": "Se requiere una contraseña maestra para abrir este ZOTP."
+            },
+            "sign_password": {
+                "required": "Tu Zelf ID tiene contraseña. Escríbela para firmar el guardado y vuelve a confirmar.",
+                "reason": "Tu Zelf ID tiene contraseña y la necesitamos para firmar con tu Zelf ID. Este código se seguirá abriendo solo con tu rostro."
             }
         },
         "unlock_zotp": "Desbloquear ZOTP",
