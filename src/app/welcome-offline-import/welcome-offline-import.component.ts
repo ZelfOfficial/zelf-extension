@@ -1,4 +1,4 @@
-import { NgClass, NgIf, DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgIf, DatePipe, NgTemplateOutlet } from "@angular/common";
 import { Component } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder, ReactiveFormsModule, UntypedFormGroup, Validators } from "@angular/forms";
@@ -20,7 +20,6 @@ import { ReferralCapacityService } from "app/referral-capacity.service";
         DatePipe,
         MatButtonModule,
         MatProgressSpinnerModule,
-        NgClass,
         NgIf,
         NgTemplateOutlet,
         ReactiveFormsModule,
