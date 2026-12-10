@@ -2276,6 +2276,10 @@
             },
             "errors": {
                 "password_required": "A master password is required to open this ZOTP."
+            },
+            "sign_password": {
+                "required": "Your Zelf ID has a password. Enter it to sign this save, then confirm again.",
+                "reason": "Your Zelf ID has a password, and we need it to sign with your Zelf ID. This code will still open with your face only."
             }
         },
         "see_details": "See Details",

@@ -2271,6 +2271,10 @@
             },
             "errors": {
                 "password_required": "É necessária a senha mestra para abrir este ZOTP."
+            },
+            "sign_password": {
+                "required": "Seu Zelf ID tem senha. Digite-a para assinar o salvamento e confirme de novo.",
+                "reason": "Seu Zelf ID tem senha e precisamos dela para assinar com seu Zelf ID. Este código continuará abrindo só com seu rosto."
             }
         },
         "copy_code": "Copiar código",

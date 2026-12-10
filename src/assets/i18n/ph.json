@@ -2271,6 +2271,10 @@
             },
             "errors": {
                 "password_required": "Kailangan ang master password para buksan ang ZOTP na ito."
+            },
+            "sign_password": {
+                "required": "May password ang Zelf ID mo. Ilagay ito para lagdaan ang pag-save, saka kumpirmahin ulit.",
+                "reason": "May password ang Zelf ID mo at kailangan namin ito para lumagda gamit ang Zelf ID mo. Bubuksan pa rin ang code na ito gamit lang ang mukha mo."
             }
         },
         "copy_code": "Kopyahin ang code",

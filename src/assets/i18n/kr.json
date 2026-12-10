@@ -2271,6 +2271,10 @@
             },
             "errors": {
                 "password_required": "이 ZOTP를 열려면 마스터 비밀번호가 필요합니다."
+            },
+            "sign_password": {
+                "required": "Zelf ID에 비밀번호가 있습니다. 저장에 서명하려면 비밀번호를 입력하고 다시 확인하세요.",
+                "reason": "Zelf ID에 비밀번호가 있어 Zelf ID로 서명하려면 필요합니다. 이 코드는 계속 얼굴만으로 열립니다."
             }
         },
         "copy_code": "코드 복사",
