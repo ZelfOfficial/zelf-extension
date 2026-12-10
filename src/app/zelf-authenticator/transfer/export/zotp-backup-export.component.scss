@@ -1,0 +1,139 @@
+@use "../../../../styles/variables";
+
+.zotp-backup-export {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    font-family: variables.$themeBodyFamily;
+    color: variables.$themeText;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__heading {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+        color: variables.$secondaryColor;
+
+        .material-symbols-outlined {
+            font-size: 40px;
+        }
+    }
+
+    &__title {
+        margin: 4px 0 0;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+
+        &--muted {
+            font-size: 13px;
+            color: variables.$themeTextMuted;
+        }
+    }
+
+    &__file {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 14px;
+        border: 1px solid variables.$themeCardBorder;
+        border-radius: 16px;
+        background: variables.$themeCard;
+        box-sizing: border-box;
+    }
+
+    &__file-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+        color: variables.$secondaryColor;
+    }
+
+    &__file-copy {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__file-name {
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    &__file-count {
+        font-size: 13px;
+        color: variables.$themeTextMuted;
+    }
+
+    &__warning {
+        width: 100%;
+        margin: 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: variables.$error;
+    }
+
+    &__toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 6px 0;
+        cursor: pointer;
+    }
+
+    &__toggle-label {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    &__error {
+        align-self: flex-start;
+        margin-top: -6px;
+        font-size: 12px;
+        color: variables.$error;
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column;
+    }
+}

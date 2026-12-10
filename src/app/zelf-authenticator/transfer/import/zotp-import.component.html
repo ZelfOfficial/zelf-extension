@@ -1,0 +1,224 @@
+<div class="password-form zotp-import" *transloco="let t">
+    <div class="form-header">
+        <button
+            type="button"
+            (click)="onBack()"
+            class="zelf-icon-button zelf-icon-button--secondary zelf-icon-button--40"
+            [disabled]="busy || step === 'progress'"
+            [attr.aria-label]="t('common.back')"
+        >
+            <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M20.0898 5.8277H4.72478L8.08478 2.4677C8.53978 2.0127 8.53978 1.2777 8.08478 0.822695C7.62978 0.367695 6.89478 0.367695 6.43978 0.822695L1.08478 6.1777C0.62978 6.6327 0.62978 7.3677 1.08478 7.8227L6.43978 13.1777C6.89478 13.6327 7.62978 13.6327 8.08478 13.1777C8.53978 12.7227 8.53978 11.9877 8.08478 11.5327L4.72478 8.16103H20.0898C20.7314 8.16103 21.2564 7.63603 21.2564 6.99436C21.2564 6.3527 20.7314 5.8277 20.0898 5.8277Z"
+                />
+            </svg>
+        </button>
+        <h2>{{ t("zotp.transfer.import_tokens") }}</h2>
+    </div>
+
+    <!-- 1. The apps it can import from -->
+    <div class="zotp-import__body" *ngIf="step === 'list'">
+        <div class="zotp-import__card zotp-import__sources">
+            <button type="button" class="zotp-import__source" *ngFor="let item of sources" (click)="onSelectSource(item)">
+                <span class="zotp-import__tile" aria-hidden="true">{{ monogram(item) }}</span>
+                <span class="zotp-import__source-copy">
+                    <span class="zotp-import__source-name">{{ item.listName }}</span>
+                    <span class="zotp-import__source-subtitle" *ngIf="item.id === 'twofas'">{{ t("zotp.transfer.twofas_subtitle") }}</span>
+                </span>
+                <span class="material-symbols-outlined zotp-import__chevron" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+        <p class="zotp-import__footer">{{ t("zotp.transfer.import_footer") }}</p>
+    </div>
+
+    <!-- 2. Steps for the chosen app -->
+    <div class="zotp-import__body zotp-import__body--center" *ngIf="step === 'instructions' && source">
+        <div class="zotp-import__handoff" aria-hidden="true">
+            <span class="zotp-import__tile zotp-import__tile--large">{{ monogram(source) }}</span>
+            <span class="material-symbols-outlined zotp-import__arrow">arrow_forward</span>
+            <span class="zotp-import__tile zotp-import__tile--large zotp-import__tile--zelf">
+                <img src="assets/images/zelf_logo_black.svg" alt="" class="zotp-import__zelf-logo" />
+            </span>
+        </div>
+        <h3 class="zotp-import__title">{{ t("zotp.transfer.import_from_app", { app: source.appName }) }}</h3>
+
+        <ol class="zotp-import__card zotp-import__steps">
+            <li class="zotp-import__step" *ngFor="let line of steps(source); let i = index">
+                <span class="zotp-import__step-number" aria-hidden="true">{{ i + 1 }}</span>
+                <span class="zotp-import__step-text">{{ line }}</span>
+            </li>
+        </ol>
+
+        <div class="zotp-import__notice" *ngIf="source.id !== 'google'">
+            <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+            <span>{{ t("zotp.transfer.delete_file_warning") }}</span>
+        </div>
+
+        <div class="zotp-import__actions">
+            <ng-container *ngIf="source.id === 'google'; else fileAction">
+                <button type="button" class="zelf-button zelf-button--primary zelf-button--wide" (click)="onScanWithCamera()" [disabled]="busy">
+                    {{ actionLabel(source) }}
+                </button>
+                <input #qrImage type="file" hidden accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" (change)="onQrImageChosen($event)" />
+                <button type="button" class="zelf-button zelf-button--outlined zelf-button--wide" (click)="qrImage.click()" [disabled]="busy">
+                    {{ t("common.upload_qr_image") }}
+                </button>
+            </ng-container>
+            <ng-template #fileAction>
+                <div dragAndDrop class="zotp-import__drop" (fileDropped)="onFileDropped($event)">
+                    <input #fileInput type="file" hidden [accept]="accept(source)" (change)="onFileChosen($event)" />
+                    <button type="button" class="zelf-button zelf-button--primary zelf-button--wide" (click)="fileInput.click()" [disabled]="busy">
+                        {{ actionLabel(source) }}
+                    </button>
+                    <span class="zotp-import__drop-hint">{{ t("zotp.transfer.drop_hint") }}</span>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+
+    <!-- Google Authenticator QR with the camera -->
+    <div class="zotp-import__body" *ngIf="step === 'camera'">
+        <zotp-qr-camera (scanned)="onCameraScanned($event)" (failed)="onCameraFailed($event)"></zotp-qr-camera>
+        <div class="zotp-import__actions">
+            <button type="button" class="zelf-button zelf-button--outlined zelf-button--wide" (click)="onBack()">{{ t("common.cancel") }}</button>
+        </div>
+    </div>
+
+    <!-- 3. Confirm: the accounts, what is left out, the Zelf ID password -->
+    <div class="zotp-import__body" *ngIf="step === 'confirm'">
+        <h3 class="zotp-import__title zotp-import__title--left">{{ confirmTitle }}</h3>
+        <p class="zotp-import__text">{{ t(confirmIntroKey, { count: confirmAccounts.length }) }}</p>
+        <ul class="zotp-import__card zotp-import__accounts">
+            <li *ngFor="let account of confirmAccounts">{{ accountLine(account) }}</li>
+        </ul>
+        <p class="zotp-import__text" *ngFor="let note of confirmNotes">{{ note }}</p>
+        <p class="zotp-import__text zotp-import__text--muted">{{ t("zotp.transfer.face_once") }}</p>
+
+        <div class="password-form__wallet-panel" *ngIf="hasMasterPassword">
+            <h3 class="password-form__wallet-panel-title">{{ t("billing.passwords.form.master_password.section_title") }}</h3>
+            <div class="zelf-input zelf-input--wide" [class.zelf-input--error]="masterPasswordError">
+                <input
+                    [type]="masterPasswordVisible ? 'text' : 'password'"
+                    class="zelf-input__control zelf-input__control--floating-label"
+                    [(ngModel)]="masterPassword"
+                    id="zotpImportMasterPassword"
+                    name="zelfWalletMasterPassword"
+                    autocomplete="current-password"
+                    placeholder=" "
+                    (keyup.enter)="onConfirmImport()"
+                />
+                <label for="zotpImportMasterPassword" class="zelf-input__floating-label">{{
+                    t("billing.passwords.form.master_password.label")
+                }}</label>
+                <button
+                    type="button"
+                    class="zelf-icon-button zelf-icon-button--transparent"
+                    (click)="toggleMasterPasswordVisibility()"
+                    tabindex="-1"
+                    [attr.aria-label]="t('zotp.master_password')"
+                >
+                    <span class="material-symbols-outlined">{{ masterPasswordVisible ? "visibility_off" : "visibility" }}</span>
+                </button>
+            </div>
+            <small class="zotp-import__error" *ngIf="masterPasswordError">{{ masterPasswordError }}</small>
+            <small class="password-form__wallet-hint" *ngIf="walletName && !masterPasswordError">{{
+                t("billing.passwords.form.master_password.hint", { walletName: walletName })
+            }}</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="zelf-button zelf-button--outlined" (click)="onCancelConfirm()" [disabled]="busy">{{ t("common.cancel") }}</button>
+            <button type="button" class="zelf-button zelf-button--primary" (click)="onConfirmImport()" [disabled]="!canConfirm">
+                {{ t("common.import") }}
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. One face capture for the whole import -->
+    <div class="zotp-import__biometrics" *ngIf="step === 'biometrics'">
+        <biometrics-general
+            (canNavigate)="canNavigateAwayHandler($event)"
+            (error)="onBiometricsFailed($event)"
+            (imageCaptured)="onBiometricsScanned($event)"
+        ></biometrics-general>
+    </div>
+
+    <!-- 5. Saving -->
+    <div class="zotp-import__body zotp-import__body--center" *ngIf="step === 'progress'">
+        <div class="zotp-import__progress" role="progressbar" [attr.aria-valuenow]="progressPercent" aria-valuemin="0" aria-valuemax="100">
+            <div class="zotp-import__progress-bar" [style.width.%]="progressPercent"></div>
+        </div>
+        <p class="zotp-import__text">{{ t("zotp.transfer.progress", { done: progressDone, total: progressTotal }) }}</p>
+        <p class="zotp-import__text zotp-import__text--muted">{{ t("zotp.transfer.keep_open") }}</p>
+    </div>
+
+    <!-- 6. Result -->
+    <div class="zotp-import__body" *ngIf="step === 'result'">
+        <h3 class="zotp-import__title zotp-import__title--left">{{ t("zotp.transfer.result_title") }}</h3>
+        <p class="zotp-import__text" *ngFor="let line of resultLines">{{ line }}</p>
+        <ng-container *ngIf="resultFailed.length">
+            <p class="zotp-import__text">{{ t("zotp.transfer.failed_list") }}</p>
+            <ul class="zotp-import__card zotp-import__accounts">
+                <li *ngFor="let account of resultFailed">{{ accountLine(account) }}</li>
+            </ul>
+        </ng-container>
+        <div class="form-actions">
+            <button type="button" class="zelf-button" [ngClass]="canRetry ? 'zelf-button--outlined' : 'zelf-button--primary'" (click)="onDone()">
+                {{ t("common.close") }}
+            </button>
+            <button type="button" class="zelf-button zelf-button--primary" *ngIf="canRetry" (click)="onRetryFailed()">
+                {{ t("common.try_again") }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Password of a protected backup -->
+    <div class="zotp-import__modal-backdrop" *ngIf="backupPrompt" (click)="onCancelBackupPassword()">
+        <div class="zotp-import__modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <h3 class="zotp-import__modal-title">{{ t("zotp.transfer.backup_password_title") }}</h3>
+            <p class="zotp-import__text">{{ t("zotp.transfer.backup_password_message") }}</p>
+            <div class="zelf-input zelf-input--wide" [class.zelf-input--error]="backupPasswordWrong">
+                <input
+                    [type]="backupPasswordVisible ? 'text' : 'password'"
+                    class="zelf-input__control zelf-input__control--floating-label"
+                    [(ngModel)]="backupPassword"
+                    id="zotpBackupPassword"
+                    name="zotpBackupPassword"
+                    autocomplete="off"
+                    placeholder=" "
+                    [disabled]="backupPasswordBusy"
+                    (keyup.enter)="onSubmitBackupPassword()"
+                />
+                <label for="zotpBackupPassword" class="zelf-input__floating-label">{{ t("common.password") }}</label>
+                <button type="button" class="zelf-icon-button zelf-icon-button--transparent" (click)="toggleBackupPasswordVisibility()" tabindex="-1">
+                    <span class="material-symbols-outlined">{{ backupPasswordVisible ? "visibility_off" : "visibility" }}</span>
+                </button>
+            </div>
+            <small class="zotp-import__error" *ngIf="backupPasswordWrong">{{ t("zotp.transfer.wrong_password") }}</small>
+            <div class="zotp-import__modal-actions">
+                <button type="button" class="zelf-button zelf-button--outlined" (click)="onCancelBackupPassword()" [disabled]="backupPasswordBusy">
+                    {{ t("common.cancel") }}
+                </button>
+                <button
+                    type="button"
+                    class="zelf-button zelf-button--primary"
+                    (click)="onSubmitBackupPassword()"
+                    [disabled]="!backupPassword || backupPasswordBusy"
+                >
+                    {{ t("common.import") }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages: unreadable file, nothing new, encrypted Aegis… -->
+    <div class="zotp-import__modal-backdrop" *ngIf="notice" (click)="onCloseNotice()">
+        <div class="zotp-import__modal" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <h3 class="zotp-import__modal-title">{{ notice.title }}</h3>
+            <p class="zotp-import__text zotp-import__text--pre">{{ notice.message }}</p>
+            <div class="zotp-import__modal-actions">
+                <button type="button" class="zelf-button zelf-button--primary" (click)="onCloseNotice()">{{ t("zotp.transfer.ok") }}</button>
+            </div>
+        </div>
+    </div>
+</div>

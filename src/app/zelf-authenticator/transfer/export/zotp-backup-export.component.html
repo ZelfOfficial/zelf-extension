@@ -1,0 +1,97 @@
+<div class="zotp-backup-export" *transloco="let t">
+    <div class="zotp-backup-export__header">
+        <h2 class="zotp-backup-export__heading">{{ t("zotp.export") }}</h2>
+        <button
+            type="button"
+            class="zelf-icon-button zelf-icon-button--transparent"
+            (click)="onClose()"
+            [disabled]="busy"
+            [attr.aria-label]="t('common.close')"
+        >
+            <span class="material-symbols-outlined">close</span>
+        </button>
+    </div>
+
+    <div class="zotp-backup-export__content">
+        <div class="zotp-backup-export__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">lock</span>
+        </div>
+        <h3 class="zotp-backup-export__title">{{ t("zotp.transfer.export_ready_title") }}</h3>
+        <p class="zotp-backup-export__text">{{ t("zotp.transfer.export_ready_message") }}</p>
+
+        <div class="zotp-backup-export__file">
+            <span class="zotp-backup-export__file-icon material-symbols-outlined" aria-hidden="true">description</span>
+            <span class="zotp-backup-export__file-copy">
+                <span class="zotp-backup-export__file-name">{{ fileName }}</span>
+                <span class="zotp-backup-export__file-count">{{
+                    count === 1 ? t("zotp.account_count_one") : t("zotp.account_count_other", { count: count })
+                }}</span>
+            </span>
+        </div>
+
+        <p class="zotp-backup-export__warning" *ngIf="leftOut > 0">
+            {{ leftOut === 1 ? t("zotp.transfer.export_left_out_one", { count: leftOut }) : t("zotp.transfer.export_left_out_other", { count: leftOut }) }}
+        </p>
+
+        <div class="zotp-backup-export__toggle-row" (click)="toggleUsePassword()">
+            <span class="zotp-backup-export__toggle-label">{{ t("zotp.transfer.export_set_password") }}</span>
+            <div
+                class="zelf-toggle"
+                role="switch"
+                tabindex="0"
+                [class.zelf-toggle--active]="usePassword"
+                [attr.aria-checked]="usePassword"
+                [attr.aria-label]="t('zotp.transfer.export_set_password')"
+                (keydown.enter)="toggleUsePassword()"
+                (keydown.space)="$event.preventDefault(); toggleUsePassword()"
+            >
+                <div class="zelf-toggle__track"></div>
+                <div class="zelf-toggle__thumb"></div>
+            </div>
+        </div>
+
+        <ng-container *ngIf="usePassword">
+            <div class="zelf-input zelf-input--wide" [class.zelf-input--error]="showTooShort">
+                <input
+                    [type]="passwordVisible ? 'text' : 'password'"
+                    class="zelf-input__control zelf-input__control--floating-label"
+                    [(ngModel)]="password"
+                    id="zotpBackupNewPassword"
+                    name="zotpBackupNewPassword"
+                    autocomplete="new-password"
+                    placeholder=" "
+                    [disabled]="busy"
+                />
+                <label for="zotpBackupNewPassword" class="zelf-input__floating-label">{{ t("common.password") }}</label>
+                <button type="button" class="zelf-icon-button zelf-icon-button--transparent" (click)="togglePasswordVisibility()" tabindex="-1">
+                    <span class="material-symbols-outlined">{{ passwordVisible ? "visibility_off" : "visibility" }}</span>
+                </button>
+            </div>
+            <small class="zotp-backup-export__error" *ngIf="showTooShort">{{ t("zotp.transfer.export_password_too_short") }}</small>
+
+            <div class="zelf-input zelf-input--wide" [class.zelf-input--error]="showMismatch">
+                <input
+                    [type]="passwordVisible ? 'text' : 'password'"
+                    class="zelf-input__control zelf-input__control--floating-label"
+                    [(ngModel)]="confirmation"
+                    id="zotpBackupConfirmPassword"
+                    name="zotpBackupConfirmPassword"
+                    autocomplete="new-password"
+                    placeholder=" "
+                    [disabled]="busy"
+                    (keyup.enter)="onSave()"
+                />
+                <label for="zotpBackupConfirmPassword" class="zelf-input__floating-label">{{ t("common.confirm_password") }}</label>
+            </div>
+            <small class="zotp-backup-export__error" *ngIf="showMismatch">{{ t("zotp.transfer.export_password_mismatch") }}</small>
+        </ng-container>
+
+        <p class="zotp-backup-export__text zotp-backup-export__text--muted">{{ t("zotp.transfer.export_backup_warning") }}</p>
+    </div>
+
+    <div class="zotp-backup-export__actions">
+        <button type="button" class="zelf-button zelf-button--primary zelf-button--wide" (click)="onSave()" [disabled]="!canSave">
+            {{ t("zotp.transfer.export_save") }}
+        </button>
+    </div>
+</div>
