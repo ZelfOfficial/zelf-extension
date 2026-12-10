@@ -126,6 +126,43 @@
         flex-grow: 1;
         align-items: flex-end;
     }
+
+    // Zelf ID found for the seed (#179): its name, then "Open it" or "Use another name".
+    &__match {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: calc(12px * var(--zns-space-scale, 1));
+    }
+
+    &__match-name {
+        padding: calc(14px * var(--zns-space-scale, 1)) calc(16px * var(--zns-space-scale, 1));
+        border: 1px solid variables.$themeBorder;
+        border-radius: calc(14px * var(--zns-space-scale, 1));
+        background: variables.$themeCard;
+        color: variables.$themeText;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(16px * var(--zns-font-scale, 1));
+        font-weight: 600;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    &__match-hint {
+        margin: 0;
+        color: variables.$themeTextSecondary;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(12px * var(--zns-font-scale, 1));
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    &__match-actions {
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        gap: calc(8px * var(--zns-space-scale, 1));
+    }
 }
 
 .welcome-find-mnemonic {

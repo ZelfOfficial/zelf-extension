@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Zelfネットワーク上のあなたのアイデンティティの一意の名前を選んでください",
         "find_import_step_label": "ステップ {{ current }} / {{ total }}",
         "find_import_choose_tag_name_title": "Zelf IDを選択",
-        "find_import_choose_tag_name_subtitle": "この名前を、今インポートしたウォレットに紐付けます。",
+        "find_import_choose_tag_name_subtitle": "この名前はウォレットを識別するためだけのものです。アドレスと資金はシードフレーズで復元されます。",
         "choose_tag_name_placeholder": "Zelf IDを入力",
         "preview_name_placeholder": "yourname",
         "search_name_aria": "この名前を検索",
@@ -855,6 +855,14 @@
                 "device_agnostic": "デバイスを選ばない"
             },
             "zelf_secur_is": "Zelf Secur は"
+        },
+        "seed_match": {
+            "searching": "Zelf ID を検索中…",
+            "title": "Zelf ID が見つかりました",
+            "body": "このシードフレーズにはすでに Zelf ID があります。開くとアドレスと残高を復元できます。",
+            "open": "この Zelf ID を開く",
+            "other": "別の名前を使う",
+            "other_hint": "開くには顔認証と、設定されている場合はパスワードが必要です。開けない場合は別の名前を使ってください。資金は名前ではなくフレーズに紐づいています。"
         }
     },
     "settings": {

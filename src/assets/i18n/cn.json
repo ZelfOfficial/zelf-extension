@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "为您的 Zelf 网络身份选择一个唯一名称",
         "find_import_step_label": "第 {{ current }} 步，共 {{ total }} 步",
         "find_import_choose_tag_name_title": "选择您的 Zelf ID",
-        "find_import_choose_tag_name_subtitle": "我们将把此名称关联到您刚刚导入的钱包。",
+        "find_import_choose_tag_name_subtitle": "这个名称只用来标识你的钱包。你的地址和资金通过助记词找回。",
         "choose_tag_name_placeholder": "输入您的 Zelf ID",
         "preview_name_placeholder": "yourname",
         "search_name_aria": "搜索此名称",
@@ -855,6 +855,14 @@
                 "device_agnostic": "不依赖设备"
             },
             "zelf_secur_is": "Zelf Secur 是"
+        },
+        "seed_match": {
+            "searching": "正在查找你的 Zelf ID…",
+            "title": "我们找到了你的 Zelf ID",
+            "body": "这个助记词已经有一个 Zelf ID。打开它即可找回你的地址和余额。",
+            "open": "打开这个 Zelf ID",
+            "other": "使用其他名称",
+            "other_hint": "打开时需要刷脸；如果设有密码，还需要输入密码。如果无法打开，请使用其他名称：资金取决于助记词，而不是名称。"
         }
     },
     "settings": {

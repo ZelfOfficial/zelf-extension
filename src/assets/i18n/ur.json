@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Zelf نیٹ ورک پر اپنی شناخت کے لیے ایک منفرد نام منتخب کریں",
         "find_import_step_label": "مرحلہ {{ current }} از {{ total }}",
         "find_import_choose_tag_name_title": "اپنی Zelf ID منتخب کریں",
-        "find_import_choose_tag_name_subtitle": "ہم اس نام کو اس بٹوے سے منسلک کریں گے جسے آپ نے ابھی درآمد کیا ہے۔",
+        "find_import_choose_tag_name_subtitle": "یہ نام صرف آپ کے والیٹ کی پہچان ہے۔ آپ کے پتے اور فنڈز سیڈ فریز سے واپس ملتے ہیں۔",
         "choose_tag_name_placeholder": "اپنا Zelf ID درج کریں",
         "preview_name_placeholder": "آپکانام",
         "search_name_aria": "اس نام کو تلاش کریں",
@@ -855,6 +855,14 @@
                 "device_agnostic": "ڈیوائس سے آزاد"
             },
             "zelf_secur_is": "Zelf Secur ہے"
+        },
+        "seed_match": {
+            "searching": "آپ کا Zelf ID تلاش کیا جا رہا ہے…",
+            "title": "ہمیں آپ کا Zelf ID مل گیا",
+            "body": "اس سیڈ فریز کا پہلے سے ایک Zelf ID ہے۔ اپنے پتے اور بیلنس واپس پانے کے لیے اسے کھولیں۔",
+            "open": "یہ Zelf ID کھولیں",
+            "other": "دوسرا نام استعمال کریں",
+            "other_hint": "کھولنے کے لیے آپ کا چہرہ اور، اگر ہو، اس کا پاس ورڈ درکار ہے۔ نہ کھلے تو دوسرا نام استعمال کریں: آپ کے فنڈز فریز پر منحصر ہیں، نام پر نہیں۔"
         }
     },
     "settings": {

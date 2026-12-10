@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Zelf 네트워크에서 사용할 고유한 이름을 선택하세요",
         "find_import_step_label": "{{ total }}단계 중 {{ current }}단계",
         "find_import_choose_tag_name_title": "Zelf ID를 선택하세요",
-        "find_import_choose_tag_name_subtitle": "방금 가져온 지갑에 이 이름을 연결합니다.",
+        "find_import_choose_tag_name_subtitle": "이 이름은 지갑을 구분하는 용도일 뿐입니다. 주소와 자금은 시드 문구로 복구됩니다.",
         "choose_tag_name_placeholder": "Zelf ID 입력",
         "preview_name_placeholder": "yourname",
         "search_name_aria": "이 이름 검색",
@@ -855,6 +855,14 @@
                 "device_agnostic": "기기에 구애받지 않음"
             },
             "zelf_secur_is": "Zelf Secur는"
+        },
+        "seed_match": {
+            "searching": "Zelf ID를 찾는 중…",
+            "title": "Zelf ID를 찾았습니다",
+            "body": "이 시드 문구에는 이미 Zelf ID가 있습니다. 열면 주소와 잔액을 되찾을 수 있습니다.",
+            "open": "이 Zelf ID 열기",
+            "other": "다른 이름 사용",
+            "other_hint": "열려면 얼굴 인증과, 설정된 경우 비밀번호가 필요합니다. 열 수 없다면 다른 이름을 사용하세요. 자금은 이름이 아니라 문구에 연결되어 있습니다."
         }
     },
     "settings": {

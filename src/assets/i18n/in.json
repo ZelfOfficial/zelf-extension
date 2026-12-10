@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Zelf नेटवर्क पर अपनी पहचान के लिए एक अनूठा नाम चुनें",
         "find_import_step_label": "चरण {{ current }} / {{ total }}",
         "find_import_choose_tag_name_title": "अपनी Zelf ID चुनें",
-        "find_import_choose_tag_name_subtitle": "हम इस नाम को उस वॉलेट से जोड़ देंगे जिसे आपने अभी आयात किया है।",
+        "find_import_choose_tag_name_subtitle": "यह नाम सिर्फ़ आपके वॉलेट की पहचान है। आपके पते और फ़ंड सीड फ़्रेज़ से वापस मिलते हैं।",
         "choose_tag_name_placeholder": "अपना Zelf ID दर्ज करें",
         "preview_name_placeholder": "yourname",
         "search_name_aria": "इस नाम को खोजें",
@@ -855,6 +855,14 @@
                 "device_agnostic": "डिवाइस से स्वतंत्र"
             },
             "zelf_secur_is": "Zelf Secur है"
+        },
+        "seed_match": {
+            "searching": "आपका Zelf ID खोजा जा रहा है…",
+            "title": "हमें आपका Zelf ID मिल गया",
+            "body": "इस सीड फ़्रेज़ का पहले से एक Zelf ID है। अपने पते और बैलेंस वापस पाने के लिए उसे खोलें।",
+            "open": "यह Zelf ID खोलें",
+            "other": "दूसरा नाम इस्तेमाल करें",
+            "other_hint": "खोलने के लिए आपका चेहरा और, अगर हो, उसका पासवर्ड चाहिए। न खुले तो दूसरा नाम इस्तेमाल करें: आपके फ़ंड फ़्रेज़ पर निर्भर हैं, नाम पर नहीं।"
         }
     },
     "settings": {

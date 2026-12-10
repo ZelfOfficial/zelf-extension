@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Выберите уникальное имя для вашей личности в сети Zelf",
         "find_import_step_label": "Шаг {{ current }} из {{ total }}",
         "find_import_choose_tag_name_title": "Выберите свой Zelf ID",
-        "find_import_choose_tag_name_subtitle": "Мы привяжем это имя к кошельку, который вы только что импортировали.",
+        "find_import_choose_tag_name_subtitle": "Это имя только обозначает ваш кошелёк. Адреса и средства восстанавливаются по сид-фразе.",
         "choose_tag_name_placeholder": "Введите ваш Zelf ID",
         "preview_name_placeholder": "vashnik",
         "search_name_aria": "Искать это имя",
@@ -855,6 +855,14 @@
                 "device_agnostic": "Не зависит от устройства"
             },
             "zelf_secur_is": "Zelf Secur — это"
+        },
+        "seed_match": {
+            "searching": "Ищем ваш Zelf ID…",
+            "title": "Мы нашли ваш Zelf ID",
+            "body": "У этой сид-фразы уже есть Zelf ID. Откройте его, чтобы вернуть адреса и балансы.",
+            "open": "Открыть этот Zelf ID",
+            "other": "Использовать другое имя",
+            "other_hint": "Для входа нужно ваше лицо и, если он задан, пароль. Если не получается, используйте другое имя: средства зависят от фразы, а не от имени."
         }
     },
     "settings": {

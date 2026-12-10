@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "เลือกชื่อที่ไม่ซ้ำสำหรับตัวตนของคุณบนเครือข่าย Zelf",
         "find_import_step_label": "ขั้นตอนที่ {{ current }} จาก {{ total }}",
         "find_import_choose_tag_name_title": "เลือก Zelf ID ของคุณ",
-        "find_import_choose_tag_name_subtitle": "เราจะเชื่อมโยงชื่อนี้กับกระเป๋าเงินที่คุณเพิ่งนำเข้า",
+        "find_import_choose_tag_name_subtitle": "ชื่อนี้ใช้ระบุกระเป๋าเงินของคุณเท่านั้น ที่อยู่และเงินของคุณกู้คืนได้ด้วยวลี seed",
         "choose_tag_name_placeholder": "ป้อน Zelf ID ของคุณ",
         "preview_name_placeholder": "ชื่อของคุณ",
         "search_name_aria": "ค้นหาชื่อนี้",
@@ -855,6 +855,14 @@
                 "device_agnostic": "ไม่ขึ้นกับอุปกรณ์"
             },
             "zelf_secur_is": "Zelf Secur คือ"
+        },
+        "seed_match": {
+            "searching": "กำลังค้นหา Zelf ID ของคุณ…",
+            "title": "เราพบ Zelf ID ของคุณแล้ว",
+            "body": "วลี seed นี้มี Zelf ID อยู่แล้ว เปิดเพื่อกู้คืนที่อยู่และยอดคงเหลือของคุณ",
+            "open": "เปิด Zelf ID นี้",
+            "other": "ใช้ชื่ออื่น",
+            "other_hint": "การเปิดต้องใช้ใบหน้าของคุณ และรหัสผ่านหากตั้งไว้ ถ้าเปิดไม่ได้ ให้ใช้ชื่ออื่น: เงินของคุณผูกกับวลี ไม่ใช่ชื่อ"
         }
     },
     "settings": {
