@@ -600,7 +600,30 @@
 
     &--biometrics {
         max-width: 390px;
+        max-height: 100%;
         padding: 16px;
+    }
+
+    /*
+     * Portrait capture watches its parent and takes the parent's height. When that parent was the
+     * modal (title included), each resize made the modal taller until the 600 px cap: the modal
+     * overflowed the frame and the oval was drawn mid-resize, off the face (zelf-extension#217).
+     * A stage with its own height stops the loop.
+     */
+    &__stage {
+        position: relative;
+        flex: 0 1 auto;
+        width: 100%;
+        height: min(440px, 62vh);
+        min-height: 240px;
+        overflow: hidden;
+        border-radius: 14px;
+
+        biometrics-general {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
     }
 
     &__head {

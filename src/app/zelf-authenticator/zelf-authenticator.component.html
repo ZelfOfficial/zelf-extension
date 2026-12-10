@@ -277,11 +277,14 @@
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-            <biometrics-general
-                displayMode="portrait"
-                (error)="onBiometricsFailed($event)"
-                (imageCaptured)="onBiometricsScanned($event)"
-            ></biometrics-general>
+            <!-- Fixed-height stage: portrait capture sizes itself to its parent (zelf-extension#217). -->
+            <div class="zotp-modal__stage">
+                <biometrics-general
+                    displayMode="portrait"
+                    (error)="onBiometricsFailed($event)"
+                    (imageCaptured)="onBiometricsScanned($event)"
+                ></biometrics-general>
+            </div>
         </div>
     </div>
 </div>
