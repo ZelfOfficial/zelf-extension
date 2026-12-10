@@ -146,6 +146,10 @@ describe("ZOTPService list loading", () => {
         service.prefetch();
         const second = service.loadZOTPsFromBackend(false);
 
+        for (let i = 0; list.calls.count() === 0 && i < 20; i++) {
+            await Promise.resolve();
+        }
+
         resolveList({ data: { data: [row("1", "a@zelf", "Stripe")] } });
         const [a, b] = await Promise.all([first, second]);
 
@@ -181,5 +185,24 @@ describe("ZOTPService list loading", () => {
         expect(items).toEqual([]);
         expect(service.listLoading).toBeFalse();
         expect(service.currentList).toEqual([]);
+    });
+
+    it("does not list 2FA when there is no wallet", async () => {
+        const chrome = new MemoryChrome();
+        const list = jasmine.createSpy("list").and.resolveTo({ data: { data: [] } });
+        const service = new ZOTPService(
+            chrome as any,
+            {} as any,
+            { getCurrentWallet: async () => null } as any,
+            {} as any,
+            { list } as any
+        );
+
+        service.prefetch();
+        const items = await service.loadZOTPsFromBackend(true);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(items).toEqual([]);
+        expect(list).not.toHaveBeenCalled();
     });
 });

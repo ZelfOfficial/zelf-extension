@@ -79,6 +79,13 @@ export class ZOTPService {
         });
     }
 
+    private async _hasWallet(): Promise<boolean> {
+        const wallet = await this._walletService.getCurrentWallet();
+        const tag = wallet?.fullTagName || wallet?.publicData?.tagName || wallet?.name || "";
+
+        return Boolean(String(tag).trim());
+    }
+
     /** Resolves when a background refresh or cache write started by the last load finishes. */
     async whenListSettled(): Promise<void> {
         await this._background;
@@ -132,6 +139,12 @@ export class ZOTPService {
      * @param forceRefresh - If true, bypass cache and fetch from backend
      */
     async loadZOTPsFromBackend(forceRefresh: boolean = false): Promise<ZOTP[]> {
+        if (!(await this._hasWallet())) {
+            this._listLoading$.next(false);
+
+            return [];
+        }
+
         const started = performance.now();
         const keys = await this._getCacheKeys();
         void this._removeLegacyGlobalCacheOnce();
