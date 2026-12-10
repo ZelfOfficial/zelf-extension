@@ -812,7 +812,7 @@
         "choose_tag_name_subtitle": "Elige un nombre único para tu identidad en la red Zelf",
         "find_import_step_label": "Paso {{ current }} de {{ total }}",
         "find_import_choose_tag_name_title": "Elige tu Zelf ID",
-        "find_import_choose_tag_name_subtitle": "Asignaremos este nombre a la billetera que acabas de importar.",
+        "find_import_choose_tag_name_subtitle": "Este nombre solo identifica tu billetera. Tus direcciones y fondos se recuperan con tu frase semilla.",
         "choose_tag_name_placeholder": "Introduce tu Zelf ID",
         "preview_name_placeholder": "tunombre",
         "search_name_aria": "Buscar este nombre",
@@ -856,6 +856,14 @@
                 "device_agnostic": "Independiente del dispositivo"
             },
             "zelf_secur_is": "Zelf Secur es"
+        },
+        "seed_match": {
+            "searching": "Buscando tu Zelf ID…",
+            "title": "Encontramos tu Zelf ID",
+            "body": "Esta frase semilla ya tiene un Zelf ID. Ábrelo para recuperar tus direcciones y saldos.",
+            "open": "Abrir este Zelf ID",
+            "other": "Usar otro nombre",
+            "other_hint": "Para abrirlo se pide tu rostro y, si lo tiene, su contraseña. Si no puedes, usa otro nombre: tus fondos dependen de la frase, no del nombre."
         }
     },
     "welcomeZelfid": {

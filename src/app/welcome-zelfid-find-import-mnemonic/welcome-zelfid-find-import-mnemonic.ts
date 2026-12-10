@@ -6,7 +6,10 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router, RouterModule } from "@angular/router";
 import { TranslocoModule, TranslocoService } from "@jsverse/transloco";
 import * as bip39 from "bip39";
-import { bareOnboardingName, seedImportNextPath } from "app/core/utils/seed-import-name.util";
+import { bareOnboardingName, seedImportNamePath, seedImportNextPath } from "app/core/utils/seed-import-name.util";
+import { findSeedZelfId, SeedZelfIdMatch, seedMatchRoute } from "app/core/utils/seed-zelfid-lookup.util";
+import { seedTakenOnboardingRecord } from "app/onboarding-stack";
+import { TagsService } from "app/tags.service";
 import { VaultService } from "app/vault.service";
 import { WelcomeErrorComponent } from "app/welcome-error/welcome-error.component";
 import { ZelfIdsService } from "app/zelf-ids.service";
@@ -24,6 +27,10 @@ export class WelcomeZelfidFindImportMnemonicComponent implements OnInit {
     errorMessage: string = "";
     errorTitle: string = "";
     loading: boolean = false;
+    /** Looking up the Zelf ID that already uses this seed (#179). */
+    lookingUp = false;
+    /** Zelf ID found for this seed. The form gives way to "Open it" / "Use another name". */
+    seedMatch: SeedZelfIdMatch | null = null;
     mnemonicCount: (typeof VALID_MNEMONIC_LENGTHS)[number] = 12;
     readonly validMnemonicLengths = VALID_MNEMONIC_LENGTHS;
     mnemonicCountForm!: UntypedFormGroup;
@@ -36,7 +43,8 @@ export class WelcomeZelfidFindImportMnemonicComponent implements OnInit {
         private _snackbar: MatSnackBar,
         private _translocoService: TranslocoService,
         private _vaultService: VaultService,
-        private _zelfIdsService: ZelfIdsService
+        private _zelfIdsService: ZelfIdsService,
+        private _tagsService: TagsService
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -104,12 +112,58 @@ export class WelcomeZelfidFindImportMnemonicComponent implements OnInit {
 
         const given = bareOnboardingName(await this._zelfIdsService.getGivenTagName());
 
+        // No name chosen yet: the user may have forgotten it, so look for the Zelf ID of this seed.
+        if (!given) {
+            this.lookingUp = true;
+
+            try {
+                this.seedMatch = await findSeedZelfId(words, this._zelfIdsService);
+            } finally {
+                this.lookingUp = false;
+            }
+
+            if (this.seedMatch) return;
+        }
+
         if (given) {
             await this._zelfIdsService.setNewTagName(given);
             await this._zelfIdsService.setFlow("import");
         }
 
         await this._router.navigate([seedImportNextPath("zelfid", given)]);
+    }
+
+    /** Opens the Zelf ID found for this seed: its own unlock flow, with face (and its password if it has one). */
+    async openSeedMatch(): Promise<void> {
+        const match = this.seedMatch;
+
+        if (!match || this.loading) return;
+
+        this.loading = true;
+
+        try {
+            const service = match.isV4 ? this._zelfIdsService : this._tagsService;
+
+            if (!(await seedTakenOnboardingRecord(service, match.data))) {
+                await this.useAnotherName();
+
+                return;
+            }
+
+            // The seed is not imported on this path; do not keep it in memory.
+            this._vaultService.mnemonic = "";
+
+            await this._router.navigate(seedMatchRoute(match));
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /** Imports the seed under a new name, as before #179. Nothing from the match was stored. */
+    async useAnotherName(): Promise<void> {
+        this.seedMatch = null;
+
+        await this._router.navigate([seedImportNamePath("zelfid")]);
     }
 
     toggleShowWords(): void {

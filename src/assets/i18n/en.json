@@ -812,7 +812,7 @@
         "choose_tag_name_subtitle": "Pick a unique name for your identity on the Zelf network",
         "find_import_step_label": "Step {{ current }} of {{ total }}",
         "find_import_choose_tag_name_title": "Pick your Zelf ID",
-        "find_import_choose_tag_name_subtitle": "We will link this name to the wallet you just imported.",
+        "find_import_choose_tag_name_subtitle": "This name only identifies your wallet. Your addresses and funds come back with your seed phrase.",
         "choose_tag_name_placeholder": "Enter your Zelf ID",
         "preview_name_placeholder": "yourname",
         "search_name_aria": "Search for this name",
@@ -856,6 +856,14 @@
                 "device_agnostic": "Device Agnostic"
             },
             "zelf_secur_is": "Zelf Secur is"
+        },
+        "seed_match": {
+            "searching": "Looking for your Zelf ID…",
+            "title": "We found your Zelf ID",
+            "body": "This seed phrase already has a Zelf ID. Open it to get back your addresses and balances.",
+            "open": "Open this Zelf ID",
+            "other": "Use another name",
+            "other_hint": "Opening it asks for your face and, if it has one, its password. If you can't, use another name: your funds depend on the phrase, not the name."
         }
     },
     "welcomeZelfid": {

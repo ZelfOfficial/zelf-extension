@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "اختر اسماً فريداً لهويتك على شبكة Zelf",
         "find_import_step_label": "الخطوة {{ current }} من {{ total }}",
         "find_import_choose_tag_name_title": "اختر معرف Zelf الخاص بك",
-        "find_import_choose_tag_name_subtitle": "سنربط هذا الاسم بالمحفظة التي قمت باستيرادها للتو.",
+        "find_import_choose_tag_name_subtitle": "هذا الاسم يعرّف محفظتك فقط. تُستعاد عناوينك وأموالك بعبارة البذور.",
         "choose_tag_name_placeholder": "أدخل Zelf ID الخاص بك",
         "preview_name_placeholder": "اسمك",
         "search_name_aria": "البحث عن هذا الاسم",
@@ -855,6 +855,14 @@
                 "device_agnostic": "مستقل عن الجهاز"
             },
             "zelf_secur_is": "Zelf Secur هو"
+        },
+        "seed_match": {
+            "searching": "جارٍ البحث عن Zelf ID الخاص بك…",
+            "title": "وجدنا Zelf ID الخاص بك",
+            "body": "عبارة البذور هذه لديها Zelf ID بالفعل. افتحه لاستعادة عناوينك وأرصدتك.",
+            "open": "فتح Zelf ID هذا",
+            "other": "استخدام اسم آخر",
+            "other_hint": "لفتحه نطلب وجهك وكلمة المرور إن وُجدت. إن لم تستطع، استخدم اسمًا آخر: أموالك مرتبطة بالعبارة لا بالاسم."
         }
     },
     "settings": {

@@ -19,10 +19,15 @@
                 {{ t("welcome.find_import_step_label", { current: 1, total: 4 }) }}
             </span>
 
-            <h2 class="zelf-card__title">{{ t("welcome.import_title") }}</h2>
-            <p class="zelf-card__subtitle">{{ t("welcome.import_subtitle") }}</p>
+            <ng-container *ngIf="seedMatch">
+                <h2 class="zelf-card__title">{{ t("welcome.seed_match.title") }}</h2>
+                <p class="zelf-card__subtitle">{{ t("welcome.seed_match.body") }}</p>
+            </ng-container>
 
-            <form [formGroup]="mnemonicCountForm" class="welcome-import__segmented">
+            <h2 class="zelf-card__title" *ngIf="!seedMatch">{{ t("welcome.import_title") }}</h2>
+            <p class="zelf-card__subtitle" *ngIf="!seedMatch">{{ t("welcome.import_subtitle") }}</p>
+
+            <form [formGroup]="mnemonicCountForm" class="welcome-import__segmented" *ngIf="!seedMatch">
                 <label
                     *ngFor="let count of validMnemonicLengths"
                     [for]="'mnemonicCount' + count"
@@ -41,7 +46,21 @@
             </form>
         </div>
 
-        <form [formGroup]="mnemonicForm" class="welcome-import__form">
+        <div class="zelf-card__content welcome-import__match" *ngIf="seedMatch">
+            <div class="welcome-import__match-name">{{ seedMatch.fullName }}</div>
+            <p class="welcome-import__match-hint">{{ t("welcome.seed_match.other_hint") }}</p>
+
+            <div class="zelf-card__actions welcome-import__actions welcome-import__match-actions">
+                <button (click)="openSeedMatch()" [disabled]="loading" class="zelf-button zelf-button--primary zelf-button--wide" mat-flat-button>
+                    {{ t("welcome.seed_match.open") }}
+                </button>
+                <button (click)="useAnotherName()" [disabled]="loading" class="zelf-button zelf-button--hyperlink zelf-button--wide" mat-flat-button>
+                    {{ t("welcome.seed_match.other") }}
+                </button>
+            </div>
+        </div>
+
+        <form [formGroup]="mnemonicForm" class="welcome-import__form" *ngIf="!seedMatch">
             <div class="zelf-card__content">
                 <div class="welcome-import__grid">
                     <div
@@ -78,11 +97,11 @@
             <div class="zelf-card__actions welcome-import__actions">
                 <button
                     (click)="setMnemonics()"
-                    [disabled]="mnemonicForm.invalid || hasInvalidWords"
+                    [disabled]="mnemonicForm.invalid || hasInvalidWords || lookingUp"
                     class="zelf-button zelf-button--primary zelf-button--wide"
                     mat-flat-button
                 >
-                    {{ t("common.continue") }}
+                    {{ lookingUp ? t("welcome.seed_match.searching") : t("common.continue") }}
                 </button>
             </div>
         </form>

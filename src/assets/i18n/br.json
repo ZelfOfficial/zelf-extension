@@ -811,7 +811,7 @@
         "choose_tag_name_subtitle": "Escolha um nome exclusivo para sua identidade na rede Zelf",
         "find_import_step_label": "Passo {{ current }} de {{ total }}",
         "find_import_choose_tag_name_title": "Escolha seu Zelf ID",
-        "find_import_choose_tag_name_subtitle": "Vamos vincular este nome à carteira que você acabou de importar.",
+        "find_import_choose_tag_name_subtitle": "Este nome só identifica sua carteira. Seus endereços e fundos são recuperados com sua frase de recuperação.",
         "choose_tag_name_placeholder": "Digite seu Zelf ID",
         "preview_name_placeholder": "seunome",
         "search_name_aria": "Pesquisar este nome",
@@ -855,6 +855,14 @@
                 "device_agnostic": "Independente do dispositivo"
             },
             "zelf_secur_is": "Zelf Secur é"
+        },
+        "seed_match": {
+            "searching": "Procurando seu Zelf ID…",
+            "title": "Encontramos seu Zelf ID",
+            "body": "Esta frase de recuperação já tem um Zelf ID. Abra-o para recuperar seus endereços e saldos.",
+            "open": "Abrir este Zelf ID",
+            "other": "Usar outro nome",
+            "other_hint": "Para abri-lo, pedimos seu rosto e, se ele tiver, a senha. Se não conseguir, use outro nome: seus fundos dependem da frase, não do nome."
         }
     },
     "settings": {
