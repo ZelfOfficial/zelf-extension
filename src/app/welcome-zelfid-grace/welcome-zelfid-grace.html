@@ -16,9 +16,8 @@
     <div class="zelf-card__content welcome-grace__content">
         <ng-container *ngIf="tagNameObject">
             <div class="welcome-grace__details">
-                <div class="zelf-chip welcome-grace__chip zelf-chip--error">
-                    <ng-container *ngIf="tagNameObject.publicData.isInGracePeriod">{{ t("common.registered") }}</ng-container>
-                    <ng-container *ngIf="!tagNameObject.publicData.isInGracePeriod">{{ t("common.domain_expired") }}</ng-container>
+                <div class="zelf-chip welcome-grace__chip zelf-chip--error" *ngIf="!tagNameObject.publicData.isInGracePeriod">
+                    {{ t("common.domain_expired") }}
                 </div>
 
                 <h2 class="zelf-card__title">{{ tagNameObject.fullTagName }}</h2>
