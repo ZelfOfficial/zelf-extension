@@ -11,7 +11,8 @@ import { generateUserFingerprint } from "app/core/utils/fingerprint.util";
 /**
  * Interceptor to handle encryption key mismatch errors (412)
  * When the server returns a 412 error with "encryption_key_didnt_match",
- * this interceptor will refresh the public key and retry the request
+ * this interceptor refreshes the public key and returns the error so the
+ * caller can re-encrypt the plaintext from this same request.
  */
 @Injectable()
 export class EncryptionKeyInterceptor implements HttpInterceptor {
@@ -35,7 +36,7 @@ export class EncryptionKeyInterceptor implements HttpInterceptor {
                     catchError((error: HttpErrorResponse) => {
                         // Check if this is a 412 encryption key mismatch error
                         if (this._isEncryptionKeyError(error)) {
-                            return from(this._handleEncryptionKeyError(req, next));
+                            return from(this._refreshThenRethrow(error));
                         }
                         return throwError(() => error);
                     })
@@ -61,24 +62,21 @@ export class EncryptionKeyInterceptor implements HttpInterceptor {
     }
 
     /**
-     * Handle encryption key error by refreshing the public key and retrying
+     * Refresh the session public key, then hand the 412 back to the caller.
+     * The body was encrypted with the old key, so resending it cannot succeed.
+     * The in-flight caller re-encrypts from the plaintext it still holds.
      */
-    private async _handleEncryptionKeyError(req: HttpRequest<any>, next: HttpHandler): Promise<any> {
-        // If already refreshing, wait for that to complete
+    private async _refreshThenRethrow(error: HttpErrorResponse): Promise<never> {
         if (this._isRefreshing && this._refreshPromise) {
             await this._refreshPromise;
-            return lastValueFrom(next.handle(req));
+            throw error;
         }
 
-        // Start refreshing
         this._isRefreshing = true;
         this._refreshPromise = this._refreshPublicKey();
 
         try {
             await this._refreshPromise;
-
-            // Retry the original request with the new public key
-            return await lastValueFrom(next.handle(req));
         } catch (refreshError) {
             console.error("Failed to refresh public key:", refreshError);
             throw refreshError;
@@ -86,6 +84,8 @@ export class EncryptionKeyInterceptor implements HttpInterceptor {
             this._isRefreshing = false;
             this._refreshPromise = null;
         }
+
+        throw error;
     }
 
     /**

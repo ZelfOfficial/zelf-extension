@@ -664,14 +664,13 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
 
     private async _emitBiometricCapture(): Promise<void> {
         try {
-            const encryptedFaceBase64 = await this._faceCaptureService.encryptCapturePayload(this.response.base64Image);
-
-            // For both encrypt and decrypt modes, emit encrypted faceBase64 and password
-            // The parent component (biometrics-bottom-sheet) will handle retrieval for decrypt mode
+            const plainFace = this.response.base64Image || "";
+            this.response.base64Image = "";
             this._stopCamera();
 
+            // The sheet encrypts this face inside the request that stores or reads the item.
             this.biometricsSuccess.emit({
-                faceBase64: encryptedFaceBase64,
+                faceBase64: plainFace,
                 password: this.masterPassword,
             });
         } catch (error) {

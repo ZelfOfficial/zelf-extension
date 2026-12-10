@@ -55,6 +55,8 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
     @Output() canNavigate: EventEmitter<boolean> = new EventEmitter<boolean>();
     @Output() error: EventEmitter<any> = new EventEmitter<any>();
     @Output() imageCaptured: EventEmitter<string> = new EventEmitter<string>();
+    /** Plain capture for the caller that encrypts inside its own request and may retry once. */
+    @Output() plainImageCaptured: EventEmitter<string> = new EventEmitter<string>();
 
     private _resizeObserver?: ResizeObserver;
     private _resizeUnlisten: () => void = () => {};
@@ -412,7 +414,15 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
 
         this._loading({ result: true });
 
-        const encryptedImage = await this._faceCaptureService.encryptCapturePayload(this.response.base64Image || "");
+        const plainImage = this.response.base64Image || "";
+        this.response.base64Image = "";
+
+        if (this.plainImageCaptured.observed) {
+            this.plainImageCaptured.emit(plainImage);
+            return;
+        }
+
+        const encryptedImage = await this._faceCaptureService.encryptCapturePayload(plainImage);
 
         this.imageCaptured.emit(encryptedImage);
     }

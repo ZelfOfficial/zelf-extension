@@ -12,6 +12,9 @@ import { DecryptedItemData } from "../../../models/zelf-key-item.model";
 import { DataBiometricsComponent } from "../data-biometrics/data-biometrics.component";
 import { VaultService } from "app/vault.service";
 import { isPlanLimitReachedError } from "../../plan-limits/zelf-keys-plan-limits.util";
+import { HttpWrapperService } from "app/http-wrapper.service";
+import { FaceCaptureService } from "app/services/face-capture.service";
+import { sendWithSessionKeyRetry } from "app/interceptors/session-key-retry";
 
 export interface BiometricResult {
     faceBase64: string;
@@ -50,7 +53,9 @@ export class BiometricsBottomSheetComponent implements OnInit {
         private _translocoService: TranslocoService,
         private _vaultService: VaultService,
         private _walletService: WalletService,
-        private _zelfKeysService: ZelfKeysService
+        private _zelfKeysService: ZelfKeysService,
+        private _httpWrapperService: HttpWrapperService | null = null,
+        private _faceCaptureService: FaceCaptureService | null = null
     ) {
         this.itemData = data.itemData;
         this.itemType = data.itemType;
@@ -277,9 +282,86 @@ export class BiometricsBottomSheetComponent implements OnInit {
         }
     }
 
+    /**
+     * Encrypt the face and the secrets from this capture, send, and on a 412
+     * encrypt those same locals again. Nothing here is read back from the vault.
+     */
+    private async _withFreshCipher(
+        biometricData: { faceBase64?: string; password?: string },
+        send: (face: string, master: string) => Promise<any>
+    ): Promise<any> {
+        const plain = {
+            face: String(biometricData?.faceBase64 || ""),
+            typedPassword: String(biometricData?.password || ""),
+            masterPassword: String(this.itemData?.masterPassword || ""),
+            sitePassword: this.mode === "encrypt" ? String(this.itemData?.password || "") : "",
+            cardNumber: this.mode === "encrypt" ? String(this.itemData?.cardNumber || "") : "",
+            cvv: this.mode === "encrypt" ? String(this.itemData?.cvv || "") : "",
+            noteContent: this.mode === "encrypt" ? String(this.itemData?.keyValuePairs?.content || "") : "",
+        };
+
+        try {
+            return await sendWithSessionKeyRetry(async () => {
+                const face = await this._sealText(plain.face, true);
+                const master = await this._sealText(plain.typedPassword || plain.masterPassword, false);
+                const saved = this.itemData;
+                this.itemData = await this._sealedItem(plain);
+                try {
+                    return await send(face, master);
+                } finally {
+                    this.itemData = saved;
+                }
+            });
+        } finally {
+            plain.face = "";
+            plain.typedPassword = "";
+            plain.masterPassword = "";
+            plain.sitePassword = "";
+            plain.cardNumber = "";
+            plain.cvv = "";
+            plain.noteContent = "";
+            if (biometricData) {
+                biometricData.faceBase64 = "";
+                biometricData.password = "";
+            }
+        }
+    }
+
+    private async _sealedItem(plain: {
+        masterPassword: string;
+        sitePassword: string;
+        cardNumber: string;
+        cvv: string;
+        noteContent: string;
+    }): Promise<any> {
+        const item = { ...(this.itemData || {}) };
+
+        if (plain.masterPassword) item.masterPassword = await this._sealText(plain.masterPassword, false);
+        if (this.mode === "encrypt" && plain.sitePassword) item.password = await this._sealText(plain.sitePassword, false);
+        if (this.mode === "encrypt" && plain.cardNumber) item.cardNumber = await this._sealText(plain.cardNumber, false);
+        if (this.mode === "encrypt" && plain.cvv) item.cvv = await this._sealText(plain.cvv, false);
+        if (this.mode === "encrypt" && plain.noteContent && item.keyValuePairs) {
+            item.keyValuePairs = { ...item.keyValuePairs, content: await this._sealText(plain.noteContent, false) };
+        }
+
+        return item;
+    }
+
+    private async _sealText(value: string, face: boolean): Promise<string> {
+        if (!value) return value;
+        if (face) {
+            if (!this._faceCaptureService) return value;
+            return this._faceCaptureService.encryptCapturePayload(value);
+        }
+        if (!this._httpWrapperService) return value;
+        return this._httpWrapperService.encryptMessage(value);
+    }
+
     async onBiometricsSuccess(biometricData: any): Promise<void> {
         if (this.mode === "capture") {
-            this._bottomSheetRef.dismiss(biometricData);
+            const face = await this._sealText(String(biometricData?.faceBase64 || ""), true);
+            if (biometricData) biometricData.faceBase64 = "";
+            this._bottomSheetRef.dismiss({ ...biometricData, faceBase64: face, password: "" });
             return;
         }
 
@@ -289,7 +371,7 @@ export class BiometricsBottomSheetComponent implements OnInit {
                 this.errorMessage = "";
                 this._changeDetectorRef.detectChanges();
 
-                await this._deleteData(biometricData.faceBase64, biometricData.password || this.itemData?.masterPassword || "");
+                await this._withFreshCipher(biometricData, (face, master) => this._deleteData(face, master));
                 this._bottomSheetRef.dismiss({ ...biometricData, deleted: true });
             } catch (error: any) {
                 console.error(`Error deleting ${this.itemType} data:`, error);
@@ -307,7 +389,7 @@ export class BiometricsBottomSheetComponent implements OnInit {
                 this.errorMessage = "";
                 this._changeDetectorRef.detectChanges();
 
-                const retrievedData = await this._retrieveDataByCategory(biometricData.faceBase64);
+                const retrievedData = await this._withFreshCipher(biometricData, (face) => this._retrieveDataByCategory(face));
 
                 this._bottomSheetRef.dismiss({
                     ...biometricData,
@@ -334,7 +416,7 @@ export class BiometricsBottomSheetComponent implements OnInit {
             this.hasStorageError = false;
             this._changeDetectorRef.detectChanges();
 
-            const response = await this._storeDataByCategory(biometricData.faceBase64);
+            const response = await this._withFreshCipher(biometricData, (face) => this._storeDataByCategory(face));
             const resultData = response?.data || response;
 
             if (resultData) {

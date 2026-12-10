@@ -13,6 +13,7 @@ import { Observable, Subject, takeUntil } from "rxjs";
 
 import { ChromeService } from "app/chrome.service";
 import { HttpWrapperService } from "app/http-wrapper.service";
+import { sendWithSessionKeyRetry } from "app/interceptors/session-key-retry";
 import { AuthService } from "app/services/auth.service";
 import { CaptureSignalReport, VideoInputSummary } from "app/services/capture-signals.service";
 import { ErrorService } from "app/services/error.service";
@@ -586,26 +587,38 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             throw new Error("Missing password draft or wallet proof");
         }
 
-        const encryptedFace = await this._faceCaptureService.encryptCapturePayload(faceBase64);
-        const encryptedPassword = await this._httpWrapperService.encryptMessage(draft.password);
-        const encryptedMasterPassword = this.wallet.hasPassword
-            ? await this._httpWrapperService.encryptMessage(this.masterPassword)
-            : undefined;
+        let face = faceBase64;
+        let sitePassword = String(draft.password || "");
+        let master = String(this.masterPassword || "");
 
-        const response = await this._zelfKeysService.storePasswordWithAuth({
-            website: draft.website,
-            username: draft.username,
-            password: encryptedPassword,
-            alias: draft.alias || undefined,
-            folder: draft.folder || undefined,
-            insideFolder: Boolean(draft.folder),
-            faceBase64: encryptedFace,
-            masterPassword: encryptedMasterPassword,
-            zelfProof: this.wallet.zelfProof,
-            name: draft.website,
-        });
+        try {
+            return await sendWithSessionKeyRetry(async () => {
+                const encryptedFace = await this._faceCaptureService.encryptCapturePayload(face);
+                const encryptedPassword = await this._httpWrapperService.encryptMessage(sitePassword);
+                const encryptedMasterPassword = this.wallet.hasPassword
+                    ? await this._httpWrapperService.encryptMessage(master)
+                    : undefined;
 
-        return response?.data?.data || response?.data || response;
+                const response = await this._zelfKeysService.storePasswordWithAuth({
+                    website: draft.website,
+                    username: draft.username,
+                    password: encryptedPassword,
+                    alias: draft.alias || undefined,
+                    folder: draft.folder || undefined,
+                    insideFolder: Boolean(draft.folder),
+                    faceBase64: encryptedFace,
+                    masterPassword: encryptedMasterPassword,
+                    zelfProof: this.wallet.zelfProof,
+                    name: draft.website,
+                });
+
+                return response?.data?.data || response?.data || response;
+            });
+        } finally {
+            face = "";
+            sitePassword = "";
+            master = "";
+        }
     }
 
     private async _createSuperappCard(faceBase64: string): Promise<unknown> {
@@ -614,29 +627,43 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             throw new Error("Missing card draft or wallet proof");
         }
 
-        const encryptedFace = await this._faceCaptureService.encryptCapturePayload(faceBase64);
-        const encryptedCardNumber = await this._httpWrapperService.encryptMessage(draft.cardNumber);
-        const encryptedCvv = await this._httpWrapperService.encryptMessage(draft.cvv);
-        const encryptedMasterPassword = this.wallet.hasPassword
-            ? await this._httpWrapperService.encryptMessage(this.masterPassword)
-            : undefined;
+        let face = faceBase64;
+        let cardNumber = String(draft.cardNumber || "");
+        let cvv = String(draft.cvv || "");
+        let master = String(this.masterPassword || "");
 
-        const response = await this._zelfKeysService.storeCreditCard({
-            cardName: draft.cardName,
-            cardNumber: encryptedCardNumber,
-            expiryMonth: draft.expiryMonth,
-            expiryYear: draft.expiryYear,
-            cvv: encryptedCvv,
-            bankName: draft.bankName,
-            alias: draft.alias || undefined,
-            folder: draft.folder || undefined,
-            insideFolder: Boolean(draft.folder),
-            faceBase64: encryptedFace,
-            masterPassword: encryptedMasterPassword,
-            zelfProof: this.wallet.zelfProof,
-        });
+        try {
+            return await sendWithSessionKeyRetry(async () => {
+                const encryptedFace = await this._faceCaptureService.encryptCapturePayload(face);
+                const encryptedCardNumber = await this._httpWrapperService.encryptMessage(cardNumber);
+                const encryptedCvv = await this._httpWrapperService.encryptMessage(cvv);
+                const encryptedMasterPassword = this.wallet.hasPassword
+                    ? await this._httpWrapperService.encryptMessage(master)
+                    : undefined;
 
-        return response?.data?.data || response?.data || response;
+                const response = await this._zelfKeysService.storeCreditCard({
+                    cardName: draft.cardName,
+                    cardNumber: encryptedCardNumber,
+                    expiryMonth: draft.expiryMonth,
+                    expiryYear: draft.expiryYear,
+                    cvv: encryptedCvv,
+                    bankName: draft.bankName,
+                    alias: draft.alias || undefined,
+                    folder: draft.folder || undefined,
+                    insideFolder: Boolean(draft.folder),
+                    faceBase64: encryptedFace,
+                    masterPassword: encryptedMasterPassword,
+                    zelfProof: this.wallet.zelfProof,
+                });
+
+                return response?.data?.data || response?.data || response;
+            });
+        } finally {
+            face = "";
+            cardNumber = "";
+            cvv = "";
+            master = "";
+        }
     }
 
     private async _deleteSuperappPassword(faceBase64: string): Promise<void> {
@@ -645,9 +672,19 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             throw new Error("Missing password item");
         }
 
-        const encryptedFace = await this._faceCaptureService.encryptCapturePayload(faceBase64);
-        const encryptedMasterPassword = await this._httpWrapperService.encryptMessage(this.masterPassword || "");
-        await this._zelfKeysService.delete(itemId, encryptedFace, encryptedMasterPassword);
+        let face = faceBase64;
+        let master = String(this.masterPassword || "");
+
+        try {
+            await sendWithSessionKeyRetry(async () => {
+                const encryptedFace = await this._faceCaptureService.encryptCapturePayload(face);
+                const encryptedMasterPassword = await this._httpWrapperService.encryptMessage(master);
+                await this._zelfKeysService.delete(itemId, encryptedFace, encryptedMasterPassword);
+            });
+        } finally {
+            face = "";
+            master = "";
+        }
     }
 
     private _getCenterAndRadius(
