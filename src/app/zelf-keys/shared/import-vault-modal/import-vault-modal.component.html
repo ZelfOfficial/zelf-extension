@@ -193,7 +193,7 @@
         </p>
         <ul *ngIf="importFailedItems.length > 0" class="privy-modal__failed-list">
             <li *ngFor="let item of importFailedItems">
-                {{ item.credential.title }} — {{ item.error }}
+                {{ item.credential.title }} — {{ item.error === 'ERR_PASSWORD_ALREADY_EXISTS' ? t('zelf_keys.vault.import_password_already_exists') : item.error }}
             </li>
         </ul>
 

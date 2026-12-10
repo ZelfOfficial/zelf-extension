@@ -574,6 +574,8 @@
             "retry": "ลองอีกครั้ง",
             "empty_title": "Your vault starts here",
             "empty_description": "เพิ่มรหัสผ่านหรือบัตรเพื่อปกป้องด้วยใบหน้า",
+            "password_already_exists": "บัญชีนี้มีอยู่แล้ว อัปเดตหรือไม่?",
+            "import_password_already_exists": "บัญชีนี้มีอยู่แล้ว จึงข้ามไป",
             "add_first": "เพิ่มรหัสผ่านแรก",
             "no_results": "ไม่พบรายการ",
             "no_results_description": "ลองค้นหาหรือโฟลเดอร์อื่น",

@@ -574,6 +574,8 @@
             "retry": "重试",
             "empty_title": "你的保险库从这里开始",
             "empty_description": "添加密码或卡片，用面部加以保护。",
+            "password_already_exists": "此登录已存在。要更新它吗？",
+            "import_password_already_exists": "此登录已存在，已跳过。",
             "add_first": "添加第一个密码",
             "no_results": "未找到内容",
             "no_results_description": "试试其他搜索或文件夹。",

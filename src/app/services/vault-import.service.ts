@@ -623,6 +623,10 @@ export class VaultImportService {
     }
 
     private _extractStoreError(err: any): string {
+        const code = err?.error?.code || err?.error?.message || err?.code;
+
+        if (String(code || "").includes("ERR_PASSWORD_ALREADY_EXISTS")) return "ERR_PASSWORD_ALREADY_EXISTS";
+
         return err?.error?.error || err?.error?.message || err?.message || "Storage failed";
     }
 
@@ -638,9 +642,12 @@ export class VaultImportService {
             const cred = batch[row?.index];
             if (!cred) return;
 
+            const code = String(row?.code || "");
             failed.push({
                 credential: cred,
-                error: row?.message || row?.error || row?.code || "Storage failed",
+                error: code.includes("ERR_PASSWORD_ALREADY_EXISTS")
+                    ? "ERR_PASSWORD_ALREADY_EXISTS"
+                    : row?.message || row?.error || row?.code || "Storage failed",
             });
         });
 

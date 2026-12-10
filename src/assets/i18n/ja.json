@@ -574,6 +574,8 @@
             "retry": "再試行",
             "empty_title": "ここからあなたの保管庫が始まります",
             "empty_description": "パスワードまたはカードを追加し、顔で保護します。",
+            "password_already_exists": "このログインは既にあります。更新しますか？",
+            "import_password_already_exists": "このログインは既にあるため、スキップしました。",
             "add_first": "最初のパスワードを追加",
             "no_results": "見つかりません",
             "no_results_description": "別の検索またはフォルダを試してください。",

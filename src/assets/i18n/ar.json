@@ -574,6 +574,8 @@
             "retry": "حاول مرة أخرى",
             "empty_title": "خزنتك تبدأ هنا",
             "empty_description": "أضف كلمة مرور أو بطاقة لحمايتها بوجهك.",
+            "password_already_exists": "هذا الحساب موجود بالفعل. هل تريد تحديثه؟",
+            "import_password_already_exists": "هذا الحساب موجود بالفعل وتم تخطيه.",
             "add_first": "أضف كلمة المرور الأولى",
             "no_results": "لا توجد نتائج",
             "no_results_description": "جرّب بحثًا أو مجلدًا آخر.",

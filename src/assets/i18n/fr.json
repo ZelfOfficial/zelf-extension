@@ -574,6 +574,8 @@
             "retry": "Réessayer",
             "empty_title": "Votre coffre commence ici",
             "empty_description": "Ajoutez un mot de passe ou une carte pour le protéger avec votre visage.",
+            "password_already_exists": "Ce compte existe déjà. Le mettre à jour ?",
+            "import_password_already_exists": "Ce compte existe déjà et a été ignoré.",
             "add_first": "Ajoutez votre premier mot de passe",
             "no_results": "Aucun résultat",
             "no_results_description": "Essayez une autre recherche ou un autre dossier.",

@@ -574,6 +574,8 @@
             "retry": "Tentar novamente",
             "empty_title": "Seu cofre começa aqui",
             "empty_description": "Adicione uma senha ou cartão para proteger com seu rosto.",
+            "password_already_exists": "Este login já existe. Atualizar?",
+            "import_password_already_exists": "Este login já existe e foi ignorado.",
             "add_first": "Adicione sua primeira senha",
             "no_results": "Nada encontrado",
             "no_results_description": "Tente outra busca ou pasta.",

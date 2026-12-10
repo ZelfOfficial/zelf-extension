@@ -24,6 +24,8 @@
             "retry": "Try again",
             "empty_title": "Your vault starts here",
             "empty_description": "Add a password or payment card to protect it with your face.",
+            "password_already_exists": "This login already exists. Update it?",
+            "import_password_already_exists": "This login already exists and was skipped.",
             "add_first": "Add your first password",
             "no_results": "Nothing found",
             "no_results_description": "Try another search or folder.",

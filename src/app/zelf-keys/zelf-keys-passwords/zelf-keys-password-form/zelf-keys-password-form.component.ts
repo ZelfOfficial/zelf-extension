@@ -159,9 +159,17 @@ export class PasswordFormComponent implements OnInit {
             panelClass: "zelf-bottom-sheet-biometrics",
         });
 
-        bottomSheetRef.afterDismissed().subscribe((result: (BiometricResult & { planLimitReached?: unknown }) | undefined) => {
+        bottomSheetRef.afterDismissed().subscribe(
+            (result: (BiometricResult & { planLimitReached?: unknown; passwordAlreadyExists?: { id: string } }) | undefined) => {
             if (result?.planLimitReached) {
                 void this._recoverFromPlanLimit(result.planLimitReached);
+
+                return;
+            }
+
+            if (result?.passwordAlreadyExists?.id) {
+                this.transformedPasswordData = { ...this.transformedPasswordData, id: result.passwordAlreadyExists.id };
+                this._openBiometricsBottomSheet();
 
                 return;
             }
