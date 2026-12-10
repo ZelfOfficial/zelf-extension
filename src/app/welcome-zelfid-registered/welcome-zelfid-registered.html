@@ -19,16 +19,7 @@
                 <img class="qr-code__image" [src]="qrCodeImage" alt="zelf-proof" />
             </div>
 
-            <div
-                [ngClass]="{
-                    'zelf-chip--info': tagModel?.publicData?.type === 'mainnet' && !tagModel?.isExpired,
-                    'zelf-chip--error': tagModel?.publicData?.type === 'hold' || tagModel?.isExpired,
-                }"
-                class="zelf-chip welcome-registered__chip"
-            >
-                <ng-container *ngIf="tagModel?.publicData?.type === 'hold'">{{ t("common.reservation_found") }}</ng-container>
-                <ng-container *ngIf="tagModel?.publicData?.type === 'mainnet'">{{ t("common.registered") }}</ng-container>
-            </div>
+            <div *ngIf="tagModel?.publicData?.type === 'hold'" class="zelf-chip zelf-chip--error welcome-registered__chip">{{ t("common.reservation_found") }}</div>
 
             <h2 class="zelf-card__title">{{ tagModel?.fullTagName }}</h2>
             <p class="zelf-card__subtitle" *ngIf="isShortHold">{{ t("welcomeZelfid.hold_subtitle") }}</p>
