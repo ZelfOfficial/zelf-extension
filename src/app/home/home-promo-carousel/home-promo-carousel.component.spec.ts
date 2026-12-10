@@ -79,6 +79,20 @@ describe("HomePromoCarouselComponent", () => {
         expect(rewardCard?.visualAlign).toBe("start");
     });
 
+    it("shows the Android change-logo artwork on the left instead of the palette icon (#201)", () => {
+        fixture.componentInstance.cards = HOME_PROMO_CARDS;
+        fixture.detectChanges();
+
+        const card = fixture.nativeElement.querySelector('a[href*="/settings"]') as HTMLElement;
+        const image = card.querySelector(".home-promo__image") as HTMLImageElement;
+
+        expect(image.getAttribute("src")).toContain("change-logo-coins.png");
+        expect(card.querySelector(".home-promo__icon")).toBeNull();
+        expect(card.classList.contains("home-promo__card--leading")).toBeTrue();
+        expect(card.querySelector(".home-promo__chevron")).not.toBeNull();
+        expect(card.querySelector(".home-promo__cta")).not.toBeNull();
+    });
+
     it("moves between cards from the arrows without changing the card list structure", () => {
         fixture.componentInstance.cards = [...HOME_PROMO_CARDS, extra];
         fixture.detectChanges();
