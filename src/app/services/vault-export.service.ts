@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { VaultService } from "../vault.service";
-import { ZelfKeysProofService } from "./zelf-keys-proof.service";
+import { ZelfKeysProofService, getZelfKeyItemProofId } from "./zelf-keys-proof.service";
 import { ZelfKeysService } from "./zelf-keys.service";
 
 export type ExportFormat =
@@ -35,6 +35,33 @@ export interface DecryptBatchProgress {
     current: number;
     total: number;
     title: string;
+}
+
+export interface DecryptBatchFailure {
+    item: any;
+    error: string;
+}
+
+export interface DecryptGroupResult {
+    succeeded: ExportableCredential[];
+    failed: DecryptBatchFailure[];
+    /** How many of the given items this call handled. The rest needs another face capture. */
+    processed: number;
+}
+
+/** Error code for a password past the plan cap (same code as the API). */
+export const PLAN_ITEM_LOCKED = "ERR_PLAN_ITEM_LOCKED";
+
+/** One request to /retrieve/passwords opens at most this many passwords (server limit). */
+export const PASSWORD_EXPORT_GROUP_SIZE = 50;
+
+/** Item ready for decryption: its proof is loaded. */
+interface PreparedExportItem {
+    item: any;
+    title: string;
+    zelfProof: string;
+    v?: string;
+    id?: string;
 }
 
 @Injectable({
@@ -378,7 +405,166 @@ export class VaultExportService {
     }
 
     /**
-     * Sequentially decrypt an array of raw password vault items using a single selfie proof.
+     * Decrypts the next group of passwords with one face capture: one request to
+     * POST /zelf-keys/retrieve/passwords for up to PASSWORD_EXPORT_GROUP_SIZE items, each one encrypted
+     * to a fresh key pair made for this request. A capture is accepted by the server only once, so the
+     * caller asks for a new one for the items after `processed`.
+     * Until the server has that route (404), it falls back to the older one-request-per-password path
+     * for every item given.
+     * Throws when the whole request fails (for example the face or the master password was refused).
+     */
+    async decryptPasswordGroup(
+        rawItems: any[],
+        faceBase64: string,
+        masterPassword?: string,
+        onProgress?: (progress: DecryptBatchProgress) => void,
+        position: { offset: number; total: number } = { offset: 0, total: rawItems.length }
+    ): Promise<DecryptGroupResult> {
+        const group = rawItems.slice(0, PASSWORD_EXPORT_GROUP_SIZE);
+        const prepared: PreparedExportItem[] = [];
+        const failed: DecryptBatchFailure[] = [];
+
+        for (let i = 0; i < group.length; i++) {
+            const { item, title } = this._exportItem(group[i], position.offset + i);
+
+            onProgress?.({ current: position.offset + i + 1, total: position.total, title });
+
+            // Past the plan cap: the server refuses it too, so don't spend the request on it.
+            if (item?.planLocked === true) {
+                failed.push({ item, error: PLAN_ITEM_LOCKED });
+                continue;
+            }
+
+            const ready = await this._withProof(item, title);
+            if ("error" in ready) {
+                failed.push(ready.error);
+                continue;
+            }
+
+            prepared.push(ready.prepared);
+        }
+
+        if (!prepared.length) {
+            return { succeeded: [], failed, processed: group.length };
+        }
+
+        const { publicKey: clientPublicKey, privateKey: clientPrivateKey } = await this._vaultService.generateEphemeralKeyPair();
+
+        let response: any;
+        try {
+            response = await this._zelfKeysService.retrievePasswordsBulk({
+                faceBase64,
+                clientPublicKey,
+                password: masterPassword || undefined,
+                items: prepared.map(({ zelfProof, v, id }) => ({
+                    zelfProof,
+                    ...(v ? { v } : {}),
+                    ...(id ? { id } : {}),
+                })),
+            });
+        } catch (err: any) {
+            if (err?.status !== 404) throw err;
+
+            // Server without the bulk route yet: same path as before, one request per password.
+            const rest = [...prepared.map((entry) => entry.item), ...rawItems.slice(group.length)];
+            const legacy = await this.decryptBatch(rest, faceBase64, masterPassword, onProgress);
+
+            return { succeeded: legacy.succeeded, failed: [...failed, ...legacy.failed], processed: rawItems.length };
+        }
+
+        const data = response?.data ?? {};
+        const opened = new Map<number, any>();
+        for (const entry of Array.isArray(data.success) ? data.success : []) {
+            if (Number.isInteger(entry?.index)) opened.set(entry.index, entry);
+        }
+        const refused = new Map<number, string>();
+        for (const entry of Array.isArray(data.failed) ? data.failed : []) {
+            if (Number.isInteger(entry?.index)) refused.set(entry.index, entry.code || entry.message || "Decryption failed");
+        }
+
+        const succeeded: ExportableCredential[] = [];
+
+        for (let i = 0; i < prepared.length; i++) {
+            const entry = prepared[i];
+            const record = opened.get(i);
+
+            if (!record) {
+                failed.push({ item: entry.item, error: refused.get(i) || "Decryption failed" });
+                continue;
+            }
+
+            try {
+                succeeded.push(await this._credentialFromRecord(record, entry, clientPrivateKey));
+            } catch (err: any) {
+                console.warn(`Failed to decrypt item ${entry.title}:`, err?.name || err);
+                failed.push({ item: entry.item, error: "Decryption failed" });
+            }
+        }
+
+        return { succeeded, failed, processed: group.length };
+    }
+
+    private _exportItem(raw: any, index: number): { item: any; title: string } {
+        const item = raw?.raw || raw;
+        const title = item?.publicData?.title || item?.publicData?.website || item?.website || item?.title || `Password #${index + 1}`;
+
+        return { item, title };
+    }
+
+    /** Loads the item's proof when the list row came without it. */
+    private async _withProof(item: any, title: string): Promise<{ prepared: PreparedExportItem } | { error: DecryptBatchFailure }> {
+        let hydrated = item;
+        let zelfProof = item?.zelfProof || item?.publicData?.zelfProof;
+
+        if (!zelfProof?.trim()) {
+            try {
+                hydrated = await this._zelfKeysProofService.ensureProof(item, { keysCategory: "passwords" });
+                zelfProof = hydrated?.zelfProof || hydrated?.publicData?.zelfProof;
+            } catch (hydrateError) {
+                console.warn(`Failed to hydrate proof for ${title}:`, hydrateError);
+                return { error: { item, error: "proof_load_failed" } };
+            }
+        }
+
+        if (!zelfProof?.trim()) {
+            return { error: { item: hydrated, error: "proof_load_failed" } };
+        }
+
+        const versionHint = hydrated?.publicData?.v ?? hydrated?.v;
+        const id = getZelfKeyItemProofId(hydrated || {});
+
+        return {
+            prepared: {
+                item: hydrated,
+                title,
+                zelfProof,
+                ...(versionHint != null && String(versionHint).trim() ? { v: String(versionHint) } : {}),
+                ...(id ? { id } : {}),
+            },
+        };
+    }
+
+    private async _credentialFromRecord(record: any, entry: PreparedExportItem, clientPrivateKey: string): Promise<ExportableCredential> {
+        const encryptedMessage = record?.pgp?.encryptedMessage;
+        if (!encryptedMessage) throw new Error("missing_encrypted_message");
+
+        const decryptedData: any = JSON.parse(await this._vaultService.decryptWithPrivateKey(encryptedMessage, clientPrivateKey));
+        const publicData = record?.publicData || entry.item?.publicData || {};
+
+        return {
+            title: publicData.title || decryptedData.title || entry.title,
+            website: decryptedData.website || publicData.website || "",
+            username: decryptedData.username || publicData.username || "",
+            password: decryptedData.password || "",
+            notes: decryptedData.notes || publicData.notes || "",
+            folder: decryptedData.folder || publicData.folder || "",
+            alias: decryptedData.alias || publicData.alias || "",
+        };
+    }
+
+    /**
+     * Older path, kept for servers without POST /zelf-keys/retrieve/passwords: one /retrieve request
+     * per password with the same capture.
      */
     async decryptBatch(
         rawItems: any[],

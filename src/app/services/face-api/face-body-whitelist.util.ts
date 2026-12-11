@@ -48,7 +48,8 @@ export const FACE_ALLOWED_BY_ACTION: Record<string, readonly string[]> = {
         "type",
         "v",
         "publicData",
-        "protection"
+        "protection",
+        "items"
     ),
     preview: withCommon("zelfProof", "id", "category"),
     "store-password": withCommon(
