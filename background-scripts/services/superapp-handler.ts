@@ -1,3 +1,4 @@
+import { environment } from "@extension-scripts/environments/environment";
 import { Logger } from "@extension-scripts/logger/logger.class";
 import {
     BRIDGE_METHODS,
@@ -15,6 +16,8 @@ import {
 } from "@shared/types/superapp.types";
 import { DEFAULT_WEB_APP_NAME, PENDING_CONNECT_KEY, SuperappPendingConnect } from "@shared/utils/superapp-connect";
 import { sanitizeSuperappCard, sanitizeSuperappPassword } from "@shared/utils/superapp-keys";
+import { isSuperappOrigin } from "@shared/utils/superapp-origins";
+import { isExtensionPage } from "@shared/utils/message-sender";
 import { BackgroundCredentialManager } from "./background-credential-manager";
 import { BrowserApiUtil } from "./browser-api-util";
 
@@ -82,8 +85,8 @@ export class SuperappHandler {
             return true;
         });
 
-        chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-            if (message?.type !== "ZELF_KEYS_OPERATION_COMPLETE") {
+        chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+            if (message?.type !== "ZELF_KEYS_OPERATION_COMPLETE" || !isExtensionPage(sender)) {
                 return false;
             }
 
@@ -618,26 +621,7 @@ export class SuperappHandler {
     }
 
     private isAllowedOrigin(origin: string | undefined): boolean {
-        if (!origin) {
-            return false;
-        }
-
-        try {
-            const url = new URL(origin);
-            const host = url.hostname.toLowerCase();
-
-            if (url.protocol === "https:" && (host === "zelf.world" || host.endsWith(".zelf.world"))) {
-                return true;
-            }
-
-            if (url.protocol === "http:" && (host === "localhost" || host === "127.0.0.1") && url.port === "3001") {
-                return true;
-            }
-        } catch {
-            return false;
-        }
-
-        return false;
+        return isSuperappOrigin(origin, environment.production);
     }
 
     private readAddresses(publicData: Record<string, unknown>): Record<string, string> {

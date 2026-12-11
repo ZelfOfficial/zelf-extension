@@ -39,7 +39,6 @@ export interface DappMessage {
     type: DappMessageType;
     payload?: any;
     requestId: string;
-    origin?: string;
     tabId?: number;
     timestamp?: number;
 }

@@ -1,5 +1,26 @@
+const fs = require("fs");
 const path = require("path");
 const webpack = require("webpack");
+
+/** Local web app hosts. The published manifest does not include them. */
+const DEV_WEB_APP_MATCHES = ["localhost", "127.0.0.1"].flatMap((host) => [3000, 3001, 3009].map((port) => `http://${host}:${port}/*`));
+
+/** Lets a development build talk to the web app running on this computer. */
+class DevManifestPlugin {
+    apply(compiler) {
+        compiler.hooks.afterEmit.tap("DevManifestPlugin", () => {
+            const manifestPath = path.join(compiler.outputPath, "manifest.json");
+
+            if (!fs.existsSync(manifestPath)) return;
+
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            const matches = manifest.externally_connectable?.matches ?? [];
+
+            manifest.externally_connectable = { matches: [...new Set([...matches, ...DEV_WEB_APP_MATCHES])] };
+            fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4) + "\n");
+        });
+    }
+}
 
 module.exports = (env, argv) => {
     // Default output path - will be overridden by Angular builder
@@ -51,6 +72,7 @@ module.exports = (env, argv) => {
                           /extension-scripts\/environments\/environment\.ts$/,
                           path.resolve(__dirname, "extension-scripts/environments/environment.dev.ts")
                       ),
+                      new DevManifestPlugin(),
                   ]
                 : []),
         ],

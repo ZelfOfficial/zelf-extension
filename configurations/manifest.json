@@ -77,13 +77,9 @@
     ],
     "externally_connectable": {
         "matches": [
-            "https://*.zelf.world/*",
-            "http://localhost:3000/*",
-            "http://localhost:3001/*",
-            "http://localhost:3009/*",
-            "http://127.0.0.1:3000/*",
-            "http://127.0.0.1:3001/*",
-            "http://127.0.0.1:3009/*"
+            "https://zelf.world/*",
+            "https://dashboard.zelf.world/*",
+            "https://app.zelf.world/*"
         ]
     },
     "content_security_policy": {

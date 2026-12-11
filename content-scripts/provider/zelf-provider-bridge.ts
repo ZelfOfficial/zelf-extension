@@ -67,7 +67,6 @@ function setupMessageBridge(): void {
                 type,
                 payload,
                 requestId,
-                origin: window.location.origin,
             });
 
             if (response && !response.pending) {

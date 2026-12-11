@@ -1,5 +1,6 @@
 import { BrowserApiUtil } from "./browser-api-util";
 import { TagModel } from "@shared/types/tag.types";
+import { matchesWebsite } from "@shared/utils/website-match";
 import { Logger } from "../../extension-scripts/logger/logger.class";
 import { environment } from "../../extension-scripts/environments/environment";
 
@@ -178,32 +179,15 @@ export class BackgroundCredentialManager {
         this._accessTokenExpiry = null;
     }
 
-    private filterPasswordsByWebsite(data: PasswordItem[], website: string): PasswordEntry[] {
+    private filterPasswordsByWebsite(data: PasswordItem[], hostname: string): PasswordEntry[] {
         if (!Array.isArray(data)) {
             Logger.warn("filterPasswordsByWebsite: data is not an array", data);
             return [];
         }
 
         return data
-            .filter((password) => password.publicData?.type === "password" && this.matchesWebsite(password, website))
+            .filter((password) => password.publicData?.type === "password" && matchesWebsite(password.publicData.website, hostname))
             .map((password) => this.mapPasswordItemToEntry(password));
-    }
-
-    private matchesWebsite(password: PasswordItem, website: string): boolean {
-        if (!website) return true;
-
-        const targetDomain = website.replace(/^https?:\/\//, "").replace(/^www\./, "");
-        const passwordWebsite = password.publicData?.website;
-
-        if (!passwordWebsite) return false;
-
-        try {
-            const passwordDomain = new URL(passwordWebsite).hostname;
-
-            return passwordDomain === targetDomain || passwordWebsite.includes(targetDomain) || passwordWebsite === targetDomain;
-        } catch {
-            return passwordWebsite.includes(targetDomain) || passwordWebsite === targetDomain;
-        }
     }
 
     private mapPasswordItemToEntry(item: PasswordItem): PasswordEntry {
@@ -351,12 +335,15 @@ export class BackgroundCredentialManager {
         return this.makeApiCall("GET", `${this.ZELF_KEYS_ROUTE}/list?category=${category}`);
     }
 
-    public async getPasswords(website: string): Promise<PasswordEntry[]> {
+    /** Saved passwords of one website. Returns none without a host name. */
+    public async getPasswords(hostname: string): Promise<PasswordEntry[]> {
+        if (!hostname) return [];
+
         try {
             const response = await this.listStoredPasswords();
             const data = response?.data?.data || [];
 
-            return this.filterPasswordsByWebsite(data, website);
+            return this.filterPasswordsByWebsite(data, hostname);
         } catch (error) {
             Logger.error("Error getting passwords:", error);
             return [];
