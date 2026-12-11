@@ -90,6 +90,11 @@ const routes: Routes = [
                 loadComponent: () => import("./token-detail/token-detail.component").then((m) => m.TokenDetailComponent),
             },
             {
+                // #147: add / remove Stellar trustlines (USDC, EURC or any CODE + issuer).
+                path: "stellar-assets",
+                loadComponent: () => import("./stellar-assets/stellar-assets.component").then((m) => m.StellarAssetsComponent),
+            },
+            {
                 path: "activity",
                 loadComponent: () => import("./zelf-activity/zelf-activity.component").then((m) => m.ZelfActivityComponent),
             },

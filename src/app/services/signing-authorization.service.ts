@@ -16,6 +16,16 @@ import { Injectable } from "@angular/core";
  *   send-confirm  -> consume(scope)                    (immediately before signing; single use)
  * Cancel / failure / back / lock -> revoke().
  */
+/**
+ * Screens whose pending signature a face step may approve (one-time, per request).
+ * The face screens only call approvePending() when their `return` route is one of these.
+ */
+export const SIGNING_RETURN_ROUTES: readonly string[] = ["/send/confirmation", "/swap", "/dapp/sign", "/stellar-assets"];
+
+export function isSigningReturnRoute(returnState: string | null | undefined): boolean {
+    return SIGNING_RETURN_ROUTES.includes((returnState || "").split("?")[0]);
+}
+
 @Injectable({ providedIn: "root" })
 export class SigningAuthorizationService {
     /** How long a started face step may take before the request expires. */

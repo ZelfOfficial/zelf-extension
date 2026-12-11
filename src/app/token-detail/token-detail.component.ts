@@ -160,6 +160,15 @@ export class TokenDetailComponent implements AfterViewInit, OnDestroy {
         return this._networkService.getNetworkSymbol(this.asset.network?.toLowerCase() as NetworkName);
     }
 
+    /** #147: any token on the Stellar network (XLM or a classic asset such as USDC). */
+    get isStellarAsset(): boolean {
+        return this.networkSymbol === "XLM";
+    }
+
+    openStellarAssets(): void {
+        void this._router.navigate(["/stellar-assets"], { queryParams: { from: "asset" } });
+    }
+
     get hasValidChartData(): boolean {
         return !!this.chartData && this.chartData.length >= 2;
     }
