@@ -5,11 +5,14 @@ import { MatBottomSheet } from "@angular/material/bottom-sheet";
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from "@angular/material/dialog";
 import { TranslocoModule, TranslocoService } from "@jsverse/transloco";
 import { HttpWrapperService } from "../../../http-wrapper.service";
+import { ErrorService } from "../../../services/error.service";
 import {
     DecryptBatchProgress,
     ExportFormat,
     ExportFormatOption,
     ExportableCredential,
+    PASSWORD_EXPORT_GROUP_SIZE,
+    PLAN_ITEM_LOCKED,
     VaultExportService,
 } from "../../../services/vault-export.service";
 import { BiometricsBottomSheetComponent, BiometricsBottomSheetData } from "../biometrics-bottom-sheet/biometrics-bottom-sheet.component";
@@ -45,6 +48,22 @@ export class ExportKeyModalComponent implements OnInit {
     // Decrypted credentials
     decryptedCredentials: ExportableCredential[] = [];
     failedCount: number = 0;
+    /** Rows past the plan cap: not exported. */
+    lockedCount: number = 0;
+    /** Rows left out when the user exports before verifying the remaining groups. */
+    skippedCount: number = 0;
+
+    /**
+     * Next item to decrypt. One face capture opens one group of PASSWORD_EXPORT_GROUP_SIZE items,
+     * so a longer export asks for the face again for each group.
+     */
+    nextIndex: number = 0;
+    readonly groupSize = PASSWORD_EXPORT_GROUP_SIZE;
+    /** Translated reason when the last group could not be opened. */
+    groupError: string = "";
+
+    /** Master password encrypted for the API, kept only until the export finishes or the modal closes. */
+    private _sealedMasterPassword: string = "";
 
     // Selected format
     selectedFormat: ExportFormat = "lastpass";
@@ -60,6 +79,7 @@ export class ExportKeyModalComponent implements OnInit {
         private _bottomSheet: MatBottomSheet,
         private _changeDetectorRef: ChangeDetectorRef,
         private _httpWrapperService: HttpWrapperService,
+        private _errorService: ErrorService,
         private _translocoService: TranslocoService,
         private _vaultExportService: VaultExportService
     ) {
@@ -77,6 +97,29 @@ export class ExportKeyModalComponent implements OnInit {
         } else if (this.items.length === 0) {
             this.state = "ready";
         }
+    }
+
+    /** The master password field is shown until it has been typed for this export. */
+    get needsMasterPassword(): boolean {
+        return this.hasMasterPassword && !this._sealedMasterPassword;
+    }
+
+    /** True when the export needs more than one face capture. */
+    get isGrouped(): boolean {
+        return this.items.length > this.groupSize;
+    }
+
+    /** True after the first group, while more groups are left. */
+    get isFollowUpGroup(): boolean {
+        return this.nextIndex > 0 && this.nextIndex < this.items.length;
+    }
+
+    get groupFrom(): number {
+        return this.nextIndex + 1;
+    }
+
+    get groupTo(): number {
+        return Math.min(this.nextIndex + this.groupSize, this.items.length);
     }
 
     get selectedFormatOption(): ExportFormatOption {
@@ -109,23 +152,25 @@ export class ExportKeyModalComponent implements OnInit {
     }
 
     /**
-     * Trigger face biometrics bottom sheet to capture faceBase64 once for the entire batch.
+     * Asks for one face capture for the next group of passwords. The server accepts a capture for a
+     * single request, so each group needs its own.
      */
     async onStartUnlock(): Promise<void> {
-        if (this.hasMasterPassword && !this.masterPassword.trim()) {
+        if (this.needsMasterPassword && !this.masterPassword.trim()) {
             return;
         }
 
-        const encryptedMasterPassword =
-            this.hasMasterPassword && this.masterPassword.trim()
-                ? await this._httpWrapperService.encryptMessage(this.masterPassword.trim())
-                : "";
+        if (this.needsMasterPassword) {
+            this._sealedMasterPassword = await this._httpWrapperService.encryptMessage(this.masterPassword.trim());
+        }
+        this.masterPassword = "";
 
+        const groupCount = this.groupTo - this.nextIndex;
         const data: BiometricsBottomSheetData = {
             itemData: {
                 title: this._translocoService.translate("zelf_keys.vault.export_title"),
                 instructions: this._translocoService.translate("zelf_keys.vault.export_face_instructions"),
-                subtitle: `${this.items.length} ${this._translocoService.translate("zelf_keys.vault.stat_passwords")}`,
+                subtitle: `${groupCount} ${this._translocoService.translate("zelf_keys.vault.stat_passwords")}`,
             },
             itemType: "password",
             mode: "capture",
@@ -142,40 +187,85 @@ export class ExportKeyModalComponent implements OnInit {
                 return;
             }
 
-            await this._runDecryptionBatch(result.faceBase64, encryptedMasterPassword);
+            await this._runDecryptionGroup(result.faceBase64);
         });
     }
 
-    private async _runDecryptionBatch(faceBase64: string, masterPasswordEncrypted: string): Promise<void> {
+    /** Leaves the groups not verified yet out of the file and shows what is ready. */
+    onExportReady(): void {
+        if (this.decryptedCredentials.length === 0) return;
+
+        this.skippedCount = this.items.length - this.nextIndex;
+        this.nextIndex = this.items.length;
+        this._finish();
+    }
+
+    private async _runDecryptionGroup(faceBase64: string): Promise<void> {
         this.state = "decrypting";
-        this.progressPercent = 0;
-        this.progressText = "Starting decryption...";
+        this.groupError = "";
+        this.progressPercent = Math.round((this.nextIndex / Math.max(1, this.items.length)) * 100);
+        this.progressText = this._translocoService.translate("zelf_keys.vault.export_progress_start");
         this._changeDetectorRef.detectChanges();
 
         try {
-            const { succeeded, failed } = await this._vaultExportService.decryptBatch(
-                this.items,
+            const result = await this._vaultExportService.decryptPasswordGroup(
+                this.items.slice(this.nextIndex),
                 faceBase64,
-                masterPasswordEncrypted,
+                this._sealedMasterPassword,
                 (progress: DecryptBatchProgress) => {
                     this.progressPercent = Math.round((progress.current / progress.total) * 100);
-                    this.progressText = `Decrypting ${progress.current} of ${progress.total}: ${progress.title}`;
+                    this.progressText = this._translocoService.translate("zelf_keys.vault.export_progress", {
+                        current: progress.current,
+                        total: progress.total,
+                        title: progress.title,
+                    });
                     this._changeDetectorRef.detectChanges();
-                }
+                },
+                { offset: this.nextIndex, total: this.items.length }
             );
 
-            this.decryptedCredentials = succeeded;
-            this.failedCount = failed.length;
-            this.state = "ready";
-            this._updatePreview();
+            const locked = result.failed.filter((row) => row.error === PLAN_ITEM_LOCKED).length;
+
+            this.decryptedCredentials = [...this.decryptedCredentials, ...result.succeeded];
+            this.lockedCount += locked;
+            this.failedCount += result.failed.length - locked;
+            this.nextIndex = Math.min(this.items.length, this.nextIndex + Math.max(1, result.processed));
+
+            if (this.nextIndex >= this.items.length) {
+                this._finish();
+            } else {
+                this.state = "locked";
+            }
         } catch (err: any) {
-            console.error("Batch decryption failed:", err);
+            console.error("Export group decryption failed:", err?.status || err?.name || "error");
+            // The password may be the reason: ask for it again with the next face.
+            this._sealedMasterPassword = "";
+            this.groupError = this._translateGroupError(err);
             this.state = "locked";
         } finally {
-            // Immediate zeroing of master password
             this.masterPassword = "";
             this._changeDetectorRef.detectChanges();
         }
+    }
+
+    private _finish(): void {
+        this._sealedMasterPassword = "";
+        this.state = "ready";
+        this._updatePreview();
+    }
+
+    /** Wrong password, face mismatch or liveness: same messages as the rest of Zelf Keys. */
+    private _translateGroupError(error: unknown): string {
+        const fallback = this._translocoService.translate("zelf_keys.vault.export_face_failed");
+        const key = this._errorService.resolveErrorKey(error);
+
+        if (!key || key === "unknown_error") return fallback;
+        if (this._errorService.isLivenessError(key)) return this._translocoService.translate("errors.liveness_failed_help");
+
+        const formatted = `errors.${key}`;
+        const translated = this._translocoService.translate(formatted);
+
+        return translated !== formatted ? translated : fallback;
     }
 
     onDownload(): void {
@@ -205,6 +295,8 @@ export class ExportKeyModalComponent implements OnInit {
     }
 
     onClose(): void {
+        this._sealedMasterPassword = "";
+        this.masterPassword = "";
         this.dialogRef.close();
     }
 }
