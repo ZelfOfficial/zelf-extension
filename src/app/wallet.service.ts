@@ -1225,17 +1225,8 @@ export class WalletService {
 
         if (!_wallet) return [];
 
+        // BlockDAG support ended (#161): its address is not listed, even when publicData still has one (#231).
         const networks: Network[] = [];
-
-        if (_wallet?.publicData?.blockDAGAddress) {
-            networks.push({
-                // blockDAG address
-                address: _wallet?.publicData?.blockDAGAddress || _wallet?.publicData?.ethAddress || "",
-                image: this.getAssetImage("BDAG"),
-                name: "BlockDAG",
-                symbol: "BDAG",
-            });
-        }
 
         if (_wallet?.publicData?.ethAddress) {
             networks.push(
