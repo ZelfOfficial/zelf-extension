@@ -15,6 +15,8 @@ import {
 import { getPreferredChainIdForOrigin } from "@shared/services/dapp-mapping.service";
 import { allowDirectFallbackForChainKey, getChainKeyFromChainId } from "@shared/utils/evm-chain-key.util";
 import { fetchWithSessionAuth, protectedRpcUrl } from "@shared/utils/rpc-proxy-http";
+import { MessageSender } from "@shared/types/autofill.types";
+import { getSenderOrigin, isExtensionPage } from "@shared/utils/message-sender";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -443,16 +445,21 @@ export class DappHandler {
      * result is later pushed back via `_notifyTab`.
      *
      * @param message      - Typed dApp message from the content script.
-     * @param sender       - Chrome message sender (contains tab info).
+     * @param sender       - Chrome message sender. Its origin identifies the dApp.
      * @param sendResponse - Must be called to keep the message channel alive.
      */
     async handleDappMessage(
         message: DappMessage,
-        sender: { tab?: { id?: number; url?: string } },
+        sender: MessageSender,
         sendResponse: (response: any) => void
     ): Promise<void> {
-        const { type, payload, requestId, origin } = message;
-        const senderOrigin = origin || (sender.tab?.url ? new URL(sender.tab.url).origin : "");
+        const { type, payload, requestId } = message;
+        const senderOrigin = getSenderOrigin(sender);
+
+        if (!senderOrigin && !isExtensionPage(sender)) {
+            sendResponse({ success: false, error: { code: 4100, message: "Zelf Wallet is not available on this page." } });
+            return;
+        }
 
         try {
             switch (type) {

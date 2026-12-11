@@ -2,6 +2,7 @@ import { Browser, Tabs } from "webextension-polyfill";
 
 import { AutofillMessage, DecryptionRequest, MessagePayload, MessageSender, SendResponse } from "@shared/types/autofill.types";
 import { Logger } from "@extension-scripts/logger/logger.class";
+import { getSenderHostname } from "@shared/utils/message-sender";
 import { BackgroundCredentialManager } from "./background-credential-manager";
 import { BrowserApiUtil } from "./browser-api-util";
 
@@ -124,7 +125,7 @@ export class MessageHandler {
         try {
             switch (message.type) {
                 case "GET_PASSWORDS":
-                    const passwords = await this.credentialManager.getPasswords(message.payload?.website || "");
+                    const passwords = await this.credentialManager.getPasswords(getSenderHostname(sender));
 
                     sendResponse({ success: true, data: passwords });
 

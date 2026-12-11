@@ -72,6 +72,9 @@ export interface DecryptedPasswordData {
 }
 
 export interface MessageSender {
+    id?: string;
+    origin?: string;
+    url?: string;
     tab?: {
         id?: number;
         url?: string;

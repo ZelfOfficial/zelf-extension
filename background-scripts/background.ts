@@ -1,6 +1,7 @@
 import "webextension-polyfill";
 
 import { Logger } from "@extension-scripts/logger/logger.class";
+import { isMessageAllowed } from "@shared/utils/message-sender";
 import { BrowserApiUtil } from "./services/browser-api-util";
 import { MessageHandler } from "./services/message-handler";
 import { DappHandler } from "./services/dapp-handler";
@@ -27,6 +28,12 @@ if (!browserApi.has("runtime")) {
 }
 
 browserApi.addMessageListener((message, sender, sendResponse) => {
+    if (!isMessageAllowed(message?.type, sender)) {
+        Logger.warn("Ignored a message that this page is not allowed to send:", message?.type);
+        sendResponse({ success: false, error: "Message not allowed" });
+        return false;
+    }
+
     if (message.type && message.type.startsWith("ZELF_KEYS_OPERATION_")) {
         return false;
     }
