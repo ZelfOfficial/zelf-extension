@@ -5,7 +5,7 @@
     [class.biometric-shell--portrait]="displayMode === 'portrait'"
 >
     <div
-        *ngIf="camera.hasPermissions && !camera.isLowQuality"
+        *ngIf="camera.hasPermissions && !camera.isLowQuality && !modelsFailed"
         class="justify-center w-full"
         fxLayout="column"
         fxLayoutAlign="center center"
@@ -89,6 +89,12 @@
                 aria-hidden="true"
             ></div>
         </div>
+    </div>
+
+    <div *ngIf="modelsFailed" class="biometric__unavailable" role="alert">
+        <span class="material-symbols-outlined biometric__unavailable-icon" aria-hidden="true">no_photography</span>
+        <span class="biometric__unavailable-title">{{ "liveness.face_unavailable_title" | transloco }}</span>
+        <span class="biometric__unavailable-message">{{ "liveness.face_unavailable_message" | transloco }}</span>
     </div>
 
     <div class="loader" fxLayout="column" fxLayoutAlign="center center" *ngIf="response.base64Image">

@@ -1251,7 +1251,9 @@
         "liveness_error_message": "ライブネスチェックが以下のエラーで失敗しました：<br><strong>{{error}}</strong><br>再試行しますか？",
         "liveness_failed": "ライブネス検出に失敗しました",
         "virtual_camera_warning": "仮想カメラを使用しているようです。実カメラを選択してください。",
-        "select_camera": "カメラを選択"
+        "select_camera": "カメラを選択",
+        "face_unavailable_title": "お使いのブラウザでは顔認証を実行できません",
+        "face_unavailable_message": "ブラウザを再起動して、もう一度お試しください。それでも解決しない場合は、別のデバイスでお試しください。"
     },
     "errors": {
         "address_too_long": "アドレスが長すぎます",

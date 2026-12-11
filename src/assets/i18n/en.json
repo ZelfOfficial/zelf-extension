@@ -1281,7 +1281,9 @@
         "liveness_error_message": "The liveness check has failed with the following error:<br><strong>{{error}}</strong><br>Do you want to try again?",
         "liveness_failed": "Liveness detection failed",
         "virtual_camera_warning": "It looks like you are using a virtual camera; please select your real camera.",
-        "select_camera": "Select camera"
+        "select_camera": "Select camera",
+        "face_unavailable_title": "Your browser can't run face verification",
+        "face_unavailable_message": "Restart your browser and try again. If it still doesn't work, try another device."
     },
     "errors": {
         "address_too_long": "Address is too long",

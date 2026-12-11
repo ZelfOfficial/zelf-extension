@@ -68,6 +68,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
     private _pendingSuperappOperation: SuperappPendingKeysOperation | null = null;
     private _previewClosed = false;
     private _modelsReady = false;
+    /** One detection at a time: on CPU each one takes seconds and they would pile up. */
+    private _detecting = false;
     private _previewReady = false;
     private _unbindPreview: () => void = () => undefined;
 
@@ -93,6 +95,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
 
     error: string | null = null;
     errorFace: any = null;
+    /** This browser cannot run the face models (#232). */
+    modelsFailed = false;
     signalReport: CaptureSignalReport | null = null;
     videoInputs: VideoInputSummary[] = [];
     selectedDeviceId = "";
@@ -420,7 +424,9 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
     private async _detectFace(): Promise<void> {
         const videoNgx = this.webcamRef?.nativeVideoElement;
 
-        if (!videoNgx || this.response.base64Image) return;
+        if (!videoNgx || this.response.base64Image || this._detecting) return;
+
+        this._detecting = true;
 
         try {
             const detection = await this._faceCaptureService.detectFacesWithLandmarks(videoNgx, 0.2);
@@ -479,6 +485,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             const context = this.maskResultCanvasRef?.nativeElement.getContext("2d");
 
             if (context) this._drawStatusOval(context, false);
+        } finally {
+            this._detecting = false;
         }
     }
 
@@ -826,12 +834,30 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
             this._walletService.faceapi$.pipe(takeUntil(this._destroy$)).subscribe((isLoaded) => {
                 this._modelsReady = !!isLoaded;
 
+                if (isLoaded === false) {
+                    this._failModels();
+                    return;
+                }
+
                 if (this._modelsReady && this._previewReady) this._startFaceDetectionInterval();
             });
         } catch (error) {
             console.error("Error initializing biometrics:", error);
 
             this._handleError(error);
+        }
+    }
+
+    /** Without models no frame is ever captured: turn the camera off and say why. */
+    private _failModels(): void {
+        this._closePreview();
+        this.modelsFailed = true;
+        this.errorFace = null;
+        this.error = this._translocoService.translate("liveness.face_unavailable_title");
+        this._changeDetectorRef.markForCheck();
+
+        if (this.superappAction && this.superappAction !== "reveal") {
+            void this._notifySuperappOperation("failed", this.error || "");
         }
     }
 

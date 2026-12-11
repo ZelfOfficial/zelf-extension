@@ -1251,7 +1251,9 @@
         "liveness_error_message": "Ang liveness check ay nabigo sa sumusunod na error:<br><strong>{{error}}</strong><br>Gusto mo bang subukan muli?",
         "liveness_failed": "Nabigo ang pag-detect ng liveness",
         "virtual_camera_warning": "Mukhang virtual camera ang ginagamit mo; piliin ang totoong camera.",
-        "select_camera": "Pumili ng camera"
+        "select_camera": "Pumili ng camera",
+        "face_unavailable_title": "Hindi kayang patakbuhin ng browser mo ang pag-verify ng mukha",
+        "face_unavailable_message": "I-restart ang browser at subukan ulit. Kung hindi pa rin gumana, subukan sa ibang device."
     },
     "errors": {
         "address_too_long": "Masyadong mahaba ang address",
