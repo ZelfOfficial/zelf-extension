@@ -1372,6 +1372,15 @@
         "face_replay_detected": "Cette photo a déjà été utilisée. Prenez une nouvelle photo et réessayez.",
         "BDAG_DEPRECATED": "Zelf met fin à la prise en charge de BlockDAG (BDAG). Vous ne pouvez plus activer BDAG ni enregistrer de nouveaux noms .bdag. Vos fonds sont en sécurité. Si vous détenez du BDAG, exportez vos 12 ou 24 mots de récupération et importez-les dans un autre portefeuille. Si vous avez un nom .bdag, vous pouvez obtenir le même nom en .zelf gratuitement. Vos autres portefeuilles et actifs ne sont pas affectés.",
         "unknown": "Erreur inconnue",
+        "stellar_trustline_invalid_code": "Le code de l'actif doit contenir de 1 à 12 lettres ou chiffres et ne peut pas être XLM.",
+        "stellar_trustline_invalid_issuer": "L'émetteur doit être une adresse Stellar valide (commençant par G) différente de la vôtre.",
+        "stellar_trustline_no_issuer": "Le compte de l'émetteur n'existe pas sur le réseau Stellar.",
+        "stellar_trustline_account_not_funded": "Votre compte Stellar n'est pas encore actif. Recevez d'abord des XLM pour l'activer.",
+        "stellar_trustline_reserve": "XLM insuffisants pour la réserve de cet actif et les frais de réseau.",
+        "stellar_trustline_exists": "Cet actif est déjà activé sur votre compte.",
+        "stellar_trustline_missing": "Cet actif n'est pas activé sur votre compte.",
+        "stellar_trustline_has_balance": "Vous ne pouvez supprimer un actif que lorsque son solde est de 0.",
+        "stellar_trustline_wrong_account": "Cette wallet ne correspond pas au compte Stellar affiché. Rouvrez la wallet et réessayez.",
         "ERR_ZELF_PROOF_IN_USE": "Ce QR est toujours lié à son Zelf ID. Ouvrez ce Zelf ID avec le QR pour vous connecter ou le renouveler."
     },
     "swap": {
@@ -2801,5 +2810,37 @@
     "superapp": {
         "connecting_with": "Connexion à {{appName}}",
         "working_with": "Travail sécurisé avec {{appName}}"
+    },
+    "stellar_assets": {
+        "title": "Actifs Stellar",
+        "entry_title": "Actifs Stellar",
+        "entry_subtitle": "Activez USDC, EURC ou d'autres actifs pour les recevoir",
+        "reserve_info": "Pour recevoir un actif autre que XLM, votre compte a besoin d'une trustline pour cet actif. Chaque trustline bloque {{ reserve }} XLM de votre solde, que vous récupérez en la supprimant.",
+        "account_inactive": "Votre compte Stellar n'est pas encore actif. Recevez au moins {{ min }} XLM pour l'activer, puis ajoutez des actifs.",
+        "available_xlm": "XLM disponible",
+        "need_xlm": "Il vous faut au moins {{ amount }} XLM sur votre compte pour ajouter un actif.",
+        "recommended": "Recommandés",
+        "your_assets": "Autres actifs activés",
+        "active_balance": "Activé · Solde {{ balance }}",
+        "issuer": "Émetteur",
+        "remove_hint": "Vous ne pouvez supprimer un actif que lorsque son solde est de 0.",
+        "custom_title": "Ajouter un autre actif",
+        "code": "Code de l'actif (ex. USDC)",
+        "issuer_address": "Adresse de l'émetteur (G…)",
+        "custom_hint": "Copiez le code et l'émetteur depuis la page officielle de l'actif. Un mauvais émetteur crée une trustline pour un autre actif.",
+        "add_asset": "Ajouter l'actif",
+        "confirm_add_title": "Ajouter {{ code }}",
+        "confirm_remove_title": "Supprimer {{ code }}",
+        "asset": "Actif",
+        "reserve": "Réserve",
+        "confirm_add_note": "{{ reserve }} XLM de votre solde seront bloqués tant que {{ code }} est activé. Vous pourrez ensuite recevoir {{ code }} à votre adresse Stellar.",
+        "confirm_remove_note": "{{ reserve }} XLM de votre solde seront libérés. Vous ne pourrez plus recevoir {{ code }} tant que vous ne l'aurez pas ajouté à nouveau.",
+        "added": "{{ code }} est activé. Vous pouvez maintenant le recevoir.",
+        "removed": "{{ code }} a été supprimé et sa réserve libérée.",
+        "no_address": "Cette wallet n'a pas d'adresse Stellar.",
+        "load_error": "Impossible de charger vos actifs Stellar.",
+        "retry": "Réessayer",
+        "receive_warning": "Pour recevoir USDC ou un autre actif que XLM, activez-le d'abord sur votre compte.",
+        "receive_link": "Gérer les actifs"
     }
 }

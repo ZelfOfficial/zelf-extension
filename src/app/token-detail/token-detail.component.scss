@@ -87,6 +87,35 @@
         width: 100%;
     }
 
+    &__stellar-assets {
+        color: variables.$themeText;
+        cursor: pointer;
+        font: inherit;
+        margin-top: calc(24px * var(--zns-space-scale, 1));
+        text-align: left;
+    }
+
+    &__stellar-assets-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__stellar-assets-title {
+        font-family: variables.$themeBodyFamily;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    &__stellar-assets-sub {
+        color: variables.$themeTextSecondary;
+        font-family: variables.$themeBodyFamily;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
     &__intervals {
         display: flex;
         justify-content: center;

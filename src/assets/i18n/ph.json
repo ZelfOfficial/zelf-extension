@@ -1372,6 +1372,15 @@
         "face_replay_detected": "Nagamit na ang larawang ito. Kumuha ng bagong larawan at subukang muli.",
         "BDAG_DEPRECATED": "Tinatapos na ng Zelf ang suporta para sa BlockDAG (BDAG). Hindi mo na maa-activate ang BDAG o makapagrehistro ng mga bagong pangalang .bdag. Ligtas ang iyong mga pondo. Kung may BDAG ka, i-export ang iyong 12 o 24 recovery words at i-import ang mga ito sa ibang wallet. Kung may pangalang .bdag ka, maaari mong i-claim nang libre ang parehong pangalan sa .zelf. Hindi apektado ang iyong ibang mga wallet at asset.",
         "unknown": "Hindi alam na error",
+        "stellar_trustline_invalid_code": "Ang asset code ay dapat 1 hanggang 12 letra o numero, at hindi puwedeng XLM.",
+        "stellar_trustline_invalid_issuer": "Ang issuer ay dapat valid na Stellar address (nagsisimula sa G) at iba sa address mo.",
+        "stellar_trustline_no_issuer": "Walang account ang issuer sa Stellar network.",
+        "stellar_trustline_account_not_funded": "Hindi pa aktibo ang Stellar account mo. Tumanggap muna ng XLM para i-activate ito.",
+        "stellar_trustline_reserve": "Kulang ang XLM para sa reserve ng asset na ito at sa network fee.",
+        "stellar_trustline_exists": "Aktibo na ang asset na ito sa account mo.",
+        "stellar_trustline_missing": "Hindi aktibo ang asset na ito sa account mo.",
+        "stellar_trustline_has_balance": "Maaalis mo lang ang isang asset kapag 0 ang balance nito.",
+        "stellar_trustline_wrong_account": "Hindi tugma ang wallet na ito sa ipinapakitang Stellar account. Buksan ulit ang wallet at subukan muli.",
         "ERR_ZELF_PROOF_IN_USE": "Nakaugnay pa rin ang QR na ito sa Zelf ID nito. Buksan ang Zelf ID na iyon gamit ang QR para mag-sign in o i-renew ito."
     },
     "swap": {
@@ -2801,5 +2810,37 @@
     "superapp": {
         "connecting_with": "Kumokonekta sa {{appName}}",
         "working_with": "Ligtas na gumagana kasama ang {{appName}}"
+    },
+    "stellar_assets": {
+        "title": "Mga Stellar asset",
+        "entry_title": "Mga Stellar asset",
+        "entry_subtitle": "I-enable ang USDC, EURC o iba pang asset para matanggap ang mga ito",
+        "reserve_info": "Para makatanggap ng anumang asset maliban sa XLM, kailangan ng account mo ng trustline para sa asset na iyon. Bawat trustline ay naglalaan ng {{ reserve }} XLM mula sa balance mo, at maibabalik ito kapag inalis mo.",
+        "account_inactive": "Hindi pa aktibo ang Stellar account mo. Tumanggap ng hindi bababa sa {{ min }} XLM para i-activate ito, saka magdagdag ng mga asset.",
+        "available_xlm": "Available na XLM",
+        "need_xlm": "Kailangan mo ng hindi bababa sa {{ amount }} XLM sa account mo para makapagdagdag ng asset.",
+        "recommended": "Inirerekomenda",
+        "your_assets": "Iba pang aktibong asset",
+        "active_balance": "Aktibo · Balance {{ balance }}",
+        "issuer": "Issuer",
+        "remove_hint": "Maaalis mo lang ang isang asset kapag 0 ang balance nito.",
+        "custom_title": "Magdagdag ng ibang asset",
+        "code": "Asset code (hal. USDC)",
+        "issuer_address": "Address ng issuer (G…)",
+        "custom_hint": "Kopyahin ang code at issuer mula sa opisyal na page ng asset. Ang maling issuer ay gagawa ng trustline para sa ibang asset.",
+        "add_asset": "Idagdag ang asset",
+        "confirm_add_title": "Idagdag ang {{ code }}",
+        "confirm_remove_title": "Alisin ang {{ code }}",
+        "asset": "Asset",
+        "reserve": "Reserve",
+        "confirm_add_note": "Ilalaan ang {{ reserve }} XLM mula sa balance mo habang aktibo ang {{ code }}. Pagkatapos nito, makakatanggap ka na ng {{ code }} sa Stellar address mo.",
+        "confirm_remove_note": "Mapapalaya ang {{ reserve }} XLM mula sa balance mo. Hindi ka makakatanggap ng {{ code }} hangga't hindi mo ito idinadagdag ulit.",
+        "added": "Aktibo na ang {{ code }}. Puwede mo na itong matanggap.",
+        "removed": "Inalis ang {{ code }} at napalaya ang reserve nito.",
+        "no_address": "Walang Stellar address ang wallet na ito.",
+        "load_error": "Hindi namin ma-load ang mga Stellar asset mo.",
+        "retry": "Subukan ulit",
+        "receive_warning": "Para makatanggap ng USDC o ibang asset maliban sa XLM, i-enable muna ito sa account mo.",
+        "receive_link": "Pamahalaan ang mga asset"
     }
 }

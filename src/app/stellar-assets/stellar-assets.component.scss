@@ -1,0 +1,206 @@
+@use "../../styles/variables";
+@use "../../styles/buttons";
+@use "../../styles/elements";
+
+:host {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: center;
+}
+
+.stellar-assets {
+    width: 100%;
+    max-width: var(--zns-card-width, 536px);
+    min-height: var(--zns-card-min-height, 768px);
+
+    &__header {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        column-gap: calc(12px * var(--zns-space-scale, 1));
+        align-content: center;
+        justify-content: start;
+        gap: calc(24px * var(--zns-space-scale, 1));
+        width: 100%;
+    }
+
+    &__col1,
+    &__col3 {
+        grid-column: span 2;
+        display: flex;
+        align-items: center;
+    }
+
+    &__col1 {
+        justify-content: start;
+    }
+
+    &__col2 {
+        grid-column: span 6;
+        text-align: center;
+        align-items: center;
+    }
+
+    &__col3 {
+        justify-content: end;
+    }
+
+    &__title {
+        font-family: variables.$themeTitleFamily;
+        font-weight: 300;
+        font-size: calc(24px * var(--zns-font-scale, 1));
+        line-height: calc(28px * var(--zns-font-scale, 1));
+        letter-spacing: 0.1px;
+        text-align: center;
+        color: variables.$themeText;
+        margin: 0;
+    }
+
+    &__content {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        position: relative;
+        gap: calc(16px * var(--zns-space-scale, 1));
+        width: 100%;
+    }
+
+    &__info-icon {
+        flex-shrink: 0;
+    }
+
+    &__section-title {
+        color: variables.$themeText;
+        font-family: variables.$themeBodyFamily;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+        line-height: 20px;
+        margin: 8px 0 0;
+        width: 100%;
+    }
+
+    &__list,
+    &__details,
+    &__custom,
+    &__confirm {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    &__row {
+        justify-content: flex-start;
+    }
+
+    &__icon {
+        border-radius: 9999px;
+        flex-shrink: 0;
+        height: 36px;
+        width: 36px;
+    }
+
+    &__row-copy {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__row-title,
+    &__row-sub,
+    &__row-issuer,
+    &__label,
+    &__value,
+    &__hint {
+        font-family: variables.$themeBodyFamily;
+        margin: 0;
+    }
+
+    &__row-title {
+        color: variables.$themeText;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    &__row-sub {
+        color: variables.$themeTextSecondary;
+        font-size: 12px;
+        line-height: 16px;
+
+        &--active {
+            color: variables.$correct;
+            font-weight: 600;
+        }
+    }
+
+    &__row-issuer {
+        color: variables.$themeTextSecondary;
+        font-size: 11px;
+        line-height: 16px;
+    }
+
+    &__row-button {
+        flex-shrink: 0;
+        min-width: 88px;
+    }
+
+    &__label {
+        color: variables.$themeTextSecondary;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 16px;
+    }
+
+    &__value {
+        color: variables.$themeText;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        text-align: right;
+
+        &--key {
+            font-family: monospace;
+            font-size: 12px;
+            text-align: left;
+            word-break: break-all;
+        }
+    }
+
+    &__detail--column {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    &__hint {
+        color: variables.$themeTextSecondary;
+        font-size: 12px;
+        line-height: 18px;
+        width: 100%;
+
+        &--warning {
+            color: variables.$warning;
+            font-weight: 600;
+        }
+    }
+
+    &__confirm-title {
+        color: variables.$themeText;
+        font-family: variables.$themeTitleFamily;
+        font-size: calc(20px * var(--zns-font-scale, 1));
+        font-weight: 400;
+        line-height: calc(28px * var(--zns-font-scale, 1));
+        margin: 8px 0 0;
+        text-align: center;
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+}

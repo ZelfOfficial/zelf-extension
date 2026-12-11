@@ -44,6 +44,15 @@ const KNOWN_ERROR_KEYS = new Set([
     "errors.stellar_recipient_line_full",
     "errors.stellar_sender_reserve_exceeded",
     "errors.stellar_soroban_send_unsupported",
+    "errors.stellar_trustline_account_not_funded",
+    "errors.stellar_trustline_exists",
+    "errors.stellar_trustline_has_balance",
+    "errors.stellar_trustline_invalid_code",
+    "errors.stellar_trustline_invalid_issuer",
+    "errors.stellar_trustline_missing",
+    "errors.stellar_trustline_no_issuer",
+    "errors.stellar_trustline_reserve",
+    "errors.stellar_trustline_wrong_account",
 ]);
 
 /** Allows callers (e.g. an inner layer) to throw with a translation key directly. */

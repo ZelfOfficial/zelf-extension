@@ -1372,6 +1372,15 @@
         "face_replay_detected": "Esta foto já foi usada. Tire uma nova foto e tente novamente.",
         "BDAG_DEPRECATED": "A Zelf está encerrando o suporte ao BlockDAG (BDAG). Você não pode mais ativar o BDAG nem registrar nomes .bdag novos. Seus fundos estão seguros. Se você tem BDAG, exporte suas 12 ou 24 palavras de recuperação e importe-as em outra carteira. Se você tem um nome .bdag, pode reivindicar o mesmo nome em .zelf gratuitamente. Suas outras carteiras e ativos não são afetados.",
         "unknown": "Erro desconhecido",
+        "stellar_trustline_invalid_code": "O código do ativo deve ter de 1 a 12 letras ou números e não pode ser XLM.",
+        "stellar_trustline_invalid_issuer": "O emissor deve ser um endereço Stellar válido (começa com G) e diferente do seu.",
+        "stellar_trustline_no_issuer": "A conta do emissor não existe na rede Stellar.",
+        "stellar_trustline_account_not_funded": "Sua conta Stellar ainda não está ativa. Receba XLM primeiro para ativá-la.",
+        "stellar_trustline_reserve": "XLM insuficiente para a reserva deste ativo e a taxa de rede.",
+        "stellar_trustline_exists": "Este ativo já está ativo na sua conta.",
+        "stellar_trustline_missing": "Este ativo não está ativo na sua conta.",
+        "stellar_trustline_has_balance": "Você só pode remover um ativo quando o saldo dele for 0.",
+        "stellar_trustline_wrong_account": "Esta wallet não corresponde à conta Stellar exibida. Abra a wallet novamente e tente de novo.",
         "ERR_ZELF_PROOF_IN_USE": "Este QR continua vinculado ao seu Zelf ID. Abra esse Zelf ID com o QR para entrar ou renová-lo."
     },
     "swap": {
@@ -2801,5 +2810,37 @@
     "superapp": {
         "connecting_with": "Conectando com {{appName}}",
         "working_with": "Trabalhando com segurança com {{appName}}"
+    },
+    "stellar_assets": {
+        "title": "Ativos Stellar",
+        "entry_title": "Ativos Stellar",
+        "entry_subtitle": "Ative USDC, EURC ou outros ativos para recebê-los",
+        "reserve_info": "Para receber qualquer ativo diferente de XLM, sua conta precisa de uma trustline para esse ativo. Cada trustline reserva {{ reserve }} XLM do seu saldo, que você recupera ao removê-la.",
+        "account_inactive": "Sua conta Stellar ainda não está ativa. Receba pelo menos {{ min }} XLM para ativá-la e depois adicione ativos.",
+        "available_xlm": "XLM disponível",
+        "need_xlm": "Você precisa de pelo menos {{ amount }} XLM na sua conta para adicionar um ativo.",
+        "recommended": "Recomendados",
+        "your_assets": "Outros ativos ativos",
+        "active_balance": "Ativo · Saldo {{ balance }}",
+        "issuer": "Emissor",
+        "remove_hint": "Você só pode remover um ativo quando o saldo dele for 0.",
+        "custom_title": "Adicionar outro ativo",
+        "code": "Código do ativo (ex.: USDC)",
+        "issuer_address": "Endereço do emissor (G…)",
+        "custom_hint": "Copie o código e o emissor da página oficial do ativo. Um emissor errado cria uma trustline para outro ativo.",
+        "add_asset": "Adicionar ativo",
+        "confirm_add_title": "Adicionar {{ code }}",
+        "confirm_remove_title": "Remover {{ code }}",
+        "asset": "Ativo",
+        "reserve": "Reserva",
+        "confirm_add_note": "{{ reserve }} XLM do seu saldo ficarão reservados enquanto {{ code }} estiver ativo. Depois você poderá receber {{ code }} no seu endereço Stellar.",
+        "confirm_remove_note": "{{ reserve }} XLM do seu saldo serão liberados. Você não poderá receber {{ code }} até adicioná-lo novamente.",
+        "added": "{{ code }} está ativo. Agora você pode recebê-lo.",
+        "removed": "{{ code }} foi removido e a reserva foi liberada.",
+        "no_address": "Esta wallet não tem um endereço Stellar.",
+        "load_error": "Não foi possível carregar seus ativos Stellar.",
+        "retry": "Tentar novamente",
+        "receive_warning": "Para receber USDC ou outro ativo diferente de XLM, ative-o primeiro na sua conta.",
+        "receive_link": "Gerenciar ativos"
     }
 }
