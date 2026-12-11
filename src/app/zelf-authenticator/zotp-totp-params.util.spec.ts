@@ -39,6 +39,13 @@ describe("zotp-totp-params.util", () => {
         expect("publicData" in body).toBeFalse();
     });
 
+    it("adds the importId only when the account is part of an import", () => {
+        const zotp = { name: "Work", secret: "JBSWY3DPEHPK3PXP", issuer: "GitHub" };
+
+        expect(buildZotpStoreRequestBody(zotp, "face", undefined, "face", "imp_0123456789abcdef").importId).toBe("imp_0123456789abcdef");
+        expect("importId" in buildZotpStoreRequestBody(zotp, "face", undefined, "face")).toBeFalse();
+    });
+
     it("defaults missing TOTP fields to SHA1 / 6 / 30 on store", () => {
         const body = buildZotpStoreRequestBody(
             {

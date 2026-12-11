@@ -393,12 +393,14 @@ export class ZOTPService {
      * @param zotp - ZOTP to store
      * @param faceBase64 - Encrypted face image from biometrics
      * @param masterPassword - Encrypted master password
+     * @param importId - Import of several accounts with one capture: the same id for all of them
      */
     async storeZOTPToZelfKeys(
         zotp: ZOTP,
         faceBase64: string,
         masterPassword: string,
-        protection?: ZelfKeysProtection
+        protection?: ZelfKeysProtection,
+        importId?: string
     ): Promise<ZOTP> {
         if (!zotp.zelfProof) {
             throw new Error("zelfProof is required to store ZOTP");
@@ -408,7 +410,7 @@ export class ZOTPService {
             throw new Error("Secret is required to store ZOTP");
         }
 
-        const storeRequest = buildZotpStoreRequestBody(zotp, faceBase64, masterPassword, protection);
+        const storeRequest = buildZotpStoreRequestBody(zotp, faceBase64, masterPassword, protection, importId);
 
         try {
             const response = await this._zelfKeysService.storeZOTP(storeRequest);

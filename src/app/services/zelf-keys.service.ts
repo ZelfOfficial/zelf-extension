@@ -45,6 +45,8 @@ export interface StorePasswordsBulkRequest {
     passwords: StorePasswordBulkItem[];
     /** Import/migration only. See StorePasswordRequest.allowPlanOverflow. */
     allowPlanOverflow?: boolean;
+    /** The same id in every batch of one import: they all carry the same face capture. */
+    importId?: string;
 }
 
 /** Per-row success from POST /api/zelf-keys/store/passwords. */
@@ -88,6 +90,8 @@ export interface StoreZOTPRequest {
     algorithm?: string;
     digits?: string | number;
     period?: string | number;
+    /** Importing several accounts with one face capture: the same id for all of them. */
+    importId?: string;
 }
 
 /**

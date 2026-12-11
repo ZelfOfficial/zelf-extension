@@ -17,6 +17,7 @@ export interface ZotpStoreRequestBody {
     period: string;
     masterPassword?: string;
     protection?: ZelfKeysProtection;
+    importId?: string;
 }
 
 /** Build POST /store/zotp body; TOTP fields are top-level (API persists them in encrypted metadata). */
@@ -24,7 +25,8 @@ export function buildZotpStoreRequestBody(
     zotp: Pick<ZOTP, "name" | "secret" | "issuer" | "algorithm" | "digits" | "period">,
     faceBase64: string,
     masterPassword?: string,
-    protection?: ZelfKeysProtection
+    protection?: ZelfKeysProtection,
+    importId?: string
 ): ZotpStoreRequestBody {
     const algorithm = (zotp.algorithm || ZOTP_DEFAULT_ALGORITHM).toUpperCase();
     const digits = zotp.digits ?? ZOTP_DEFAULT_DIGITS;
@@ -46,6 +48,7 @@ export function buildZotpStoreRequestBody(
         period: String(period),
         ...(masterPassword ? { masterPassword } : {}),
         ...(protection ? { protection } : {}),
+        ...(importId ? { importId } : {}),
     };
 }
 

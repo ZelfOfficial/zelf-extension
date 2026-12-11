@@ -314,8 +314,8 @@ describe("VaultImportService", () => {
             );
         });
 
-        it("routes importBatch to one-by-one mode by default", async () => {
-            await service.importBatch(credentials, "encrypted-face");
+        it("routes importBatch to one-by-one mode only when requested", async () => {
+            await service.importBatch(credentials, "encrypted-face", undefined, undefined, "one-by-one");
 
             expect(mockZelfKeysService.storePasswordWithAuth).toHaveBeenCalledTimes(2);
             expect(mockZelfKeysService.storePasswordsBulkWithAuth).not.toHaveBeenCalled();
@@ -404,16 +404,19 @@ describe("VaultImportService", () => {
             expect(result.failed[0].error).toBe("Duplicate entry");
         });
 
-        it("rethrows whole-request bulk failures (e.g. face/master 412)", async () => {
+        it("reports the rows of a rejected request (e.g. face/master 412) with the reason", async () => {
             mockZelfKeysService.storePasswordsBulkWithAuth.and.returnValue(
                 Promise.reject({ status: 412, error: { message: "encryption_key_didnt_match" } })
             );
 
-            await expectAsync(service.importBatchBulk(credentials, "encrypted-face")).toBeRejected();
+            const result = await service.importBatchBulk(credentials, "encrypted-face");
+
+            expect(result.succeeded).toBe(0);
+            expect(result.failed.map((row) => [row.credential.title, row.error])).toEqual([["GitHub", "encryption_key_didnt_match"]]);
         });
 
-        it("chunks bulk imports into batches of 100", async () => {
-            const manyCredentials: ImportableCredential[] = Array.from({ length: 101 }, (_, i) => ({
+        const manyCredentials = (count: number): ImportableCredential[] =>
+            Array.from({ length: count }, (_, i) => ({
                 id: `${i + 1}`,
                 title: `Site ${i + 1}`,
                 website: `https://example-${i + 1}.com`,
@@ -422,15 +425,65 @@ describe("VaultImportService", () => {
                 selected: true,
             }));
 
-            await service.importBatchBulk(manyCredentials, "encrypted-face");
+        /** Saves every row, as the API does when nothing is wrong. */
+        const saveAll = (request: any) =>
+            Promise.resolve({
+                data: {
+                    success: request.passwords.map((_: unknown, index: number) => ({ index })),
+                    failed: [],
+                    total: request.passwords.length,
+                    successCount: request.passwords.length,
+                    failedCount: 0,
+                    maxBatchSize: 100,
+                },
+            });
 
-            expect(mockZelfKeysService.storePasswordsBulkWithAuth).toHaveBeenCalledTimes(2);
-            expect(mockZelfKeysService.storePasswordsBulkWithAuth.calls.argsFor(0)[0].passwords.length).toBe(100);
-            expect(mockZelfKeysService.storePasswordsBulkWithAuth.calls.argsFor(1)[0].passwords.length).toBe(1);
+        const bulkRequests = (): any[] => mockZelfKeysService.storePasswordsBulkWithAuth.calls.allArgs().map(([request]: any[]) => request);
+
+        it("sends small batches with the same capture and the same importId (#209)", async () => {
+            mockZelfKeysService.storePasswordsBulkWithAuth.and.callFake(saveAll);
+            const progress: string[] = [];
+
+            const result = await service.importBatchBulk(manyCredentials(12), "encrypted-face", undefined, ({ current, total, title }) =>
+                progress.push(`${current}/${total} ${title}`)
+            );
+
+            expect(bulkRequests().map((request) => request.passwords.length)).toEqual([5, 5, 2]);
+            expect(new Set(bulkRequests().map((request) => request.faceBase64))).toEqual(new Set(["encrypted-face"]));
+            expect(new Set(bulkRequests().map((request) => request.importId)).size).toBe(1);
+            expect(bulkRequests()[0].importId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+            expect(progress).toEqual(["1/12 Site 1", "6/12 Site 6", "11/12 Site 11"]);
+            expect(result.succeeded).toBe(12);
+            expect(result.failed).toEqual([]);
         });
 
-        it("routes importBatch to bulk mode when requested", async () => {
-            await service.importBatch(credentials, "encrypted-face", undefined, undefined, "bulk");
+        it("uses a new importId for another import", async () => {
+            mockZelfKeysService.storePasswordsBulkWithAuth.and.callFake(saveAll);
+
+            await service.importBatchBulk(manyCredentials(1), "encrypted-face");
+            await service.importBatchBulk(manyCredentials(1), "encrypted-face-2");
+
+            const [first, second] = bulkRequests();
+            expect(first.importId).not.toBe(second.importId);
+        });
+
+        it("stops at the batch that fails and keeps what the earlier ones saved", async () => {
+            let sent = 0;
+            mockZelfKeysService.storePasswordsBulkWithAuth.and.callFake((request: any) =>
+                ++sent === 2 ? Promise.reject({ status: 504, error: { message: "Gateway Timeout" } }) : saveAll(request)
+            );
+
+            const result = await service.importBatchBulk(manyCredentials(12), "encrypted-face");
+
+            expect(sent).toBe(2);
+            expect(result.succeeded).toBe(5);
+            expect(result.failed.length).toBe(7);
+            expect(result.failed[0].credential.title).toBe("Site 6");
+            expect(result.failed.every((row) => row.error === "Gateway Timeout")).toBeTrue();
+        });
+
+        it("routes importBatch to bulk mode by default", async () => {
+            await service.importBatch(credentials, "encrypted-face");
 
             expect(mockZelfKeysService.storePasswordsBulkWithAuth).toHaveBeenCalledTimes(1);
             expect(mockZelfKeysService.storePasswordWithAuth).not.toHaveBeenCalled();

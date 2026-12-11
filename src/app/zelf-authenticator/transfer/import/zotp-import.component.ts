@@ -15,6 +15,7 @@ import { releaseAllCameraStreams } from "app/services/media-stream.service";
 import { ZOTPService } from "app/services/zotp.service";
 import { TagsService } from "app/tags.service";
 import { getDevFaceBypassRouterExtras } from "app/utils/dev-biometrics-bypass.util";
+import { newImportId } from "app/utils/import-id.util";
 import { WalletService } from "app/wallet.service";
 import { ZelfKeysPlanLimitCoordinator } from "app/zelf-keys/plan-limits/zelf-keys-plan-limit.coordinator";
 import { isPlanLimitReachedError } from "app/zelf-keys/plan-limits/zelf-keys-plan-limits.util";
@@ -388,10 +389,18 @@ export class ZotpImportComponent implements OnInit, OnDestroy {
 
         // Several at once: Face + Zelf ID password when the Zelf ID has one, as on Android.
         const protection = this._encryptedMasterPassword ? ZELF_KEYS_PROTECTION_FACE_PASSWORD : ZELF_KEYS_PROTECTION_FACE;
+        // One per face capture: without it the server takes the second account as a replay (#209).
+        const importId = newImportId();
         const result = await runZotpImportBatch(
             accounts,
             async (account) => {
-                await this._zotpService.storeZOTPToZelfKeys(this._toZotp(account, zelfProof), faceBase64, this._encryptedMasterPassword, protection);
+                await this._zotpService.storeZOTPToZelfKeys(
+                    this._toZotp(account, zelfProof),
+                    faceBase64,
+                    this._encryptedMasterPassword,
+                    protection,
+                    importId
+                );
             },
             {
                 stopReason: (error) => this._stopReason(error),
