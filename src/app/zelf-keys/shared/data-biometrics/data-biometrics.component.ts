@@ -57,9 +57,14 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
     private _previewClosed = false;
     private _modelsReady = false;
     private _previewReady = false;
+    /** One detection at a time: on CPU each one takes seconds and they would pile up. */
+    private _detecting = false;
     private _unbindPreview: () => void = () => undefined;
 
     cameraAttached = true;
+
+    /** This browser cannot run the face models (#232). */
+    modelsFailed = false;
 
     // Camera and face detection properties
     camera = {
@@ -248,11 +253,25 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
             this._walletService.faceapi$.pipe(takeUntil(this.unsubscriber$)).subscribe((isLoaded) => {
                 this._modelsReady = !!isLoaded;
 
+                if (isLoaded === false) {
+                    this._failModels();
+                    return;
+                }
+
                 if (this._modelsReady && this._previewReady) this._startFaceDetectionInterval();
             });
         } catch (error) {
             console.error("❌ Error initializing biometrics:", error);
         }
+    }
+
+    /** Without models no frame is ever captured: turn the camera off and say why. */
+    private _failModels(): void {
+        this._closePreview();
+        this.modelsFailed = true;
+        this.hasApiError = true;
+        this.apiError = this._translocoService.translate("liveness.face_unavailable_message");
+        this._changeDetectorRef.markForCheck();
     }
 
     private _setupResizeListener(): void {
@@ -522,12 +541,14 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
     private async _detectFace(): Promise<void> {
         const videoNgx = this.webcamRef?.nativeVideoElement;
 
-        if (!videoNgx || this.response.base64Image) return;
+        if (!videoNgx || this.response.base64Image || this._detecting) return;
 
         // Early return if video is not ready
         if (videoNgx.readyState !== 4) {
             return;
         }
+
+        this._detecting = true;
 
         try {
             // Use higher confidence threshold for better performance
@@ -599,6 +620,8 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
             const context = this.maskResultCanvasRef?.nativeElement.getContext("2d");
 
             if (context) this._drawStatusOval(context, false);
+        } finally {
+            this._detecting = false;
         }
     }
 

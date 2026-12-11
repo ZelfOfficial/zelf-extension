@@ -68,10 +68,10 @@
         <div class="data-biometrics-container__api-error" fxLayout="column" fxLayoutAlign="center center" *ngIf="hasApiError && !response.isLoading">
             <div class="data-biometrics-container__api-error-card">
                 <span class="material-symbols-outlined data-biometrics-container__api-error-icon">warning</span>
-                <h3 class="data-biometrics-container__api-error-title">{{ t("zelf_keys.biometrics.api_error.title") }}</h3>
+                <h3 class="data-biometrics-container__api-error-title">{{ modelsFailed ? t("liveness.face_unavailable_title") : t("zelf_keys.biometrics.api_error.title") }}</h3>
                 <p class="data-biometrics-container__api-error-message">{{ apiError }}</p>
                 <div class="data-biometrics-container__api-error-actions">
-                    <button class="data-biometrics-container__btn data-biometrics-container__btn--retry" (click)="clearApiError()">
+                    <button *ngIf="!modelsFailed" class="data-biometrics-container__btn data-biometrics-container__btn--retry" (click)="clearApiError()">
                         {{ t("zelf_keys.biometrics.api_error.try_again") }}
                     </button>
                     <button class="data-biometrics-container__btn data-biometrics-container__btn--back" (click)="onBack()">

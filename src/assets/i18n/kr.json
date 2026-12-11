@@ -1251,7 +1251,9 @@
         "liveness_error_message": "생체 검증에 실패했습니다. 오류 내용:<br><strong>{{error}}</strong><br>다시 시도하시겠습니까?",
         "liveness_failed": "생체 감지 실패",
         "virtual_camera_warning": "가상 카메라를 사용 중인 것 같습니다. 실제 카메라를 선택해 주세요.",
-        "select_camera": "카메라 선택"
+        "select_camera": "카메라 선택",
+        "face_unavailable_title": "브라우저에서 얼굴 인증을 실행할 수 없습니다",
+        "face_unavailable_message": "브라우저를 다시 시작한 후 다시 시도해 주세요. 그래도 안 되면 다른 기기에서 시도해 주세요."
     },
     "errors": {
         "address_too_long": "주소가 너무 깁니다",

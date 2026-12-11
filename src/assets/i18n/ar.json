@@ -1251,7 +1251,9 @@
         "liveness_error_message": "فشل فحص الحيوية بالخطأ التالي:<br><strong>{{error}}</strong><br>هل تريد المحاولة مرة أخرى؟",
         "liveness_failed": "فشل الكشف عن الحيوية",
         "virtual_camera_warning": "يبدو أنك تستخدم كاميرا افتراضية؛ يرجى اختيار كاميرتك الحقيقية.",
-        "select_camera": "اختيار الكاميرا"
+        "select_camera": "اختيار الكاميرا",
+        "face_unavailable_title": "لا يمكن لمتصفحك تشغيل التحقق من الوجه",
+        "face_unavailable_message": "أعد تشغيل المتصفح وحاول مرة أخرى. إذا استمرت المشكلة، فجرّب جهازًا آخر."
     },
     "errors": {
         "address_too_long": "العنوان طويل جداً",

@@ -190,7 +190,7 @@ describe("BiometricsGeneralComponent camera startup", () => {
     it("arms the preview before face models load and keeps the same ideal constraints", async () => {
         const host = document.createElement("div");
         document.body.appendChild(host);
-        const models = new BehaviorSubject<boolean>(false);
+        const models = new BehaviorSubject<boolean | null>(null);
         const media = new MediaStreamService();
         const faceCapture = new FaceCaptureService({ encryptMessage: async () => "pgp" } as any, media, new CaptureSignalsService());
         spyOn(faceCapture, "inspectStream").and.resolveTo({ videoInputs: [] } as any);
@@ -245,5 +245,65 @@ describe("BiometricsGeneralComponent camera startup", () => {
 
         component.ngOnDestroy();
         host.remove();
+    });
+});
+
+describe("BiometricsGeneralComponent without face models (#232)", () => {
+    function open(models: BehaviorSubject<boolean | null>) {
+        const host = document.createElement("div");
+        const media = new MediaStreamService();
+        const releaseAll = spyOn(media, "releaseAll");
+        const faceCapture = new FaceCaptureService({ encryptMessage: async () => "pgp" } as any, media, new CaptureSignalsService());
+        const component = new BiometricsGeneralComponent(
+            { markForCheck() {}, detectChanges() {} } as any,
+            {} as any,
+            media,
+            { listen: () => () => undefined } as any,
+            { translate: (key: string) => key } as any,
+            { getDeviceData: () => ({ time: 250 }), faceapi$: models.asObservable() } as any,
+            { nativeElement: host } as any,
+            faceCapture
+        );
+        const canNavigate = jasmine.createSpy("canNavigate");
+        const error = jasmine.createSpy("error");
+
+        component.canNavigate.subscribe(canNavigate);
+        component.error.subscribe(error);
+        void component.ngOnInit();
+
+        return { component, canNavigate, error, releaseAll };
+    }
+
+    it("keeps waiting while the models are still loading", () => {
+        const { component, releaseAll } = open(new BehaviorSubject<boolean | null>(null));
+
+        expect(component.modelsFailed).toBeFalse();
+        expect(releaseAll).not.toHaveBeenCalled();
+
+        component.ngOnDestroy();
+    });
+
+    it("turns the camera off and shows the message when the models cannot run", () => {
+        const models = new BehaviorSubject<boolean | null>(null);
+        const { component, canNavigate, error, releaseAll } = open(models);
+
+        models.next(false);
+
+        expect(component.modelsFailed).toBeTrue();
+        expect(releaseAll).toHaveBeenCalled();
+        expect((component as any)._intervals.checkNgxVideo).toBeFalsy();
+        expect(canNavigate).toHaveBeenCalledWith(true);
+        // The screen shows its own message. Parents would replace it with a generic one.
+        expect(error).not.toHaveBeenCalled();
+
+        component.ngOnDestroy();
+    });
+
+    it("shows the message right away when the models had already failed", () => {
+        const { component } = open(new BehaviorSubject<boolean | null>(false));
+
+        expect(component.modelsFailed).toBeTrue();
+
+        component.ngOnDestroy();
     });
 });

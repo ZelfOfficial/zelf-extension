@@ -74,6 +74,9 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
     /** Toggled to remount ngx-webcam after the camera was released and the screen is still open. */
     cameraAttached = true;
 
+    /** This browser cannot run the face models (#232). */
+    modelsFailed = false;
+
     //ACTIVE DEBUG GRAPHIC MODE
     debugIndex!: number;
     debugText: string = "debug";
@@ -148,8 +151,21 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
 
             this._modelsReady = !!isLoaded;
 
+            if (isLoaded === false) {
+                this._failModels();
+                return;
+            }
+
             if (this._modelsReady && this._previewReady) this._startFaceDetectionInterval();
         });
+    }
+
+    /** Without models no frame is ever captured: turn the camera off and say why. */
+    private _failModels(): void {
+        this.modelsFailed = true;
+        this._releaseCamera();
+        this.canNavigate.emit(true);
+        this._changeDetectorRef.markForCheck();
     }
 
     ngOnDestroy(): void {

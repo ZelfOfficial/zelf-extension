@@ -1281,7 +1281,9 @@
         "liveness_error_message": "La verificación de autenticidad ha fallado con el siguiente error:<br><strong>{{error}}</strong><br>¿Quieres intentarlo de nuevo?",
         "liveness_failed": "Detección de autenticidad fallida",
         "virtual_camera_warning": "Parece que estás usando una cámara virtual; por favor selecciona tu cámara real.",
-        "select_camera": "Seleccionar cámara"
+        "select_camera": "Seleccionar cámara",
+        "face_unavailable_title": "Tu navegador no puede ejecutar la verificación de rostro",
+        "face_unavailable_message": "Reinicia el navegador e inténtalo de nuevo. Si sigue igual, prueba con otro dispositivo."
     },
     "errors": {
         "address_too_long": "La dirección es demasiado larga",

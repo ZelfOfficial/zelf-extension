@@ -17,6 +17,7 @@ import { TagModel } from "./tags.service";
 import { ChromeService } from "./chrome.service";
 import { HttpWrapperService } from "./http-wrapper.service";
 import { FaceApiService } from "./services/face-api/face-api.service";
+import { FaceBackendEngine, loadFaceModels } from "./services/face-models";
 import { withNormalizedZelfTag } from "./core/utils/zelf-name.util";
 import { Asset, Wallet } from "@shared/types/wallet.types";
 import { generateDeviceFingerprint, simpleHash, UserFingerPrint } from "./core/utils/fingerprint.util";
@@ -42,7 +43,8 @@ export class WalletService {
     private readonly _faceApi = inject(FaceApiService);
 
     private _assetImageMap: Map<string, string> = new Map();
-    private _faceapi: BehaviorSubject<any> = new BehaviorSubject(null);
+    /** null while the models load, then true, or false when this browser cannot run them. */
+    private _faceapi = new BehaviorSubject<boolean | null>(null);
     private _faceModelsPromise: Promise<void> | null = null;
     private _userFingerPrint!: UserFingerPrint;
 
@@ -323,7 +325,7 @@ export class WalletService {
         this.sessionData.navigationStep = 1;
     }
 
-    get faceapi$(): Observable<boolean> {
+    get faceapi$(): Observable<boolean | null> {
         return this._faceapi.asObservable();
     }
 
@@ -337,8 +339,10 @@ export class WalletService {
         }
 
         if (!this._faceModelsPromise) {
-            this._faceModelsPromise = Promise.allSettled([ssd.loadFromUri("assets/models"), landmarks.loadFromUri("assets/models")]).then(() => {
-                this._faceapi.next(true);
+            this._faceModelsPromise = loadFaceModels(faceapi.tf as unknown as FaceBackendEngine, () =>
+                Promise.all([ssd.loadFromUri("assets/models"), landmarks.loadFromUri("assets/models")])
+            ).then((backend) => {
+                this._faceapi.next(backend !== null);
             });
         }
 

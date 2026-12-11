@@ -142,7 +142,8 @@
         <div *ngIf="error" class="password-decryptor__error" role="alert">
             <span class="material-symbols-outlined password-decryptor__error-icon">error</span>
             <h4>{{ error }}</h4>
-            <button mat-raised-button color="primary" (click)="onRetry()">
+            <p *ngIf="modelsFailed">{{ t("liveness.face_unavailable_message") }}</p>
+            <button *ngIf="!modelsFailed" mat-raised-button color="primary" (click)="onRetry()">
                 {{ t("zelf_keys.popout_decryptor.retry") }}
             </button>
         </div>

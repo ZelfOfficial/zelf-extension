@@ -1251,7 +1251,9 @@
         "liveness_error_message": "La vérification de vivacité a échoué avec l'erreur suivante :<br><strong>{{error}}</strong><br>Voulez-vous réessayer ?",
         "liveness_failed": "La détection de vivacité a échoué",
         "virtual_camera_warning": "Il semble que vous utilisiez une caméra virtuelle ; veuillez sélectionner votre vraie caméra.",
-        "select_camera": "Sélectionner la caméra"
+        "select_camera": "Sélectionner la caméra",
+        "face_unavailable_title": "Votre navigateur ne peut pas lancer la vérification du visage",
+        "face_unavailable_message": "Redémarrez le navigateur et réessayez. Si le problème persiste, essayez sur un autre appareil."
     },
     "errors": {
         "address_too_long": "L'adresse est trop longue",
