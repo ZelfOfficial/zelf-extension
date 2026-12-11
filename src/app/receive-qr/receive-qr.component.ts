@@ -259,6 +259,11 @@ export class ReceiveQrComponent extends CopyToClipboardBase implements OnInit, O
         this._copyToClipboard(this.address);
     }
 
+    /** #147: Stellar assets screen (add a trustline for USDC, EURC or another asset). */
+    openStellarAssets(): void {
+        void this._router.navigate(["/stellar-assets"], { queryParams: { from: "receive" } });
+    }
+
     openRisksModal(): void {
         this._dialog.open(ReceiveRisksModalComponent, {
             panelClass: ["zelf-dialog", "zelf-dialog--receive-risks"],

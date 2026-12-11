@@ -1347,7 +1347,16 @@
         "face_locked_about_hours": "约 {{ hours }} 小时",
         "face_replay_detected": "此照片已被使用。请重新拍摄后再试。",
         "BDAG_DEPRECATED": "Zelf 即将结束对 BlockDAG (BDAG) 的支持。你不能再激活 BDAG，也不能注册新的 .bdag 名称。你的资金是安全的。如果你持有 BDAG，请导出 12 或 24 个恢复词，并导入到另一个钱包。如果你有 .bdag 名称，可以免费在 .zelf 上领取相同名称。你的其他钱包和资产不受影响。",
-        "unknown": "未知错误"
+        "unknown": "未知错误",
+        "stellar_trustline_invalid_code": "资产代码必须为 1 到 12 个字母或数字，且不能是 XLM。",
+        "stellar_trustline_invalid_issuer": "发行方必须是有效的 Stellar 地址（以 G 开头），且不能是您自己的地址。",
+        "stellar_trustline_no_issuer": "发行方账户在 Stellar 网络上不存在。",
+        "stellar_trustline_account_not_funded": "您的 Stellar 账户尚未激活。请先接收 XLM 以激活账户。",
+        "stellar_trustline_reserve": "XLM 不足以支付此资产的储备金和网络费用。",
+        "stellar_trustline_exists": "此资产已在您的账户中启用。",
+        "stellar_trustline_missing": "此资产未在您的账户中启用。",
+        "stellar_trustline_has_balance": "只有当资产余额为 0 时才能移除。",
+        "stellar_trustline_wrong_account": "此 wallet 与显示的 Stellar 账户不匹配。请重新打开 wallet 后再试。"
     },
     "swap": {
         "automatic": "自动",
@@ -2776,5 +2785,37 @@
     "superapp": {
         "connecting_with": "正在连接 {{appName}}",
         "working_with": "正在与 {{appName}} 安全协作"
+    },
+    "stellar_assets": {
+        "title": "Stellar 资产",
+        "entry_title": "Stellar 资产",
+        "entry_subtitle": "启用 USDC、EURC 或其他资产以便接收",
+        "reserve_info": "要接收 XLM 以外的任何资产，您的账户需要为该资产建立信任线（trustline）。每条信任线会锁定您余额中的 {{ reserve }} XLM，移除后可取回。",
+        "account_inactive": "您的 Stellar 账户尚未激活。请先接收至少 {{ min }} XLM 以激活账户，然后再添加资产。",
+        "available_xlm": "可用 XLM",
+        "need_xlm": "您的账户至少需要 {{ amount }} XLM 才能添加资产。",
+        "recommended": "推荐",
+        "your_assets": "其他已启用资产",
+        "active_balance": "已启用 · 余额 {{ balance }}",
+        "issuer": "发行方",
+        "remove_hint": "只有当资产余额为 0 时才能移除。",
+        "custom_title": "添加其他资产",
+        "code": "资产代码（例如 USDC）",
+        "issuer_address": "发行方地址（G…）",
+        "custom_hint": "请从资产的官方页面复制代码和发行方。发行方错误会为另一种资产创建信任线。",
+        "add_asset": "添加资产",
+        "confirm_add_title": "添加 {{ code }}",
+        "confirm_remove_title": "移除 {{ code }}",
+        "asset": "资产",
+        "reserve": "储备金",
+        "confirm_add_note": "在 {{ code }} 启用期间，您余额中的 {{ reserve }} XLM 将被锁定。之后您即可在 Stellar 地址接收 {{ code }}。",
+        "confirm_remove_note": "您余额中的 {{ reserve }} XLM 将被释放。在重新添加之前，您将无法接收 {{ code }}。",
+        "added": "{{ code }} 已启用，现在可以接收了。",
+        "removed": "已移除 {{ code }} 并释放其储备金。",
+        "no_address": "此 wallet 没有 Stellar 地址。",
+        "load_error": "无法加载您的 Stellar 资产。",
+        "retry": "重试",
+        "receive_warning": "要接收 USDC 或 XLM 以外的其他资产，请先在您的账户中启用它。",
+        "receive_link": "管理资产"
     }
 }

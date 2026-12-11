@@ -1347,7 +1347,16 @@
         "face_locked_about_hours": "約{{ hours }}時間",
         "face_replay_detected": "この写真はすでに使用されています。新しい写真を撮って再度お試しください。",
         "BDAG_DEPRECATED": "Zelf は BlockDAG（BDAG）のサポートを終了します。BDAG を有効にしたり、新しい .bdag 名を登録したりすることはできなくなります。資金は安全です。BDAG をお持ちの場合は、12 または 24 のリカバリーワードをエクスポートし、別のウォレットにインポートしてください。.bdag 名をお持ちの場合は、同じ名前を .zelf で無料で取得できます。他のウォレットと資産には影響ありません。",
-        "unknown": "不明なエラー"
+        "unknown": "不明なエラー",
+        "stellar_trustline_invalid_code": "アセットコードは 1〜12 文字の英数字で、XLM は使用できません。",
+        "stellar_trustline_invalid_issuer": "発行者は有効な Stellar アドレス（G で始まる）で、ご自身のアドレス以外である必要があります。",
+        "stellar_trustline_no_issuer": "発行者のアカウントが Stellar ネットワーク上に存在しません。",
+        "stellar_trustline_account_not_funded": "Stellar アカウントはまだ有効化されていません。先に XLM を受け取って有効化してください。",
+        "stellar_trustline_reserve": "このアセットのリザーブとネットワーク手数料に必要な XLM が不足しています。",
+        "stellar_trustline_exists": "このアセットはすでにアカウントで有効です。",
+        "stellar_trustline_missing": "このアセットはアカウントで有効になっていません。",
+        "stellar_trustline_has_balance": "アセットを削除できるのは残高が 0 のときだけです。",
+        "stellar_trustline_wrong_account": "この wallet は表示中の Stellar アカウントと一致しません。wallet を開き直して再度お試しください。"
     },
     "swap": {
         "automatic": "自動",
@@ -2776,5 +2785,37 @@
     "superapp": {
         "connecting_with": "{{appName}} に接続しています",
         "working_with": "{{appName}} と安全に連携しています"
+    },
+    "stellar_assets": {
+        "title": "Stellar アセット",
+        "entry_title": "Stellar アセット",
+        "entry_subtitle": "USDC、EURC などのアセットを有効にして受け取る",
+        "reserve_info": "XLM 以外のアセットを受け取るには、そのアセットのトラストライン（trustline）が必要です。トラストラインごとに残高から {{ reserve }} XLM がリザーブされ、削除すると戻ります。",
+        "account_inactive": "Stellar アカウントはまだ有効化されていません。少なくとも {{ min }} XLM を受け取って有効化してから、アセットを追加してください。",
+        "available_xlm": "利用可能な XLM",
+        "need_xlm": "アセットを追加するには、アカウントに少なくとも {{ amount }} XLM が必要です。",
+        "recommended": "おすすめ",
+        "your_assets": "その他の有効なアセット",
+        "active_balance": "有効 · 残高 {{ balance }}",
+        "issuer": "発行者",
+        "remove_hint": "アセットを削除できるのは残高が 0 のときだけです。",
+        "custom_title": "別のアセットを追加",
+        "code": "アセットコード（例：USDC）",
+        "issuer_address": "発行者アドレス（G…）",
+        "custom_hint": "コードと発行者はアセットの公式ページからコピーしてください。発行者が違うと、別のアセットのトラストラインが作成されます。",
+        "add_asset": "アセットを追加",
+        "confirm_add_title": "{{ code }} を追加",
+        "confirm_remove_title": "{{ code }} を削除",
+        "asset": "アセット",
+        "reserve": "リザーブ",
+        "confirm_add_note": "{{ code }} が有効な間、残高のうち {{ reserve }} XLM がリザーブされます。その後、Stellar アドレスで {{ code }} を受け取れます。",
+        "confirm_remove_note": "残高のうち {{ reserve }} XLM が解放されます。再度追加するまで {{ code }} は受け取れません。",
+        "added": "{{ code }} が有効になりました。受け取りできます。",
+        "removed": "{{ code }} を削除し、リザーブを解放しました。",
+        "no_address": "この wallet には Stellar アドレスがありません。",
+        "load_error": "Stellar アセットを読み込めませんでした。",
+        "retry": "再試行",
+        "receive_warning": "USDC など XLM 以外のアセットを受け取るには、まずアカウントで有効にしてください。",
+        "receive_link": "アセットを管理"
     }
 }

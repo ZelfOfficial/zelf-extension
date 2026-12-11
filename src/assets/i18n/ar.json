@@ -1347,7 +1347,16 @@
         "face_locked_about_hours": "حوالي {{ hours }} ساعة",
         "face_replay_detected": "تم استخدام هذه الصورة مسبقاً. التقط صورة جديدة وحاول مرة أخرى.",
         "BDAG_DEPRECATED": "توقف Zelf دعم BlockDAG (BDAG). لم يعد بإمكانك تفعيل BDAG أو تسجيل أسماء .bdag جديدة. أموالك في أمان. إذا كنت تملك BDAG، فصدّر كلمات الاسترداد الـ12 أو الـ24 واستوردها في محفظة أخرى. إذا كان لديك اسم .bdag، يمكنك المطالبة بالاسم نفسه على .zelf مجانًا. محافظك وأصولك الأخرى غير متأثرة.",
-        "unknown": "خطأ غير معروف"
+        "unknown": "خطأ غير معروف",
+        "stellar_trustline_invalid_code": "يجب أن يتكون رمز الأصل من 1 إلى 12 حرفًا أو رقمًا، ولا يمكن أن يكون XLM.",
+        "stellar_trustline_invalid_issuer": "يجب أن يكون المُصدِر عنوان Stellar صالحًا (يبدأ بـ G) ومختلفًا عن عنوانك.",
+        "stellar_trustline_no_issuer": "حساب المُصدِر غير موجود على شبكة Stellar.",
+        "stellar_trustline_account_not_funded": "حساب Stellar الخاص بك غير مفعّل بعد. استلم XLM أولًا لتفعيله.",
+        "stellar_trustline_reserve": "لا يوجد XLM كافٍ لاحتياطي هذا الأصل ورسوم الشبكة.",
+        "stellar_trustline_exists": "هذا الأصل مفعّل بالفعل في حسابك.",
+        "stellar_trustline_missing": "هذا الأصل غير مفعّل في حسابك.",
+        "stellar_trustline_has_balance": "يمكنك إزالة الأصل فقط عندما يكون رصيده 0.",
+        "stellar_trustline_wrong_account": "هذه الـ wallet لا تطابق حساب Stellar المعروض. أعد فتح الـ wallet وحاول مرة أخرى."
     },
     "swap": {
         "automatic": "تلقائي",
@@ -2776,5 +2785,37 @@
     "superapp": {
         "connecting_with": "جارٍ الاتصال بـ {{appName}}",
         "working_with": "العمل بأمان مع {{appName}}"
+    },
+    "stellar_assets": {
+        "title": "أصول Stellar",
+        "entry_title": "أصول Stellar",
+        "entry_subtitle": "فعّل USDC أو EURC أو أصولًا أخرى لاستلامها",
+        "reserve_info": "لاستلام أي أصل غير XLM، يحتاج حسابك إلى خط ثقة (trustline) لهذا الأصل. يحجز كل خط ثقة {{ reserve }} XLM من رصيدك، وتستعيدها عند إزالته.",
+        "account_inactive": "حساب Stellar الخاص بك غير مفعّل بعد. استلم {{ min }} XLM على الأقل لتفعيله، ثم أضف الأصول.",
+        "available_xlm": "XLM المتاح",
+        "need_xlm": "تحتاج إلى {{ amount }} XLM على الأقل في حسابك لإضافة أصل.",
+        "recommended": "موصى بها",
+        "your_assets": "أصول مفعّلة أخرى",
+        "active_balance": "مفعّل · الرصيد {{ balance }}",
+        "issuer": "المُصدِر",
+        "remove_hint": "يمكنك إزالة الأصل فقط عندما يكون رصيده 0.",
+        "custom_title": "إضافة أصل آخر",
+        "code": "رمز الأصل (مثل USDC)",
+        "issuer_address": "عنوان المُصدِر (G…)",
+        "custom_hint": "انسخ الرمز والمُصدِر من الصفحة الرسمية للأصل. المُصدِر الخاطئ ينشئ خط ثقة لأصل مختلف.",
+        "add_asset": "إضافة أصل",
+        "confirm_add_title": "إضافة {{ code }}",
+        "confirm_remove_title": "إزالة {{ code }}",
+        "asset": "الأصل",
+        "reserve": "الاحتياطي",
+        "confirm_add_note": "سيتم حجز {{ reserve }} XLM من رصيدك ما دام {{ code }} مفعّلًا. بعد ذلك يمكنك استلام {{ code }} على عنوان Stellar الخاص بك.",
+        "confirm_remove_note": "سيتم تحرير {{ reserve }} XLM من رصيدك. لن تتمكن من استلام {{ code }} حتى تضيفه مرة أخرى.",
+        "added": "{{ code }} مفعّل. يمكنك الآن استلامه.",
+        "removed": "تمت إزالة {{ code }} وتحرير احتياطيه.",
+        "no_address": "لا تحتوي هذه الـ wallet على عنوان Stellar.",
+        "load_error": "تعذّر تحميل أصول Stellar الخاصة بك.",
+        "retry": "إعادة المحاولة",
+        "receive_warning": "لاستلام USDC أو أي أصل غير XLM، فعّله أولًا في حسابك.",
+        "receive_link": "إدارة الأصول"
     }
 }
