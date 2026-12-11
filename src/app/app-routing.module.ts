@@ -439,6 +439,11 @@ const routes: Routes = [
                 canActivate: [ZelfIdNameGuard],
             },
             {
+                path: "import-qr",
+                loadComponent: () => import("./welcome-zelfid-import-qr/welcome-zelfid-import-qr").then((m) => m.WelcomeZelfidImportQrComponent),
+                canActivate: [ZelfIdNameGuard],
+            },
+            {
                 path: "find-import-mnemonic",
                 loadComponent: () =>
                     import("./welcome-zelfid-find-import-mnemonic/welcome-zelfid-find-import-mnemonic").then(

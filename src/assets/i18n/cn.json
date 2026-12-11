@@ -868,7 +868,22 @@
             "open": "打开这个 Zelf ID",
             "other": "使用其他名称",
             "other_hint": "打开时需要刷脸；如果设有密码，还需要输入密码。如果无法打开，请使用其他名称：资金取决于助记词，而不是名称。"
-        }
+        },
+        "import_qr_title": "导入你的 Zelf ID 二维码",
+        "import_qr_subtitle": "上传你之前的 Zelf ID 二维码。我们会把它的钱包绑定到 {{name}}。",
+        "import_qr_upload_hint": "Zelf ID 二维码的 PNG 或 JPG 图片",
+        "import_qr_reading": "正在读取二维码…",
+        "import_qr_found_title": "我们找到了你的钱包",
+        "import_qr_found_message": "此二维码属于 {{oldName}}。同一个钱包及其地址和资金将绑定到 {{newName}}。",
+        "import_qr_unlock_note": "接下来，用二维码的密码或 PIN（如有）解锁，并验证你的面部。",
+        "import_qr_link_button": "绑定到 {{name}}",
+        "import_qr_other": "使用其他二维码",
+        "import_qr_active_title": "此 Zelf ID 仍然有效",
+        "import_qr_active_message": "此二维码属于 {{oldName}}，它仍然有效。请用它登录，而不是创建新名称。",
+        "import_qr_active_button": "用 {{oldName}} 登录",
+        "import_qr_grace_title": "你可以续期此 Zelf ID",
+        "import_qr_grace_message": "此二维码属于 {{oldName}}。它已过期，但仍绑定到你的钱包。打开它即可续期。",
+        "import_qr_grace_button": "打开 {{oldName}}"
     },
     "settings": {
         "networks_label": "网络",
@@ -1182,7 +1197,8 @@
         "loading": "加载中…",
         "show_password": "显示密码",
         "zelf_id": "Zelf ID",
-        "error": "错误"
+        "error": "错误",
+        "import_qr_code": "导入二维码"
     },
     "token": {
         "24h_performance": "24小时表现",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "约 {{ hours }} 小时",
         "face_replay_detected": "此照片已被使用。请重新拍摄后再试。",
         "BDAG_DEPRECATED": "Zelf 即将结束对 BlockDAG (BDAG) 的支持。你不能再激活 BDAG，也不能注册新的 .bdag 名称。你的资金是安全的。如果你持有 BDAG，请导出 12 或 24 个恢复词，并导入到另一个钱包。如果你有 .bdag 名称，可以免费在 .zelf 上领取相同名称。你的其他钱包和资产不受影响。",
-        "unknown": "未知错误"
+        "unknown": "未知错误",
+        "ERR_ZELF_PROOF_IN_USE": "此二维码仍绑定到它的 Zelf ID。请用二维码打开该 Zelf ID 以登录或续期。"
     },
     "swap": {
         "automatic": "自动",

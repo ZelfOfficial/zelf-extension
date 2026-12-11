@@ -868,7 +868,22 @@
             "open": "Buksan ang Zelf ID na ito",
             "other": "Gumamit ng ibang pangalan",
             "other_hint": "Para buksan ito, kailangan ang mukha mo at, kung mayroon, ang password nito. Kung hindi mo kaya, gumamit ng ibang pangalan: nasa phrase ang pondo mo, hindi sa pangalan."
-        }
+        },
+        "import_qr_title": "I-import ang QR ng iyong Zelf ID",
+        "import_qr_subtitle": "I-upload ang QR ng Zelf ID na dati mong gamit. Iuugnay namin ang wallet nito sa {{name}}.",
+        "import_qr_upload_hint": "PNG o JPG na larawan ng QR ng iyong Zelf ID",
+        "import_qr_reading": "Binabasa ang iyong QR…",
+        "import_qr_found_title": "Nahanap namin ang iyong wallet",
+        "import_qr_found_message": "Ang QR na ito ay sa {{oldName}}. Ang parehong wallet, kasama ang mga address at pondo nito, ay iuugnay sa {{newName}}.",
+        "import_qr_unlock_note": "Susunod, i-unlock ang QR gamit ang password o PIN nito, kung mayroon, at i-verify ang iyong mukha.",
+        "import_qr_link_button": "Iugnay sa {{name}}",
+        "import_qr_other": "Gumamit ng ibang QR",
+        "import_qr_active_title": "Aktibo pa ang Zelf ID na ito",
+        "import_qr_active_message": "Ang QR na ito ay sa {{oldName}}, na aktibo pa. Mag-sign in gamit ito sa halip na gumawa ng bagong pangalan.",
+        "import_qr_active_button": "Mag-sign in gamit ang {{oldName}}",
+        "import_qr_grace_title": "Maaari mong i-renew ang Zelf ID na ito",
+        "import_qr_grace_message": "Ang QR na ito ay sa {{oldName}}. Nag-expire na ito, pero nakaugnay pa rin sa iyong wallet. Buksan ito para i-renew.",
+        "import_qr_grace_button": "Buksan ang {{oldName}}"
     },
     "settings": {
         "networks_label": "Mga Network",
@@ -1182,7 +1197,8 @@
         "loading": "Naglo-load…",
         "show_password": "Ipakita ang password",
         "zelf_id": "Zelf ID",
-        "error": "Error"
+        "error": "Error",
+        "import_qr_code": "Mag-import ng QR Code"
     },
     "token": {
         "24h_performance": "24h na Performance",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "mga {{ hours }} oras",
         "face_replay_detected": "Nagamit na ang larawang ito. Kumuha ng bagong larawan at subukang muli.",
         "BDAG_DEPRECATED": "Tinatapos na ng Zelf ang suporta para sa BlockDAG (BDAG). Hindi mo na maa-activate ang BDAG o makapagrehistro ng mga bagong pangalang .bdag. Ligtas ang iyong mga pondo. Kung may BDAG ka, i-export ang iyong 12 o 24 recovery words at i-import ang mga ito sa ibang wallet. Kung may pangalang .bdag ka, maaari mong i-claim nang libre ang parehong pangalan sa .zelf. Hindi apektado ang iyong ibang mga wallet at asset.",
-        "unknown": "Hindi alam na error"
+        "unknown": "Hindi alam na error",
+        "ERR_ZELF_PROOF_IN_USE": "Nakaugnay pa rin ang QR na ito sa Zelf ID nito. Buksan ang Zelf ID na iyon gamit ang QR para mag-sign in o i-renew ito."
     },
     "swap": {
         "automatic": "Awtomatiko",

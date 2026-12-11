@@ -868,7 +868,22 @@
             "open": "この Zelf ID を開く",
             "other": "別の名前を使う",
             "other_hint": "開くには顔認証と、設定されている場合はパスワードが必要です。開けない場合は別の名前を使ってください。資金は名前ではなくフレーズに紐づいています。"
-        }
+        },
+        "import_qr_title": "Zelf ID の QR をインポート",
+        "import_qr_subtitle": "以前の Zelf ID の QR をアップロードしてください。そのウォレットを {{name}} に紐付けます。",
+        "import_qr_upload_hint": "Zelf ID の QR の PNG または JPG 画像",
+        "import_qr_reading": "QR を読み取り中…",
+        "import_qr_found_title": "ウォレットが見つかりました",
+        "import_qr_found_message": "この QR は {{oldName}} のものです。同じウォレットが、アドレスと資金とともに {{newName}} に紐付けられます。",
+        "import_qr_unlock_note": "次に、パスワードまたは PIN があれば QR をロック解除し、顔を確認します。",
+        "import_qr_link_button": "{{name}} に紐付ける",
+        "import_qr_other": "別の QR を使う",
+        "import_qr_active_title": "この Zelf ID はまだ有効です",
+        "import_qr_active_message": "この QR は {{oldName}} のもので、まだ有効です。新しい名前を作らず、こちらでサインインしてください。",
+        "import_qr_active_button": "{{oldName}} でサインイン",
+        "import_qr_grace_title": "この Zelf ID は更新できます",
+        "import_qr_grace_message": "この QR は {{oldName}} のものです。期限切れですが、まだウォレットに紐付いています。開いて更新してください。",
+        "import_qr_grace_button": "{{oldName}} を開く"
     },
     "settings": {
         "networks_label": "ネットワーク",
@@ -1182,7 +1197,8 @@
         "loading": "読み込み中…",
         "show_password": "パスワードを表示",
         "zelf_id": "Zelf ID",
-        "error": "エラー"
+        "error": "エラー",
+        "import_qr_code": "QRコードをインポート"
     },
     "token": {
         "24h_performance": "24時間のパフォーマンス",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "約{{ hours }}時間",
         "face_replay_detected": "この写真はすでに使用されています。新しい写真を撮って再度お試しください。",
         "BDAG_DEPRECATED": "Zelf は BlockDAG（BDAG）のサポートを終了します。BDAG を有効にしたり、新しい .bdag 名を登録したりすることはできなくなります。資金は安全です。BDAG をお持ちの場合は、12 または 24 のリカバリーワードをエクスポートし、別のウォレットにインポートしてください。.bdag 名をお持ちの場合は、同じ名前を .zelf で無料で取得できます。他のウォレットと資産には影響ありません。",
-        "unknown": "不明なエラー"
+        "unknown": "不明なエラー",
+        "ERR_ZELF_PROOF_IN_USE": "この QR はまだ元の Zelf ID に紐付いています。QR でその Zelf ID を開き、サインインまたは更新してください。"
     },
     "swap": {
         "automatic": "自動",

@@ -76,6 +76,17 @@
             >
                 {{ t("common.import_a_wallet") }}
             </button>
+
+            <button
+                (click)="goToImportQr()"
+                [disabled]="form.invalid || loading || loadingReferral || referralLimitReached"
+                class="zelf-button zelf-button--outlined zelf-button--wide"
+                data-testid="available-import-qr"
+                mat-flat-button
+                type="button"
+            >
+                {{ t("common.import_qr_code") }}
+            </button>
         </div>
     </form>
 </div>

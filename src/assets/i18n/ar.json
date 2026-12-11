@@ -868,7 +868,22 @@
             "open": "فتح Zelf ID هذا",
             "other": "استخدام اسم آخر",
             "other_hint": "لفتحه نطلب وجهك وكلمة المرور إن وُجدت. إن لم تستطع، استخدم اسمًا آخر: أموالك مرتبطة بالعبارة لا بالاسم."
-        }
+        },
+        "import_qr_title": "استورد رمز QR الخاص بـ Zelf ID",
+        "import_qr_subtitle": "ارفع رمز QR لـ Zelf ID كان لديك من قبل. سنربط محفظته بـ {{name}}.",
+        "import_qr_upload_hint": "صورة PNG أو JPG لرمز QR الخاص بـ Zelf ID",
+        "import_qr_reading": "جارٍ قراءة رمز QR…",
+        "import_qr_found_title": "وجدنا محفظتك",
+        "import_qr_found_message": "رمز QR هذا يخص {{oldName}}. ستُربط المحفظة نفسها، بعناوينها وأموالها، بـ {{newName}}.",
+        "import_qr_unlock_note": "بعد ذلك، افتح رمز QR بكلمة المرور أو رمز PIN إن وُجد، وتحقق من وجهك.",
+        "import_qr_link_button": "ربط بـ {{name}}",
+        "import_qr_other": "استخدام رمز QR آخر",
+        "import_qr_active_title": "هذا الـ Zelf ID لا يزال نشطًا",
+        "import_qr_active_message": "رمز QR هذا يخص {{oldName}} الذي لا يزال نشطًا. سجّل الدخول به بدلًا من إنشاء اسم جديد.",
+        "import_qr_active_button": "تسجيل الدخول بـ {{oldName}}",
+        "import_qr_grace_title": "يمكنك تجديد هذا الـ Zelf ID",
+        "import_qr_grace_message": "رمز QR هذا يخص {{oldName}}. انتهت صلاحيته، لكنه لا يزال مرتبطًا بمحفظتك. افتحه لتجديده.",
+        "import_qr_grace_button": "فتح {{oldName}}"
     },
     "settings": {
         "networks_label": "الشبكات",
@@ -1182,7 +1197,8 @@
         "loading": "جارٍ التحميل…",
         "show_password": "إظهار كلمة المرور",
         "zelf_id": "Zelf ID",
-        "error": "خطأ"
+        "error": "خطأ",
+        "import_qr_code": "استيراد رمز QR"
     },
     "token": {
         "24h_performance": "أداء 24 ساعة",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "حوالي {{ hours }} ساعة",
         "face_replay_detected": "تم استخدام هذه الصورة مسبقاً. التقط صورة جديدة وحاول مرة أخرى.",
         "BDAG_DEPRECATED": "توقف Zelf دعم BlockDAG (BDAG). لم يعد بإمكانك تفعيل BDAG أو تسجيل أسماء .bdag جديدة. أموالك في أمان. إذا كنت تملك BDAG، فصدّر كلمات الاسترداد الـ12 أو الـ24 واستوردها في محفظة أخرى. إذا كان لديك اسم .bdag، يمكنك المطالبة بالاسم نفسه على .zelf مجانًا. محافظك وأصولك الأخرى غير متأثرة.",
-        "unknown": "خطأ غير معروف"
+        "unknown": "خطأ غير معروف",
+        "ERR_ZELF_PROOF_IN_USE": "رمز QR هذا لا يزال مرتبطًا بـ Zelf ID الخاص به. افتح ذلك الـ Zelf ID برمز QR لتسجيل الدخول أو تجديده."
     },
     "swap": {
         "automatic": "تلقائي",
