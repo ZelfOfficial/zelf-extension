@@ -869,7 +869,22 @@
             "open": "Abrir este Zelf ID",
             "other": "Usar otro nombre",
             "other_hint": "Para abrirlo se pide tu rostro y, si lo tiene, su contraseña. Si no puedes, usa otro nombre: tus fondos dependen de la frase, no del nombre."
-        }
+        },
+        "import_qr_title": "Importa el QR de tu Zelf ID",
+        "import_qr_subtitle": "Sube el QR de un Zelf ID que ya tenías. Vincularemos su billetera a {{name}}.",
+        "import_qr_upload_hint": "Imagen PNG o JPG del QR de tu Zelf ID",
+        "import_qr_reading": "Leyendo tu QR…",
+        "import_qr_found_title": "Encontramos tu billetera",
+        "import_qr_found_message": "Este QR es de {{oldName}}. La misma billetera, con sus direcciones y fondos, quedará vinculada a {{newName}}.",
+        "import_qr_unlock_note": "Después, desbloquea el QR con su contraseña o PIN, si tiene, y verifica tu rostro.",
+        "import_qr_link_button": "Vincular a {{name}}",
+        "import_qr_other": "Usar otro QR",
+        "import_qr_active_title": "Este Zelf ID sigue activo",
+        "import_qr_active_message": "Este QR es de {{oldName}}, que sigue activo. Entra con él en lugar de crear un nombre nuevo.",
+        "import_qr_active_button": "Entrar con {{oldName}}",
+        "import_qr_grace_title": "Puedes renovar este Zelf ID",
+        "import_qr_grace_message": "Este QR es de {{oldName}}. Venció, pero sigue vinculado a tu billetera. Ábrelo para renovarlo.",
+        "import_qr_grace_button": "Abrir {{oldName}}"
     },
     "welcomeZelfid": {
         "plan_free": "Gratis por {{years}} años.",
@@ -1212,7 +1227,8 @@
         "aptos_address": "Dirección Aptos",
         "add": "Añadir",
         "zelf_id": "Zelf ID",
-        "error": "Error"
+        "error": "Error",
+        "import_qr_code": "Importar código QR"
     },
     "token": {
         "24h_performance": "Rendimiento 24h",
@@ -1383,7 +1399,8 @@
         "ERR_MISSING_PASSWORD": "Esta clave está protegida con tu contraseña maestra. Ingrésala e inténtalo de nuevo.",
         "ERR_ZELF_ID_STILL_ACTIVE": "Este Zelf ID sigue activo. Inicia sesión con él en lugar de recuperarlo con otro nombre.",
         "BDAG_DEPRECATED": "Zelf deja de dar soporte a BlockDAG (BDAG). Ya no puedes activar BDAG ni registrar nombres .bdag nuevos. Tus fondos están seguros. Si tienes BDAG, exporta tus 12 o 24 palabras de recuperación e impórtalas en otra billetera. Si tienes un nombre .bdag, puedes reclamar el mismo nombre en .zelf gratis. Tus otras billeteras y activos no se ven afectados.",
-        "unknown": "Error desconocido"
+        "unknown": "Error desconocido",
+        "ERR_ZELF_PROOF_IN_USE": "Este QR sigue vinculado a su Zelf ID. Abre ese Zelf ID con el QR para entrar o renovarlo."
     },
     "swap": {
         "automatic": "Automático",

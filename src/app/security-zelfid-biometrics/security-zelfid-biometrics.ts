@@ -271,8 +271,14 @@ export class SecurityZelfidBiometricsComponent implements OnInit, OnDestroy {
                 newTagName: this.newTagName,
             })
             .then(async (response) => {
-                const tagObject = response.data?.tagObject;
-                const pgp = response.data?.pgp;
+                const tagObject = response?.data?.tagObject;
+                const pgp = response?.data?.pgp;
+
+                // The API answers 200 with the old record (no tagObject) when the proof still belongs to a Zelf ID on record.
+                if (!tagObject) {
+                    this.onBiometricsFailed({ status: 409, error: { code: "ERR_ZELF_PROOF_IN_USE" } });
+                    return;
+                }
 
                 await this._chromeService.removeItem("zelfIdFlow");
                 await this._chromeService.removeItem("zelfIdName");

@@ -868,7 +868,22 @@
             "open": "Abrir este Zelf ID",
             "other": "Usar outro nome",
             "other_hint": "Para abri-lo, pedimos seu rosto e, se ele tiver, a senha. Se não conseguir, use outro nome: seus fundos dependem da frase, não do nome."
-        }
+        },
+        "import_qr_title": "Importe o QR do seu Zelf ID",
+        "import_qr_subtitle": "Envie o QR de um Zelf ID que você já tinha. Vamos vincular a carteira dele a {{name}}.",
+        "import_qr_upload_hint": "Imagem PNG ou JPG do QR do seu Zelf ID",
+        "import_qr_reading": "Lendo seu QR…",
+        "import_qr_found_title": "Encontramos sua carteira",
+        "import_qr_found_message": "Este QR é de {{oldName}}. A mesma carteira, com seus endereços e fundos, ficará vinculada a {{newName}}.",
+        "import_qr_unlock_note": "Depois, desbloqueie o QR com a senha ou o PIN, se tiver, e verifique seu rosto.",
+        "import_qr_link_button": "Vincular a {{name}}",
+        "import_qr_other": "Usar outro QR",
+        "import_qr_active_title": "Este Zelf ID continua ativo",
+        "import_qr_active_message": "Este QR é de {{oldName}}, que continua ativo. Entre com ele em vez de criar um novo nome.",
+        "import_qr_active_button": "Entrar com {{oldName}}",
+        "import_qr_grace_title": "Você pode renovar este Zelf ID",
+        "import_qr_grace_message": "Este QR é de {{oldName}}. Ele expirou, mas continua vinculado à sua carteira. Abra-o para renová-lo.",
+        "import_qr_grace_button": "Abrir {{oldName}}"
     },
     "settings": {
         "networks_label": "Redes",
@@ -1182,7 +1197,8 @@
         "loading": "Carregando…",
         "show_password": "Mostrar senha",
         "zelf_id": "Zelf ID",
-        "error": "Erro"
+        "error": "Erro",
+        "import_qr_code": "Importar código QR"
     },
     "token": {
         "24h_performance": "Desempenho 24h",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "cerca de {{ hours }} horas",
         "face_replay_detected": "Esta foto já foi usada. Tire uma nova foto e tente novamente.",
         "BDAG_DEPRECATED": "A Zelf está encerrando o suporte ao BlockDAG (BDAG). Você não pode mais ativar o BDAG nem registrar nomes .bdag novos. Seus fundos estão seguros. Se você tem BDAG, exporte suas 12 ou 24 palavras de recuperação e importe-as em outra carteira. Se você tem um nome .bdag, pode reivindicar o mesmo nome em .zelf gratuitamente. Suas outras carteiras e ativos não são afetados.",
-        "unknown": "Erro desconhecido"
+        "unknown": "Erro desconhecido",
+        "ERR_ZELF_PROOF_IN_USE": "Este QR continua vinculado ao seu Zelf ID. Abra esse Zelf ID com o QR para entrar ou renová-lo."
     },
     "swap": {
         "automatic": "Automático",
