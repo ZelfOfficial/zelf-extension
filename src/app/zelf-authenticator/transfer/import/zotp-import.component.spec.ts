@@ -200,6 +200,11 @@ describe("ZotpImportComponent (#190)", () => {
         expect(protection).toBe("face");
         expect(zotpService.storeZOTPToZelfKeys.calls.argsFor(1)[0].issuer).toBeUndefined();
 
+        // Same capture, same importId: otherwise the API takes the second account as a replay (#209).
+        const importIds = zotpService.storeZOTPToZelfKeys.calls.allArgs().map((args: any[]) => args[4]);
+        expect(importIds[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+        expect(importIds[1]).toBe(importIds[0]);
+
         expect(component.step).toBe("result");
         expect(component.resultLines).toEqual(['zotp.transfer.result {"done":2,"total":2}']);
         expect(component.canRetry).toBeFalse();
@@ -258,12 +263,14 @@ describe("ZotpImportComponent (#190)", () => {
         expect(component.step).toBe("confirm");
         expect(component.confirmAccounts.map((a) => a.name)).toEqual(["qa@zelf.world"]);
 
+        const firstImportId = zotpService.storeZOTPToZelfKeys.calls.argsFor(0)[4];
         zotpService.storeZOTPToZelfKeys.calls.reset();
         zotpService.storeZOTPToZelfKeys.and.callFake(async (zotp: any) => zotp);
         await component.onConfirmImport();
         await component.onBiometricsScanned("face-2");
         expect(zotpService.storeZOTPToZelfKeys).toHaveBeenCalledTimes(1);
         expect(zotpService.storeZOTPToZelfKeys.calls.argsFor(0)[1]).toBe("face-2");
+        expect(zotpService.storeZOTPToZelfKeys.calls.argsFor(0)[4]).not.toBe(firstImportId);
     });
 
     it("stops at the plan limit and opens the slot sheet", async () => {

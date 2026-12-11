@@ -59,9 +59,10 @@ export const FACE_ALLOWED_BY_ACTION: Record<string, readonly string[]> = {
         "insideFolder",
         "notes",
         "protection",
-        "defaultProtection"
+        "defaultProtection",
+        "allowPlanOverflow"
     ),
-    "store-passwords-bulk": withCommon("passwords", "protection"),
+    "store-passwords-bulk": withCommon("passwords", "protection", "allowPlanOverflow", "importId"),
     "purchase-slot": withCommon("kind", "idempotencyKey"),
     "store-zotp": withCommon(
         "username",
@@ -72,7 +73,8 @@ export const FACE_ALLOWED_BY_ACTION: Record<string, readonly string[]> = {
         "protection",
         "algorithm",
         "digits",
-        "period"
+        "period",
+        "importId"
     ),
     "store-notes": withCommon("title", "keyValuePairs", "folder", "insideFolder", "protection"),
     "store-credit-card": withCommon(

@@ -36,7 +36,7 @@ export class ImportVaultModalComponent implements OnInit {
     hasMasterPassword: boolean = false;
     masterPassword: string = "";
     showImportModeToggle: boolean = !environment.production;
-    importBatchMode: ImportBatchMode = "one-by-one";
+    importBatchMode: ImportBatchMode = "bulk";
 
     // States: 'select_file' | 'preview' | 'importing' | 'complete'
     state: "select_file" | "preview" | "importing" | "complete" = "select_file";

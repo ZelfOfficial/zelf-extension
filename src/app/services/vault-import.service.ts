@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { HttpWrapperService } from "../http-wrapper.service";
+import { newImportId } from "../utils/import-id.util";
 import { WalletService } from "../wallet.service";
 import { StorePasswordBulkItem, ZelfKeysService } from "./zelf-keys.service";
 
@@ -55,8 +56,12 @@ export interface ImportBatchResult {
     providedIn: "root",
 })
 export class VaultImportService {
-    /** Matches API BULK_PASSWORDS_MAX on POST /api/zelf-keys/store/passwords. */
-    readonly bulkPasswordsMaxBatchSize = 100;
+    /**
+     * Rows per POST /api/zelf-keys/store/passwords, as in the Android and iOS apps. The API takes up
+     * to 100, but it encrypts and pins every row (2–3 s each) before it answers: a large batch would
+     * go past the 60 s timeout.
+     */
+    readonly bulkPasswordsBatchSize = 5;
 
     readonly providerOptions: ImportProviderOption[] = [
         {
@@ -462,14 +467,15 @@ export class VaultImportService {
 
     /**
      * Batch stores parsed credentials in ZelfKeys using a single captured selfie proof.
-     * @param mode - `one-by-one` loops POST /store/password; `bulk` uses POST /store/passwords.
+     * @param mode - `bulk` uses POST /store/passwords in small batches. `one-by-one` (dev toggle only)
+     * loops POST /store/password: with the face replay guard on, the API saves just the first row.
      */
     async importBatch(
         credentials: ImportableCredential[],
         faceBase64: string,
         masterPassword?: string,
         onProgress?: (progress: ImportBatchProgress) => void,
-        mode: ImportBatchMode = "one-by-one"
+        mode: ImportBatchMode = "bulk"
     ): Promise<ImportBatchResult> {
         if (mode === "bulk") {
             return this.importBatchBulk(credentials, faceBase64, masterPassword, onProgress);
@@ -529,7 +535,13 @@ export class VaultImportService {
     }
 
     /**
-     * Stores credentials via POST /api/zelf-keys/store/passwords (1–100 rows per request).
+     * Stores credentials via POST /api/zelf-keys/store/passwords, {@link bulkPasswordsBatchSize} rows
+     * per request. Every batch carries the same face capture and the same `importId`, which is what
+     * lets the API accept that capture more than once (#209).
+     *
+     * A batch that fails as a whole (face, master password, network) ends the import: its rows and
+     * the ones not sent come back as failed, and what earlier batches saved still counts. Sending
+     * the rest would repeat the same error and, with a rejected face, lock the user out.
      */
     async importBatchBulk(
         credentials: ImportableCredential[],
@@ -549,39 +561,41 @@ export class VaultImportService {
             return { succeeded: 0, failed: [] };
         }
 
+        const importId = newImportId();
         let succeeded = 0;
         const failed: { credential: ImportableCredential; error: string }[] = [];
-        let processed = 0;
 
-        for (let batchStart = 0; batchStart < total; batchStart += this.bulkPasswordsMaxBatchSize) {
-            const batch = selected.slice(batchStart, batchStart + this.bulkPasswordsMaxBatchSize);
-            const passwords: StorePasswordBulkItem[] = [];
+        for (let batchStart = 0; batchStart < total; batchStart += this.bulkPasswordsBatchSize) {
+            const batch = selected.slice(batchStart, batchStart + this.bulkPasswordsBatchSize);
 
-            for (let i = 0; i < batch.length; i++) {
-                const cred = batch[i];
-                processed++;
-                if (onProgress) {
-                    onProgress({ current: processed, total, title: cred.title });
+            onProgress?.({ current: batchStart + 1, total, title: batch[0].title });
+
+            try {
+                const passwords: StorePasswordBulkItem[] = [];
+
+                for (const cred of batch) {
+                    const encryptedPassword = await this._httpWrapperService.encryptMessage(cred.password || "");
+                    passwords.push(this._buildBulkPasswordItem(cred, encryptedPassword));
                 }
 
-                const encryptedPassword = await this._httpWrapperService.encryptMessage(cred.password || "");
-                passwords.push(this._buildBulkPasswordItem(cred, encryptedPassword));
+                const response = await this._zelfKeysService.storePasswordsBulkWithAuth({
+                    faceBase64,
+                    masterPassword: wallet.hasPassword ? masterPassword : undefined,
+                    passwords,
+                    allowPlanOverflow: true,
+                    importId,
+                });
+
+                const batchResult = this._parseBulkStoreResponse(batch, response);
+                succeeded += batchResult.succeeded;
+                failed.push(...batchResult.failed);
+            } catch (err: any) {
+                const error = this._extractStoreError(err);
+
+                console.warn("Import stopped:", error);
+                failed.push(...selected.slice(batchStart).map((credential) => ({ credential, error })));
+                break;
             }
-
-            if (onProgress) {
-                onProgress({ current: processed, total, title: "Uploading batch..." });
-            }
-
-            const response = await this._zelfKeysService.storePasswordsBulkWithAuth({
-                faceBase64,
-                masterPassword: wallet.hasPassword ? masterPassword : undefined,
-                passwords,
-                allowPlanOverflow: true,
-            });
-
-            const batchResult = this._parseBulkStoreResponse(batch, response);
-            succeeded += batchResult.succeeded;
-            failed.push(...batchResult.failed);
         }
 
         return { succeeded, failed };
