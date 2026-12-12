@@ -64,9 +64,11 @@
                 justify-content: flex-start;
             }
 
+            // The cards share the carousel's height, taller than Android's 104dp, so the art grows with
+            // it to fill the card instead of leaving it empty (#201).
             .home-promo__image {
-                width: calc(48px * var(--zns-space-scale, 1));
-                height: calc(48px * var(--zns-space-scale, 1));
+                width: calc(96px * var(--zns-space-scale, 1));
+                height: calc(96px * var(--zns-space-scale, 1));
                 max-width: none;
                 max-height: none;
                 // Android draws leading art centered in its 48dp box (ContentScale.Fit).
@@ -80,10 +82,14 @@
             }
 
             .home-promo__title {
-                font-size: calc(15px * var(--zns-font-scale, 1));
+                font-size: calc(17px * var(--zns-font-scale, 1));
                 font-weight: 600;
                 line-height: 1.25;
                 color: variables.$themeText;
+            }
+
+            .home-promo__subtitle {
+                font-size: calc(13px * var(--zns-font-scale, 1));
             }
         }
     }
