@@ -12,7 +12,10 @@ import { generateUserFingerprint } from "../utils/fingerprint.util";
  * This ensures they use the same identifier and are refreshed together
  * to prevent conflicts
  */
-async function initializeSessionAndPublicKey(): Promise<void> {
+/** Screen shown when the first session can't be created (no connection, API down). */
+export const SESSION_ERROR_HASH = "#/session-error";
+
+export async function initializeSessionAndPublicKey(startLocation: Pick<Location, "hash"> = location): Promise<void> {
     // Dev-only preview of the password share sheet. It has no session and no secrets.
     if (!environment.production && typeof location !== "undefined" && location.hash.includes("/qa/password-share")) {
         return;
@@ -25,7 +28,16 @@ async function initializeSessionAndPublicKey(): Promise<void> {
     const apiUrl = environment.apiUrl;
 
     // Step 1: Create/validate session (this also handles rate limiting)
-    await authService.checkAccessToken();
+    try {
+        await authService.checkAccessToken();
+    } catch (error) {
+        // A rejected initializer stops Angular from starting, so the popup stayed blank. Let the app
+        // start on the session error screen instead; "Try again" reloads and runs these steps again.
+        console.error("Could not create a session:", error);
+        startLocation.hash = SESSION_ERROR_HASH;
+
+        return;
+    }
 
     // Step 2: Get wallet data for unique fingerprint
     let walletAddress: string | null = null;
@@ -72,5 +84,5 @@ async function initializeSessionAndPublicKey(): Promise<void> {
 }
 
 export function provideSessionInitializer() {
-    return provideAppInitializer(initializeSessionAndPublicKey);
+    return provideAppInitializer(() => initializeSessionAndPublicKey());
 }
