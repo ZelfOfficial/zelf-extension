@@ -38,6 +38,9 @@ import { nextAccountToLoad, walletAccountIdentity } from "app/core/utils/wallet-
 import { WalletBalanceCacheService } from "app/services/wallet-balance-cache.service";
 import { HomeEnabledNetworksComponent } from "./home-enabled-networks/home-enabled-networks.component";
 import { HomePromoCarouselComponent } from "./home-promo-carousel/home-promo-carousel.component";
+import { HomeStartGuideComponent } from "./home-start-guide/home-start-guide.component";
+import { StartGuideState, buildStartGuideState, startGuideOwnerKey } from "./home-start-guide/start-guide";
+import { StartGuideStoreService } from "./home-start-guide/start-guide-store.service";
 
 /** Home quick-access row (#29): Pass, 2FA, Legacy, ID, then "More". */
 const QUICK_HUB_IDS = ["zelf-keys", "zelf-authenticator", "legacy", "manage-domains"] as const;
@@ -58,6 +61,7 @@ const QUICK_HUB_IDS = ["zelf-keys", "zelf-authenticator", "legacy", "manage-doma
         WalletBalanceTopCardComponent,
         HomeEnabledNetworksComponent,
         HomePromoCarouselComponent,
+        HomeStartGuideComponent,
         ZelfFooterComponent,
     ],
     selector: "home",
@@ -97,12 +101,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     private _balanceLoadGen = 0;
     private _portfolioAccountId = "";
 
-    /** Checklist steps (placeholder until wired to rewards/onboarding API). */
-    readonly startHereTotal = 4;
-    readonly startHereCurrent = 0;
-
-    /** Hidden until onboarding/rewards wiring; flip for follow-up ticket. */
-    readonly showStartHere = false;
+    /** «Empieza aquí» (#150). Null until the current Zelf ID is known. */
+    startGuide: StartGuideState | null = null;
+    /** Saved passwords / 2FA from /api/zelf-keys/limits, for the Zelf ID `tag`. Unknown counts as pending. */
+    private _startGuideCounts: { tag: string; passwords: number; twoFa: number } | null = null;
+    /** Zelf ID (`tagname.domain`) the guide and its counts belong to. */
+    private _startGuideOwner = "";
+    /** Wheel step seen done for `_startGuideOwner` in this view. */
+    private _startGuideDailyDone = false;
+    private _startGuideRequest = 0;
+    private _destroyed = false;
 
     showBlockdagNotice = false;
     private _blockdagNoticeDismissed = false;
@@ -128,7 +136,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         private readonly _tagsService: TagsService,
         private readonly _walletBalanceCache: WalletBalanceCacheService,
         private readonly _zelfKeys: ZelfKeysService,
-        private readonly _zelfIds: ZelfIdsService
+        private readonly _zelfIds: ZelfIdsService,
+        private readonly _startGuideStore: StartGuideStoreService
     ) {
         const hub = this.navService.getHubDestinations();
         this.quickDestinations = QUICK_HUB_IDS.map((id) => hub.find((d) => d.id === id)).filter((d): d is FooterNavDestination => !!d);
@@ -217,6 +226,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this._destroyed = true;
         this._stopSubscriptionCountdown();
         this._destroy$.next();
         this._destroy$.complete();
@@ -414,9 +424,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     private async _refreshSubscriptionPlan(): Promise<void> {
         const request = ++this._planRequest;
         const zelfName = this.walletName || this._wallet?.name || "";
+        const countsTag = this._startGuideTag();
 
         this._limitsPlan = null;
         this._myPlan = null;
+        void this._refreshStartGuide();
 
         const [limitsResult, myPlan] = await Promise.all([
             this._zelfKeys.getVaultLimits().catch(() => ({ status: "error" as const })),
@@ -427,6 +439,91 @@ export class HomeComponent implements OnInit, OnDestroy {
 
         this._limitsPlan = limitsResult.status === "ok" ? limitsResult.limits.plan : null;
         this._myPlan = myPlan?.plan ?? null;
+
+        if (limitsResult.status === "ok") {
+            this._startGuideCounts = {
+                tag: countsTag,
+                passwords: limitsResult.limits.kinds.password.used,
+                twoFa: limitsResult.limits.kinds.zotp.used,
+            };
+            void this._refreshStartGuide();
+        }
+    }
+
+    /**
+     * «Empieza aquí» for the current Zelf ID. Password and 2FA come from the limits call the Home
+     * already makes; the wheel from what was stored when it was seen spun and, if missing, from
+     * one check per Zelf ID and session (same as Android).
+     */
+    private async _refreshStartGuide(): Promise<void> {
+        const request = ++this._startGuideRequest;
+        const wallet = this._wallet;
+        const tagName = `${wallet?.tagName || wallet?.name || ""}`.trim();
+
+        if (!tagName) {
+            this.startGuide = null;
+            this._startGuideOwner = "";
+            return;
+        }
+
+        const domain = `${wallet?.publicData?.domain || (await this._tagsService.getDomain()) || "zelf"}`;
+        const owner = startGuideOwnerKey(tagName, domain);
+
+        if (request !== this._startGuideRequest) return;
+
+        if (owner !== this._startGuideOwner) {
+            this._startGuideOwner = owner;
+            this._startGuideDailyDone = false;
+        }
+
+        const [collapsed, dailyRewardDone] = await Promise.all([
+            this._startGuideStore.isCollapsed(),
+            this._startGuideStore.isDailyRewardClaimed(owner),
+        ]);
+
+        if (request !== this._startGuideRequest) return;
+
+        this._applyStartGuide({ collapsed, dailyRewardDone });
+
+        if (dailyRewardDone) return;
+
+        const spun = await this._startGuideStore.checkWheelOnce(tagName, domain);
+
+        // A later refresh may have started meanwhile; what matters is that it is still this Zelf ID.
+        if (!spun || owner !== this._startGuideOwner || !this.startGuide) return;
+
+        this._applyStartGuide({ collapsed: this.startGuide.collapsed, dailyRewardDone: true });
+    }
+
+    private _applyStartGuide(flags: { collapsed: boolean; dailyRewardDone: boolean }): void {
+        if (this._destroyed) return;
+
+        this._startGuideDailyDone = this._startGuideDailyDone || flags.dailyRewardDone;
+        // Counts from another Zelf ID's limits call are not this one's.
+        const counts = this._startGuideCounts?.tag === this._startGuideTag() ? this._startGuideCounts : null;
+
+        this.startGuide = buildStartGuideState({
+            dailyRewardDone: this._startGuideDailyDone,
+            passwords: counts?.passwords ?? null,
+            twoFa: counts?.twoFa ?? null,
+            collapsed: flags.collapsed,
+        });
+        this._changeDetectorRef.detectChanges();
+    }
+
+    private _startGuideTag(): string {
+        return `${this._wallet?.tagName || this._wallet?.name || ""}`.trim().toLowerCase();
+    }
+
+    /** Fold or open the guide; remembered for every Zelf ID. */
+    async onStartGuideToggle(): Promise<void> {
+        if (!this.startGuide) return;
+
+        const collapsed = !this.startGuide.collapsed;
+
+        this.startGuide = { ...this.startGuide, collapsed };
+        this._changeDetectorRef.detectChanges();
+        await this._startGuideStore.setCollapsed(collapsed);
     }
 
     async toggleHideBalances(): Promise<void> {

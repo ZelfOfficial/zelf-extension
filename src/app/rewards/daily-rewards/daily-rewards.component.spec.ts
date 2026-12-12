@@ -23,6 +23,7 @@ describe("DailyRewardsComponent identity claim", () => {
                 reward: { winningIndex: 1, amount: 4, nextClaimAvailable: "tomorrow" },
             };
         });
+        const startGuideStore = { markDailyRewardClaimed: jasmine.createSpy("markDailyRewardClaimed").and.resolveTo() };
         const component = new DailyRewardsComponent(
             { claimDailyReward } as any,
             {} as any,
@@ -30,7 +31,8 @@ describe("DailyRewardsComponent identity claim", () => {
             {} as any,
             { translate: (key: string) => messages[key] ?? key } as any,
             { navigate: jasmine.createSpy("navigate").and.resolveTo(true) } as any,
-            { markForCheck() {} } as any
+            { markForCheck() {} } as any,
+            startGuideStore as any
         );
         (component as any).tagName = "alice";
         (component as any).domain = "zelf";
@@ -39,7 +41,7 @@ describe("DailyRewardsComponent identity claim", () => {
         component.isLoading = false;
         component.segments = [{ value: 1, label: "1", color: "#fff" }];
 
-        return { component, claimDailyReward, sent };
+        return { component, claimDailyReward, sent, startGuideStore };
     }
 
     it("face-only wallet sends faceBase64 without a password", async () => {
@@ -58,6 +60,16 @@ describe("DailyRewardsComponent identity claim", () => {
         expect(sent[0]["domain"]).toBe("zelf");
         expect(component.masterPassword).toBe("");
         expect((component as any)._secrets.faceBase64).toBe("");
+        component.ngOnDestroy();
+    });
+
+    it("a claimed spin marks the «Empieza aquí» wheel step for that Zelf ID (#150)", async () => {
+        const { component, startGuideStore } = setup(false);
+
+        await component.spinWheel();
+        await component.onFaceCaptured("pgp-face");
+
+        expect(startGuideStore.markDailyRewardClaimed).toHaveBeenCalledWith("alice.zelf");
         component.ngOnDestroy();
     });
 
@@ -288,7 +300,8 @@ describe("DailyRewardsComponent wheel", () => {
             {} as any,
             { translate: (key: string) => messages[key] ?? key } as any,
             { navigate: jasmine.createSpy("navigate").and.resolveTo(true) } as any,
-            { markForCheck() {} } as any
+            { markForCheck() {} } as any,
+            { markDailyRewardClaimed: jasmine.createSpy("markDailyRewardClaimed").and.resolveTo() } as any
         );
     }
 
