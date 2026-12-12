@@ -64,9 +64,11 @@
                 justify-content: flex-start;
             }
 
+            // The cards share the carousel's height, taller than Android's 104dp, so the art grows with
+            // it to fill the card instead of leaving it empty (#201).
             .home-promo__image {
-                width: calc(48px * var(--zns-space-scale, 1));
-                height: calc(48px * var(--zns-space-scale, 1));
+                width: calc(72px * var(--zns-space-scale, 1));
+                height: calc(72px * var(--zns-space-scale, 1));
                 max-width: none;
                 max-height: none;
                 // Android draws leading art centered in its 48dp box (ContentScale.Fit).
