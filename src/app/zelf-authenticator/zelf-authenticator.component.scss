@@ -516,7 +516,9 @@
 .zotp-modal-backdrop {
     position: absolute;
     inset: 0;
-    z-index: 40;
+    // Above the floating footer (z-index 1000). Below it, the footer covered the last option of the
+    // + sheet, «Exportar» (#190).
+    z-index: 1100;
     background: rgba(0, 0, 0, 0.45);
     display: flex;
     align-items: flex-end;
@@ -530,6 +532,9 @@
 
 .zotp-sheet {
     width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
     background: variables.$themeCard;
     border-radius: 24px 24px 0 0;
     padding: 12px 20px 28px;
