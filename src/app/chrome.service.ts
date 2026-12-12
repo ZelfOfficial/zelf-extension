@@ -24,6 +24,7 @@ export class ChromeService {
     private _wallet$ = new BehaviorSubject<TagModel>({} as TagModel);
     private _wallets$ = new BehaviorSubject<TagModel[]>([] as TagModel[]);
     private _activeTabConnected$ = new BehaviorSubject<boolean>(false);
+    private _viewKnown: Promise<void> = Promise.resolve();
 
     // In-memory cache for local storage
     private _localCache: Record<string, any> = {};
@@ -54,16 +55,24 @@ export class ChromeService {
         return value === true || value === "true";
     }
 
+    /** Resolves once `isPopout` and `isSidePanel` are known for this page. */
+    whenViewKnown(): Promise<void> {
+        return this._viewKnown;
+    }
+
     private _initBrowserListeners(): void {
-        browser.tabs.getCurrent().then((tab) => {
-            this._tabId = tab?.id;
+        this._viewKnown = browser.tabs
+            .getCurrent()
+            .then((tab) => {
+                this._tabId = tab?.id;
 
-            this._isPopout = window === browser.extension.getViews({ type: "popup" })[0];
-            this._isPopout$.next(this._isPopout);
+                this._isPopout = window === browser.extension.getViews({ type: "popup" })[0];
+                this._isPopout$.next(this._isPopout);
 
-            this._isSidePanel = !this._isPopout && !this._tabId;
-            this._isSidePanel$.next(this._isSidePanel);
-        });
+                this._isSidePanel = !this._isPopout && !this._tabId;
+                this._isSidePanel$.next(this._isSidePanel);
+            })
+            .catch(() => undefined);
 
         browser.tabs.onRemoved.addListener(async (closedTabId) => {
             const storedTabId = await this.getItem("tabId");

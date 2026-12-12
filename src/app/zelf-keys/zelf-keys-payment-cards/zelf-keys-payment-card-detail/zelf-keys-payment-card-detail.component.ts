@@ -11,6 +11,7 @@ import { HttpWrapperService } from "app/http-wrapper.service";
 import { WalletService } from "app/wallet.service";
 import { CopyToClipboardBase } from "../../../base/copy-to-clipboard/copy-to-clipboard.base";
 import { ChromeService } from "../../../chrome.service";
+import { resolveDecryptsInPlace } from "app/core/utils/extension-view.util";
 import { DecryptedPaymentCardData, PaymentCardItem } from "../../../models/zelf-key-item.model";
 import { PopoutDecryptorComponent } from "../../../popout-decryptor/popout-decryptor.component";
 import { PaymentCardDataService } from "../../../services/payment-card-data.service";
@@ -155,9 +156,11 @@ export class ZelfKeysPaymentCardDetailComponent extends CopyToClipboardBase impl
 
         if (!(await this._ensureItemProofReady())) return;
 
-        if (this.isPopout) {
-            this.showPopoutDecryptor = true;
+        // The popup and a full tab capture the face on this screen. Only the side panel opens the toolbar popup.
+        if (await resolveDecryptsInPlace(this._chromeService)) {
             this._setDecryptionDataForService();
+            this.showPopoutDecryptor = true;
+
             return;
         }
 
@@ -242,8 +245,6 @@ export class ZelfKeysPaymentCardDetailComponent extends CopyToClipboardBase impl
     }
 
     private _setDecryptionDataForService(): void {
-        if (!this.isPopout) return;
-
         this._popoutCommunicationService.setDecryptionData(this.decryptionPayload);
     }
 
