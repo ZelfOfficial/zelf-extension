@@ -35,7 +35,8 @@ describe("HomePromoCarouselComponent", () => {
                     promo_next: "Next",
                     promo_placeholder_title: "Password Manager",
                     promo_placeholder_cta: "Explore",
-                    promo_change_logo_title: "Change logo",
+                    promo_change_logo_title: "Change app logo",
+                    promo_change_logo_subtitle: "Choose light, dark or your system theme.",
                     promo_change_logo_cta: "Customize",
                     promo_claim_reward_title: "Claim rewards",
                     promo_claim_reward_subtitle: "Get $ZNS daily with our quests",
@@ -79,7 +80,7 @@ describe("HomePromoCarouselComponent", () => {
         expect(rewardCard?.visualAlign).toBe("start");
     });
 
-    it("shows the Android change-logo artwork on the left instead of the palette icon (#201)", () => {
+    it("lays out the change-logo card like Android: art on the left, title, subtitle and chevron, no button (#201)", () => {
         fixture.componentInstance.cards = HOME_PROMO_CARDS;
         fixture.detectChanges();
 
@@ -90,7 +91,10 @@ describe("HomePromoCarouselComponent", () => {
         expect(card.querySelector(".home-promo__icon")).toBeNull();
         expect(card.classList.contains("home-promo__card--leading")).toBeTrue();
         expect(card.querySelector(".home-promo__chevron")).not.toBeNull();
-        expect(card.querySelector(".home-promo__cta")).not.toBeNull();
+        expect(card.querySelector(".home-promo__title")).not.toBeNull();
+        expect(card.querySelector(".home-promo__subtitle")).not.toBeNull();
+        expect(HOME_PROMO_CARDS.find((promo) => promo.id === "change-logo")?.subtitleKey).toBe("home_hub.promo_change_logo_subtitle");
+        expect(card.querySelector(".home-promo__cta")).toBeNull();
     });
 
     it("moves between cards from the arrows without changing the card list structure", () => {
