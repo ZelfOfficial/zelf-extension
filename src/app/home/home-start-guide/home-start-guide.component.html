@@ -1,0 +1,79 @@
+<section class="start-guide" *transloco="let t">
+    <button
+        type="button"
+        class="start-guide__header"
+        (click)="onToggle()"
+        [attr.aria-expanded]="!state.collapsed"
+        aria-controls="home-start-guide-steps"
+        [attr.title]="t(state.collapsed ? 'home_hub.start_here_expand' : 'home_hub.start_here_collapse')"
+    >
+        <span class="start-guide__rail">
+            <span
+                class="start-guide__ring"
+                role="img"
+                [attr.aria-label]="t('home_hub.start_here_progress_a11y', { completed: state.completed, total: state.total })"
+            >
+                <svg viewBox="0 0 48 48" aria-hidden="true" class="start-guide__ring-svg">
+                    <circle class="start-guide__ring-track" cx="24" cy="24" [attr.r]="ringRadius" />
+                    <circle
+                        *ngIf="state.completed > 0"
+                        class="start-guide__ring-value"
+                        cx="24"
+                        cy="24"
+                        [attr.r]="ringRadius"
+                        [attr.stroke-dasharray]="ringCircumference"
+                        [attr.stroke-dashoffset]="ringOffset"
+                        transform="rotate(-90 24 24)"
+                    />
+                </svg>
+                <span class="start-guide__ring-label" aria-hidden="true">{{ state.completed }}/{{ state.total }}</span>
+            </span>
+        </span>
+        <span class="start-guide__heading">
+            <span class="start-guide__title-row">
+                <span class="start-guide__title">{{ t("home_hub.start_here_title") }}</span>
+                <span class="start-guide__chevron" [class.start-guide__chevron--collapsed]="state.collapsed" aria-hidden="true">
+                    <span class="material-symbols-outlined">keyboard_arrow_up</span>
+                </span>
+            </span>
+            <span class="start-guide__subtitle">{{ t("home_hub.start_here_subtitle") }}</span>
+        </span>
+    </button>
+
+    <ol id="home-start-guide-steps" class="start-guide__steps" *ngIf="!state.collapsed">
+        <li *ngFor="let step of state.steps; trackBy: trackById" class="start-guide__step" [class.start-guide__step--done]="step.done">
+            <span class="start-guide__rail start-guide__rail--line" aria-hidden="true">
+                <span class="start-guide__line" [class.start-guide__line--on]="step.lineAbove"></span>
+                <span
+                    class="start-guide__line"
+                    [class.start-guide__line--on]="step.lineBelow === true"
+                    [class.start-guide__line--none]="step.lineBelow === null"
+                ></span>
+                <span class="start-guide__check" [class.start-guide__check--done]="step.done">
+                    <span class="material-symbols-outlined">check</span>
+                </span>
+            </span>
+
+            <a *ngIf="!step.comingSoon && step.route" class="start-guide__card" [routerLink]="step.route" [attr.data-step]="step.id">
+                <ng-container *ngTemplateOutlet="stepBody; context: { $implicit: step }"></ng-container>
+            </a>
+            <div
+                *ngIf="step.comingSoon || !step.route"
+                class="start-guide__card start-guide__card--soon"
+                aria-disabled="true"
+                [attr.data-step]="step.id"
+            >
+                <ng-container *ngTemplateOutlet="stepBody; context: { $implicit: step }"></ng-container>
+            </div>
+        </li>
+    </ol>
+
+    <ng-template #stepBody let-step>
+        <span class="start-guide__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">{{ step.icon }}</span>
+        </span>
+        <span class="start-guide__label">{{ t(step.titleKey) }}</span>
+        <span *ngIf="step.done" class="start-guide__sr-only">{{ t("home_hub.start_here_step_done") }}</span>
+        <span *ngIf="step.comingSoon" class="start-guide__soon">{{ t("rewards.coming_soon") }}</span>
+    </ng-template>
+</section>

@@ -1,0 +1,297 @@
+@use "../../../styles/variables";
+
+$rail: calc(52px * var(--zns-space-scale, 1));
+$row: calc(60px * var(--zns-space-scale, 1));
+$accent: variables.$secondaryColor;
+$accentFaded: color-mix(in srgb, #{variables.$secondaryColor} 25%, transparent);
+$accentSoft: color-mix(in srgb, #{variables.$secondaryColor} 12%, transparent);
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.start-guide {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    &__header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: calc(10px * var(--zns-space-scale, 1));
+        padding: 0;
+        border: 0;
+        border-radius: 16px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+    }
+
+    &__rail {
+        flex: 0 0 $rail;
+        width: $rail;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    &__ring {
+        position: relative;
+        width: calc(48px * var(--zns-space-scale, 1));
+        height: calc(48px * var(--zns-space-scale, 1));
+        border-radius: 50%;
+        background: variables.$themeCard;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__ring-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke-width: 3;
+    }
+
+    &__ring-track {
+        stroke: variables.$themeBorder;
+    }
+
+    &__ring-value {
+        stroke: $accent;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.3s ease;
+    }
+
+    &__ring-label {
+        position: relative;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(12px * var(--zns-font-scale, 1));
+        font-weight: 600;
+        color: variables.$themeText;
+        white-space: nowrap;
+    }
+
+    &__heading {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__title {
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(15px * var(--zns-font-scale, 1));
+        font-weight: 600;
+        line-height: 1.3;
+        color: variables.$themeText;
+    }
+
+    &__chevron {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: variables.$themeText;
+        color: variables.$themeBackground;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease;
+
+        .material-symbols-outlined {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        &--collapsed {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__subtitle {
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(12px * var(--zns-font-scale, 1));
+        line-height: 1.35;
+        color: variables.$themeTextSecondary;
+    }
+
+    &__steps {
+        list-style: none;
+        margin: calc(4px * var(--zns-space-scale, 1)) 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__step {
+        display: flex;
+        align-items: center;
+        gap: calc(10px * var(--zns-space-scale, 1));
+        min-height: $row;
+    }
+
+    &__rail--line {
+        align-self: stretch;
+        flex-direction: column;
+        align-items: center;
+        justify-content: stretch;
+    }
+
+    &__line {
+        flex: 1 1 0;
+        width: 2px;
+        background: $accentFaded;
+
+        &--on {
+            background: $accent;
+        }
+
+        &--none {
+            background: transparent;
+        }
+    }
+
+    &__check {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        // Opaque base so the rail does not show through a pending check.
+        background: linear-gradient($accentFaded, $accentFaded), variables.$themeCard;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .material-symbols-outlined {
+            font-size: 14px;
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        &--done {
+            background: $accent;
+        }
+    }
+
+    &__card {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: calc(48px * var(--zns-space-scale, 1));
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: calc(10px * var(--zns-space-scale, 1));
+        padding: calc(8px * var(--zns-space-scale, 1)) calc(10px * var(--zns-space-scale, 1));
+        border: 1px solid transparent;
+        border-radius: 14px;
+        color: variables.$themeText;
+        text-decoration: none;
+        opacity: 0.45;
+        cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            opacity 0.2s ease;
+
+        &:hover {
+            opacity: 0.7;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+            opacity: 1;
+        }
+
+        &--soon,
+        &--soon:hover {
+            cursor: default;
+            opacity: 0.45;
+        }
+    }
+
+    &__step--done &__card {
+        opacity: 1;
+        background: variables.$themeCard;
+        border-color: variables.$themeBorder;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    &__icon {
+        flex: 0 0 auto;
+        width: calc(32px * var(--zns-space-scale, 1));
+        height: calc(32px * var(--zns-space-scale, 1));
+        border-radius: 8px;
+        background: $accentSoft;
+        color: $accent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .material-symbols-outlined {
+            font-size: 18px;
+            line-height: 1;
+        }
+    }
+
+    &__label {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(13px * var(--zns-font-scale, 1));
+        font-weight: 500;
+        line-height: 1.3;
+        color: variables.$themeText;
+    }
+
+    &__soon {
+        flex: 0 0 auto;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: variables.$themeBackgroundSecondary;
+        color: variables.$themeTextSecondary;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(9px * var(--zns-font-scale, 1));
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    &__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
