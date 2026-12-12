@@ -15,6 +15,10 @@ export function mapTransactionErrorToTranslationKey(error: unknown): string {
         if (ethersKey) return ethersKey;
     }
 
+    // Aptos node errors carry the whole request, so they would read as network noise. A balance
+    // shortfall must say so instead of "check your connection" (#212).
+    if (looksLikeAptosInsufficientBalance(error)) return "errors.insufficient_funds";
+
     if (looksLikeRpcOrTransportNoise(error)) {
         return "errors.send_transaction_network_error";
     }
@@ -129,6 +133,12 @@ const RPC_NOISE_HINTS = [
     "code=network_error",
     "code=timeout",
 ];
+
+function looksLikeAptosInsufficientBalance(error: unknown): boolean {
+    const haystack = serializeForHeuristics(error).toUpperCase();
+
+    return haystack.includes("INSUFFICIENT_BALANCE_FOR_TRANSACTION_FEE") || haystack.includes("EINSUFFICIENT_BALANCE") || haystack.includes("ECANT_PAY_GAS_DEPOSIT");
+}
 
 function looksLikeRpcOrTransportNoise(error: unknown): boolean {
     const haystack = serializeForHeuristics(error).toLowerCase();
