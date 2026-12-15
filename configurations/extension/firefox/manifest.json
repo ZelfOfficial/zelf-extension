@@ -14,7 +14,7 @@
         "storage",
         "tabs"
     ],
-    "version": "2.1.92",
+    "version": "2.1.93",
     "action": {
         "default_popup": "popup.html",
         "default_path": "index.html",
@@ -70,5 +70,5 @@
             ]
         }
     ],
-    "version_name": "2.1.92 (2026-12-11 11:57 pm)"
+    "version_name": "2.1.93 QA (2026-12-14 11:06 pm)"
 }
