@@ -17,7 +17,7 @@ import { TagModel } from "./tags.service";
 import { ChromeService } from "./chrome.service";
 import { HttpWrapperService } from "./http-wrapper.service";
 import { FaceApiService } from "./services/face-api/face-api.service";
-import { FaceBackendEngine, loadFaceModels } from "./services/face-models";
+import { FaceBackendEngine, FaceWarmUpEngine, loadFaceModels, warmUpFaceModels } from "./services/face-models";
 import { withNormalizedZelfTag } from "./core/utils/zelf-name.util";
 import { Asset, Wallet } from "@shared/types/wallet.types";
 import { generateDeviceFingerprint, simpleHash, UserFingerPrint } from "./core/utils/fingerprint.util";
@@ -329,24 +329,62 @@ export class WalletService {
         return this._faceapi.asObservable();
     }
 
+    /** Ready (true) only after the models load and their shaders are compiled, so no capture screen pays for that. */
     async loadModels(): Promise<void> {
-        const ssd = faceapi.nets.ssdMobilenetv1;
-        const landmarks = faceapi.nets.faceLandmark68Net;
-
-        if (ssd.isLoaded && landmarks.isLoaded) {
-            if (this._faceapi.value !== true) this._faceapi.next(true);
-            return;
-        }
-
         if (!this._faceModelsPromise) {
-            this._faceModelsPromise = loadFaceModels(faceapi.tf as unknown as FaceBackendEngine, () =>
-                Promise.all([ssd.loadFromUri("assets/models"), landmarks.loadFromUri("assets/models")])
-            ).then((backend) => {
-                this._faceapi.next(backend !== null);
-            });
+            if (faceapi.nets.ssdMobilenetv1.isLoaded && faceapi.nets.faceLandmark68Net.isLoaded) {
+                if (this._faceapi.value !== true) this._faceapi.next(true);
+                return;
+            }
+
+            this._faceModelsPromise = this._loadAndWarmUpFaceModels();
         }
 
         await this._faceModelsPromise;
+    }
+
+    private async _loadAndWarmUpFaceModels(): Promise<void> {
+        const ssd = faceapi.nets.ssdMobilenetv1;
+        const landmarks = faceapi.nets.faceLandmark68Net;
+
+        const backend = await loadFaceModels(faceapi.tf as unknown as FaceBackendEngine, () =>
+            Promise.all([ssd.loadFromUri("assets/models"), landmarks.loadFromUri("assets/models")])
+        );
+
+        if (backend === null) {
+            this._faceapi.next(false);
+            return;
+        }
+
+        try {
+            await warmUpFaceModels(faceapi.tf as unknown as FaceWarmUpEngine, (compileOnly) => this._runFaceModelsOnBlankInput(compileOnly));
+        } catch (error) {
+            // Detection still works: the first capture compiles its own shaders, as before #228.
+            console.error("Face model warm-up failed:", error);
+        }
+
+        this._faceapi.next(true);
+    }
+
+    /** One pass of both face models on blank input, for the warm-up. The real pass reads the outputs asynchronously. */
+    private async _runFaceModelsOnBlankInput(compileOnly: boolean): Promise<void> {
+        const frame = document.createElement("canvas");
+        frame.width = 640;
+        frame.height = 480;
+
+        const face = document.createElement("canvas");
+        face.width = 112;
+        face.height = 112;
+
+        const detector = await faceapi.nets.ssdMobilenetv1.forward(frame);
+        const marks = await faceapi.nets.faceLandmark68Net.forward(face);
+        const outputs: faceapi.tf.Tensor[] = [...detector.boxes, ...detector.scores, marks];
+
+        try {
+            if (!compileOnly) await Promise.all(outputs.map((tensor) => tensor.data()));
+        } finally {
+            outputs.forEach((tensor) => tensor.dispose());
+        }
     }
 
     detectOS() {
