@@ -8,6 +8,7 @@ import { RouterModule } from "@angular/router";
 import { TranslocoModule, TranslocoService } from "@jsverse/transloco";
 import { CopyToClipboardBase } from "app/base/copy-to-clipboard/copy-to-clipboard.base";
 import { ChromeService } from "app/chrome.service";
+import { SeedRevealAuthorizationService } from "app/services/seed-reveal-authorization.service";
 import { spreadPinInput } from "app/utils/pin-input.util";
 import { VaultService } from "app/vault.service";
 import { WalletService } from "app/wallet.service";
@@ -52,7 +53,8 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
         private _zelfIdsService: ZelfIdsService,
         protected _chromeService: ChromeService,
         protected _translocoService: TranslocoService,
-        protected _snackbar: MatSnackBar
+        protected _snackbar: MatSnackBar,
+        private _seedReveal: SeedRevealAuthorizationService
     ) {
         super(_chromeService, _snackbar, _translocoService);
 
@@ -68,6 +70,8 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
         this.wallet = (await this._walletService.getCurrentWallet()) || ({} as TagModel);
 
         this._setRequiresBiometricsInterval();
+
+        await this._revealAfterFaceCheck();
     }
 
     ngOnDestroy(): void {
@@ -144,6 +148,36 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
         }
     }
 
+    /**
+     * #179: back from the face check that the user started to see these words. The password or PIN typed before it is
+     * still in memory, so it is used once and the words show without asking for it again.
+     */
+    private async _revealAfterFaceCheck(): Promise<void> {
+        if (!this._seedReveal.consume(SeedRevealAuthorizationService.scopeForWallet(this.wallet))) return;
+
+        this._password = this._vaultService.password;
+        this._vaultService.password = "";
+
+        if (!this._password || !this.wallet?.pgp?.encryptedMessage || !this.wallet?.pgp?.privateKey) {
+            this._password = "";
+
+            return;
+        }
+
+        this.showPasswordForm = true;
+
+        await this._prepareWords();
+
+        // It didn't open: back to the "show words" button, as on a normal visit.
+        if (this.blurMnemonic) this.hidePasswordForm();
+    }
+
+    /** Leaves this screen for the face check, remembering that it was started to see the words of this wallet. */
+    private _requestFaceCheck(): void {
+        this._seedReveal.requestAuthorization(SeedRevealAuthorizationService.scopeForWallet(this.wallet));
+        this.redirect.emit();
+    }
+
     private _setRequiresBiometricsInterval(): void {
         if (this._requiresBiometricsInterval) this._clearRequiresBiometricsInterval();
 
@@ -200,7 +234,7 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
             } else {
                 this._vaultService.password = "NO_PASSWORD_PLACEHOLDER";
                 this._vaultService.securityType = "withoutPassword";
-                this.redirect.emit();
+                this._requestFaceCheck();
             }
 
             return;
@@ -281,7 +315,7 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
 
         this._vaultService.password = pin;
         this._vaultService.securityType = "pin";
-        this.redirect.emit();
+        this._requestFaceCheck();
     }
 
     trackByIndex(index: number): number {
@@ -304,7 +338,7 @@ export class MnemonicComponent extends CopyToClipboardBase implements OnInit, On
         // Computed from the plaintext: 6 digits is a PIN, anything else a password.
         this._vaultService.securityType = /^\d{6}$/.test(password) ? "pin" : "password";
 
-        this.redirect.emit();
+        this._requestFaceCheck();
     }
 
     toggleShowPassword(): void {

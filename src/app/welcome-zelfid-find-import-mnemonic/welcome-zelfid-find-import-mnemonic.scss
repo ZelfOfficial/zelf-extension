@@ -165,6 +165,26 @@
     }
 }
 
+// Zelf ID found (#179). The side padding only makes room for the back button, which sits on the step
+// pill's row, so the title and text use the full width. The title breaks between words: the shared
+// "overflow-wrap: anywhere" split «ENCONTRAMOS» into «ENCONTRAMO / S».
+.zelf-card.welcome-import__card .welcome-import__header--match {
+    padding-left: 0;
+    padding-right: 0;
+
+    .zelf-card__title {
+        font-size: calc(24px * var(--zns-font-scale, 1));
+        line-height: calc(30px * var(--zns-font-scale, 1));
+        overflow-wrap: normal;
+        word-break: normal;
+        text-wrap: balance;
+    }
+
+    .zelf-card__subtitle {
+        text-wrap: pretty;
+    }
+}
+
 .welcome-find-mnemonic {
     &__step-pill {
         align-self: center;
