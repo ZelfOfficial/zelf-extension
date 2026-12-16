@@ -8,9 +8,10 @@ import { CopyToClipboardBase } from "app/base/copy-to-clipboard/copy-to-clipboar
 import { ChromeService } from "app/chrome.service";
 import { DataPassingService } from "app/services/data-passing.service";
 import { ZelfKeysDataService } from "app/services/zelf-keys-data.service";
+import { ZelfKeysDatePipe, ZelfKeysTypePipe, ZelfKeysValuePipe } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
-    imports: [CommonModule, TranslocoModule, RouterModule],
+    imports: [CommonModule, TranslocoModule, RouterModule, ZelfKeysDatePipe, ZelfKeysTypePipe, ZelfKeysValuePipe],
     selector: "zelf-keys-note-result",
     styleUrls: ["./zelf-keys-note-result.component.scss"],
     templateUrl: "./zelf-keys-note-result.component.html",

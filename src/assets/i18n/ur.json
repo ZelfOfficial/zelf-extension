@@ -685,7 +685,19 @@
             "na": "دستیاب نہیں",
             "no_items": "کوئی اشیاء نہیں",
             "qr_code": "کیو آر کوڈ",
-            "unknown": "نامعلوم"
+            "unknown": "نامعلوم",
+            "import_pasted_text": "چسپاں کیا گیا متن",
+            "importing_start": "آپ کے پاس ورڈ انکرپٹ اور محفوظ کیے جا رہے ہیں…",
+            "importing_progress": "{{total}} میں سے {{current}} محفوظ ہو رہا ہے: {{title}}",
+            "import_item_failed": "محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+            "import_errors": {
+                "invalid_json": "JSON متن درست نہیں ہے۔",
+                "no_rows": "فائل میں درآمد کرنے کے لیے کوئی پاس ورڈ نہیں ہے۔",
+                "missing_columns": "فائل میں صارف نام یا پاس ورڈ کے کالم نہیں ہیں۔"
+            },
+            "export_more_lines": "(+{{count}} مزید سطریں)",
+            "export_decrypting_start": "ڈکرپشن شروع ہو رہی ہے…",
+            "export_decrypting_progress": "{{total}} میں سے {{current}} ڈکرپٹ ہو رہا ہے: {{title}}"
         }
     },
     "cancel": "منسوخ کریں",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "Swaps موڈ میں دونوں ٹوکن ایک ہی نیٹ ورک پر ہونے چاہئیں۔ Cross-chain پر جائیں یا اپنا انتخاب تبدیل کریں۔",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "یہ کلید آپ کے ماسٹر پاس ورڈ سے محفوظ ہے۔ اسے درج کریں اور دوبارہ کوشش کریں۔",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "بہ زیادہ کوششیں",
         "face_locked": "چہرے کی تصدیق عارضی طور پر بند ہے۔ {{ time }} میں دوبارہ کوشش کریں۔",
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "کارڈ ہولڈر کا نام *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "کارڈ ہولڈر کے نام میں صرف حروف اور خالی جگہ (اور ' - .) کی اجازت ہے۔",
+                        "needs_letter": "کارڈ ہولڈر کے نام میں کم از کم ایک حرف ہونا چاہیے۔"
                     }
                 },
                 "expiry_month": {
@@ -1933,6 +1945,31 @@
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
                     }
+                },
+                "generator": {
+                    "generate": "بنائیں",
+                    "generate_title": "پاس ورڈ بنائیں",
+                    "regenerate_title": "اسی قسم کا دوسرا پاس ورڈ بنائیں",
+                    "strong": {
+                        "name": "مضبوط",
+                        "description": "حروف، اعداد اور علامات کا امتزاج"
+                    },
+                    "memorable": {
+                        "name": "یاد رکھنے میں آسان",
+                        "description": "آسانی سے یاد رہنے والے الفاظ اور اعداد"
+                    },
+                    "numeric": {
+                        "name": "عددی",
+                        "description": "صرف اعداد"
+                    },
+                    "alphanumeric": {
+                        "name": "حروف و اعداد",
+                        "description": "صرف حروف اور اعداد"
+                    },
+                    "symbolic": {
+                        "name": "علامات کے ساتھ",
+                        "description": "خاص علامات شامل ہیں"
+                    }
                 }
             },
             "share": {
@@ -2102,10 +2139,10 @@
                     "copy_hint": "کاپی کرنے کے لیے کلک کریں"
                 },
                 "gateway_link": "IPFS گیٹ وے پر دیکھیں",
-                "bytes_unit": "bytes",
+                "bytes_unit": "بائٹس",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "پن اور محفوظ شدہ",
+                    "incomplete": "نامکمل"
                 }
             },
             "walrus": {
@@ -2121,9 +2158,9 @@
                 "view_link": "Walrus پر دیکھیں",
                 "explorer_link": "ایکسپلورر پر دیکھیں",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "کامیاب",
+                    "skipped": "چھوڑ دیا گیا",
+                    "failed": "ناکام"
                 }
             },
             "zelfproof": {

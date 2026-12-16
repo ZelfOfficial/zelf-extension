@@ -314,9 +314,9 @@
             "encrypt_password": "تحقق من الهوية لتشفير كلمة المرور",
             "decrypt_password": "تحقق من الهوية لفك تشفير كلمة المرور",
             "instructions": {
-                "payment_card": "بطاقة دفع",
-                "note": "ملاحظة",
-                "password": "كلمة مرور"
+                "payment_card": "يرجى التحقق من وجهك لفك تشفير بطاقة الدفع",
+                "note": "يرجى التحقق من وجهك لفك تشفير ملاحظتك",
+                "password": "يرجى التحقق من وجهك لفك تشفير كلمة المرور"
             },
             "item": "عنصر",
             "error": {
@@ -405,7 +405,7 @@
             "loading": "جاري تحميل النتيجة...",
             "sections": {
                 "success": {
-                    "title": "معلومات الملاحظة",
+                    "title": "تم الحفظ بنجاح!",
                     "message": "تم تخزين الملاحظة بنجاح!"
                 },
                 "details": {
@@ -476,7 +476,7 @@
             },
             "actions": {
                 "back_to_notes": "العودة إلى الملاحظات",
-                "add_another": "إضافة بطاقة أخرى"
+                "add_another": "إضافة ملاحظة أخرى"
             },
             "status": {
                 "success_title": "تم تخزين الملاحظة بنجاح!",
@@ -493,10 +493,10 @@
         "password_result": {
             "status": {
                 "success_title": "تم تخزين كلمة المرور بنجاح!",
-                "error_title": "خطأ في تخزين كلمة المرور",
+                "error_title": "خطأ في حفظ كلمة المرور",
                 "unknown_title": "حالة غير معروفة",
-                "success_message": "تم تخزين كلمة المرور بشكل آمن مع التحقق البيومتري.",
-                "error_message": "حدث خطأ أثناء تخزين كلمة المرور. يرجى المحاولة مرة أخرى.",
+                "success_message": "تم حفظ كلمة المرور بأمان مع التحقق الحيوي.",
+                "error_message": "حدث خطأ أثناء حفظ كلمة المرور. يرجى المحاولة مرة أخرى.",
                 "unknown_message": "حالة طلب تخزين كلمة المرور غير واضحة."
             },
             "error": {
@@ -685,7 +685,19 @@
             "na": "غير متاح",
             "no_items": "لا توجد عناصر",
             "qr_code": "رمز QR",
-            "unknown": "غير معروف"
+            "unknown": "غير معروف",
+            "import_pasted_text": "نص ملصق",
+            "importing_start": "جارٍ تشفير كلمات المرور وحفظها…",
+            "importing_progress": "جارٍ حفظ {{current}} من {{total}}: {{title}}",
+            "import_item_failed": "تعذر الحفظ. حاول مرة أخرى.",
+            "import_errors": {
+                "invalid_json": "نص JSON غير صالح.",
+                "no_rows": "لا يحتوي الملف على كلمات مرور لاستيرادها.",
+                "missing_columns": "لا يحتوي الملف على أعمدة لاسم المستخدم أو كلمة المرور."
+            },
+            "export_more_lines": "(+{{count}} أسطر أخرى)",
+            "export_decrypting_start": "جارٍ بدء فك التشفير…",
+            "export_decrypting_progress": "جارٍ فك تشفير {{current}} من {{total}}: {{title}}"
         }
     },
     "cancel": "إلغاء",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "في وضع Swaps، يجب أن يكون كلا الرمزين على نفس الشبكة. انتقل إلى Cross-chain أو غيّر اختيارك.",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "هذا المفتاح محمي بكلمة المرور الرئيسية. أدخلها وحاول مرة أخرى.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "محاولات كثيرة جداً",
         "face_locked": "تم قفل التحقق بالوجه مؤقتاً. أعد المحاولة خلال {{ time }}.",
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "اسم حامل البطاقة *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "يُسمح في اسم حامل البطاقة بالحروف والمسافات فقط (بالإضافة إلى ' - .).",
+                        "needs_letter": "يجب أن يحتوي اسم حامل البطاقة على حرف واحد على الأقل."
                     }
                 },
                 "expiry_month": {
@@ -1729,7 +1741,7 @@
                 "description": "تخزين ملاحظة جديدة بشكل آمن"
             },
             "detail": {
-                "loading": "جاري تحميل النتيجة...",
+                "loading": "جارٍ تحميل الملاحظة...",
                 "error": {
                     "title": "خطأ في تحميل الملاحظة",
                     "go_back": "العودة",
@@ -1824,7 +1836,7 @@
                 "message": "لم يتم العثور على كلمات مرور."
             },
             "detail": {
-                "loading": "جاري تحميل النتيجة...",
+                "loading": "جارٍ تحميل كلمة المرور...",
                 "error": {
                     "title": "خطأ في تحميل كلمة المرور",
                     "go_back": "العودة",
@@ -1933,6 +1945,31 @@
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
                     }
+                },
+                "generator": {
+                    "generate": "إنشاء",
+                    "generate_title": "إنشاء كلمة مرور",
+                    "regenerate_title": "إنشاء كلمة أخرى من النوع نفسه",
+                    "strong": {
+                        "name": "قوية",
+                        "description": "مزيج من الحروف والأرقام والرموز"
+                    },
+                    "memorable": {
+                        "name": "سهلة التذكر",
+                        "description": "كلمات سهلة التذكر مع أرقام"
+                    },
+                    "numeric": {
+                        "name": "رقمية",
+                        "description": "أرقام فقط"
+                    },
+                    "alphanumeric": {
+                        "name": "أبجدية رقمية",
+                        "description": "حروف وأرقام فقط"
+                    },
+                    "symbolic": {
+                        "name": "مع رموز",
+                        "description": "تتضمن رموزًا خاصة"
+                    }
                 }
             },
             "share": {
@@ -2004,7 +2041,7 @@
                 "remaining_one": "تبقّت مرة عرض واحدة",
                 "remaining_many": "تبقّت {{count}} مرات عرض",
                 "remaining_none": "لا تتبقى مرات عرض",
-                "revoke": "إلغاء",
+                "revoke": "إبطال",
                 "revoking": "جارٍ الإلغاء…",
                 "revoke_confirm_title": "إلغاء هذا الرابط؟",
                 "revoke_confirm_message": "لن يتمكن من لديه الرابط من فتحه بعد الآن.",
@@ -2102,10 +2139,10 @@
                     "copy_hint": "انقر للنسخ"
                 },
                 "gateway_link": "العرض على بوابة IPFS",
-                "bytes_unit": "bytes",
+                "bytes_unit": "بايت",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "مثبّت ومحفوظ",
+                    "incomplete": "غير مكتمل"
                 }
             },
             "walrus": {
@@ -2121,9 +2158,9 @@
                 "view_link": "العرض على Walrus",
                 "explorer_link": "العرض على المستكشف",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "ناجح",
+                    "skipped": "تم التخطي",
+                    "failed": "فشل"
                 }
             },
             "zelfproof": {
@@ -2148,10 +2185,10 @@
         },
         "status": {
             "success_title": "تم تخزين كلمة المرور بنجاح!",
-            "error_title": "خطأ في تخزين الملاحظة",
+            "error_title": "خطأ في حفظ كلمة المرور",
             "unknown_title": "حالة غير معروفة",
-            "success_message": "ملاحظتك مخزنة الآن بشكل آمن. يمكنك عرضها في قائمة ملاحظاتك أو إضافة ملاحظة أخرى.",
-            "error_message": "يرجى مراجعة تفاصيل الخطأ أعلاه والمحاولة مرة أخرى. إذا استمرت المشكلة، اتصل بالدعم.",
+            "success_message": "تم حفظ كلمة المرور بأمان مع التحقق الحيوي.",
+            "error_message": "حدث خطأ أثناء حفظ كلمة المرور. يرجى المحاولة مرة أخرى.",
             "unknown_message": "تعذر على النظام تحديد الحالة. يرجى التحقق من استجابة API أعلاه للحصول على التفاصيل."
         },
         "error": {

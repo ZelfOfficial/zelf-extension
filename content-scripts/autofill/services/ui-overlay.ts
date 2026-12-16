@@ -1,6 +1,7 @@
 import { PasswordEntry } from "@shared/types/autofill.types";
 import { FormField, ZelfKeyIcon, DecryptedPasswordData } from "@shared/types/autofill.types";
 import { Logger } from "@extension-scripts/logger/logger.class";
+import { overlayText, watchOverlayLanguage } from "./overlay-i18n";
 import { PasswordManager } from "./password-manager";
 
 export class UIOverlay {
@@ -18,6 +19,7 @@ export class UIOverlay {
     constructor() {
         this.passwordManager = new PasswordManager();
         this.setupStyles();
+        watchOverlayLanguage();
 
         // Listen for decryption results from popout
         this._setupDecryptionResultListener();
@@ -330,7 +332,7 @@ export class UIOverlay {
         if (isLoading) {
             icon.element.style.opacity = "0.5";
             icon.element.style.cursor = "not-allowed";
-            icon.element.title = "Loading passwords...";
+            icon.element.title = overlayText("loading");
             // Keep the same SVG, just disable interaction
         } else {
             icon.element.style.opacity = "0.6";
@@ -542,7 +544,7 @@ export class UIOverlay {
         // Fallback to original format
         const source = password.website || password.publicData.website || password.url;
 
-        if (!source) return "Unknown";
+        if (!source) return overlayText("unknownSite");
 
         try {
             // If it's a full URL, extract the hostname
@@ -568,7 +570,7 @@ export class UIOverlay {
         if ((password as any).publicData?.username) return (password as any).publicData.username;
 
         // Fallback to original format
-        return password.publicData.username || "No username";
+        return password.publicData.username || overlayText("noUsername");
     }
 
     private createLoadingMenuItem(): HTMLElement {
@@ -587,7 +589,7 @@ export class UIOverlay {
         const title = document.createElement("div");
 
         title.className = "zelfkey-menu-item__title";
-        title.textContent = "Loading passwords...";
+        title.textContent = overlayText("loading");
 
         content.appendChild(title);
         item.appendChild(spinner);
@@ -608,7 +610,7 @@ export class UIOverlay {
         const title = document.createElement("div");
 
         title.className = "zelfkey-menu-item__title";
-        title.textContent = "No credentials found";
+        title.textContent = overlayText("noCredentials");
 
         content.appendChild(title);
         item.appendChild(content);
@@ -633,7 +635,7 @@ export class UIOverlay {
         const title = document.createElement("div");
 
         title.className = "zelfkey-menu-item__title";
-        title.textContent = "Create new password";
+        title.textContent = overlayText("create");
 
         content.appendChild(title);
         item.appendChild(icon);

@@ -471,8 +471,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
 
                 this.errorFace = {
                     icon: "face",
-                    title: "No face detected",
-                    subtitle: "Please look at the camera",
+                    title: this._translocoService.translate("zelf_keys.biometrics.errors.no_face_detected"),
+                    subtitle: this._translocoService.translate("zelf_keys.biometrics.errors.look_at_camera"),
                 };
 
                 this._drawStatusOval(context, false);
@@ -893,8 +893,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
         this.errorFace = {
             canvas: direction,
             icon: "center_focus_strong",
-            subtitle: "Center your face in the oval",
-            title: "Center your face",
+            subtitle: this._translocoService.translate("liveness.center_your_face_subtitle"),
+            title: this._translocoService.translate("liveness.center_your_face"),
         };
     }
 
@@ -907,8 +907,8 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
         if (faceProportion < this.face.threshold || landmarks.imageHeight < this.face.minPixels || landmarks.imageWidth < this.face.minPixels) {
             this.errorFace = {
                 icon: "zoom_in",
-                title: "Get closer",
-                subtitle: "Move your face closer to the camera",
+                title: this._translocoService.translate("liveness.get_closer"),
+                subtitle: this._translocoService.translate("liveness.get_closer_subtitle"),
             };
         }
     }

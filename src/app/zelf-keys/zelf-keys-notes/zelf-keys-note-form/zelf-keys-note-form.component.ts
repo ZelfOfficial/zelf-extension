@@ -23,20 +23,10 @@ import {
 })
 export class NoteFormComponent implements OnInit {
     noteData = {
-        title: "Meeting Notes",
-        content: `Date: ${new Date().toLocaleDateString()}
-Location: Conference Room A
-Attendees: Team Members
-
-Agenda: Q1 Planning
-
-Notes:
-- Discussed project timeline and goals
-- Reviewed budget allocation
-- Set quarterly objectives
-- Assigned team responsibilities`,
-        folder: "Work",
-        insideFolder: true,
+        title: "",
+        content: "",
+        folder: "",
+        insideFolder: false,
         useMasterPassword: false,
         masterPassword: "",
     };

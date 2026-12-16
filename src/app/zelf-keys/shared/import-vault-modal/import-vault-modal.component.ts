@@ -159,7 +159,7 @@ export class ImportVaultModalComponent implements OnInit {
 
     onParsePastedText(): void {
         if (!this.pastedText.trim()) return;
-        this.fileName = "Pasted text";
+        this.fileName = this._translocoService.translate("zelf_keys.vault.import_pasted_text");
         this.rawFileContent = this.pastedText;
         this._parseAndPreview(this.pastedText);
     }
@@ -261,7 +261,7 @@ export class ImportVaultModalComponent implements OnInit {
     private async _runImportBatch(faceBase64: string, masterPasswordEncrypted: string): Promise<void> {
         this.state = "importing";
         this.progressPercent = 0;
-        this.progressText = "Encrypting and storing credentials...";
+        this.progressText = this._translocoService.translate("zelf_keys.vault.importing_start");
         this._changeDetectorRef.detectChanges();
 
         try {
@@ -271,7 +271,11 @@ export class ImportVaultModalComponent implements OnInit {
                 masterPasswordEncrypted,
                 (progress: ImportBatchProgress) => {
                     this.progressPercent = Math.round((progress.current / progress.total) * 100);
-                    this.progressText = `Storing ${progress.current} of ${progress.total}: ${progress.title}`;
+                    this.progressText = this._translocoService.translate("zelf_keys.vault.importing_progress", {
+                        current: progress.current,
+                        total: progress.total,
+                        title: progress.title,
+                    });
                     this._changeDetectorRef.detectChanges();
                 },
                 this.importBatchMode
@@ -292,6 +296,13 @@ export class ImportVaultModalComponent implements OnInit {
             this.masterPassword = "";
             this._changeDetectorRef.detectChanges();
         }
+    }
+
+    /** Translation key for an item that was not stored. Other server messages come in English, so they are not shown. */
+    failedItemKey(error: string): string {
+        return error === "ERR_PASSWORD_ALREADY_EXISTS"
+            ? "zelf_keys.vault.import_password_already_exists"
+            : "zelf_keys.vault.import_item_failed";
     }
 
     onDone(): void {

@@ -101,7 +101,7 @@ export class ExportKeyModalComponent implements OnInit {
         // Show first 15 lines in preview
         const lines = fullExport.split(/\r?\n/);
         if (lines.length > 15) {
-            this.previewContent = lines.slice(0, 15).join("\n") + `\n... (+${lines.length - 15} more lines)`;
+            this.previewContent = lines.slice(0, 15).join("\n") + `\n... ${this._translocoService.translate("zelf_keys.vault.export_more_lines", { count: lines.length - 15 })}`;
         } else {
             this.previewContent = fullExport;
         }
@@ -149,7 +149,7 @@ export class ExportKeyModalComponent implements OnInit {
     private async _runDecryptionBatch(faceBase64: string, masterPasswordEncrypted: string): Promise<void> {
         this.state = "decrypting";
         this.progressPercent = 0;
-        this.progressText = "Starting decryption...";
+        this.progressText = this._translocoService.translate("zelf_keys.vault.export_decrypting_start");
         this._changeDetectorRef.detectChanges();
 
         try {
@@ -159,7 +159,11 @@ export class ExportKeyModalComponent implements OnInit {
                 masterPasswordEncrypted,
                 (progress: DecryptBatchProgress) => {
                     this.progressPercent = Math.round((progress.current / progress.total) * 100);
-                    this.progressText = `Decrypting ${progress.current} of ${progress.total}: ${progress.title}`;
+                    this.progressText = this._translocoService.translate("zelf_keys.vault.export_decrypting_progress", {
+                        current: progress.current,
+                        total: progress.total,
+                        title: progress.title,
+                    });
                     this._changeDetectorRef.detectChanges();
                 }
             );
