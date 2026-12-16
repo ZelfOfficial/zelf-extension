@@ -24,7 +24,7 @@
                 "cvv": "CVV"
             },
             "placeholders": {
-                "card_holder_upper": "CARD HOLDER"
+                "card_holder_upper": "TITULAR DO CARTÃO"
             },
             "decrypt": {
                 "button": "Descriptografar cartão",
@@ -139,7 +139,7 @@
                 "copy_hint": "Clique para copiar"
             },
             "error": {
-                "title": "Erro",
+                "title": "Erro ao criar o cartão de pagamento",
                 "default_message": "Ocorreu um erro inesperado ao criar seu cartão de pagamento.",
                 "try_again": "Tentar novamente",
                 "no_data": "Nenhum dado de resultado encontrado"
@@ -316,7 +316,7 @@
             "instructions": {
                 "payment_card": "Por favor, verifique seu rosto para descriptografar seu cartão de pagamento",
                 "note": "Por favor, verifique seu rosto para descriptografar sua nota",
-                "password": "Senha"
+                "password": "Por favor, verifique seu rosto para descriptografar sua senha"
             },
             "item": "Item",
             "error": {
@@ -346,7 +346,7 @@
             "permission_required": "Permissão da Câmera Necessária",
             "processing": "Descriptografando...",
             "retry": "Tentar Novamente",
-            "title": "Desbloquear",
+            "title": "Descriptografar {{ type }}",
             "unlock": "Desbloquear",
             "types": {
                 "credit_card": "Cartão de Pagamento",
@@ -685,7 +685,19 @@
             "na": "N/D",
             "no_items": "Nenhum item",
             "qr_code": "QR Code",
-            "unknown": "Desconhecido"
+            "unknown": "Desconhecido",
+            "import_pasted_text": "Texto colado",
+            "importing_start": "Criptografando e salvando suas senhas…",
+            "importing_progress": "Salvando {{current}} de {{total}}: {{title}}",
+            "import_item_failed": "Não foi possível salvar. Tente novamente.",
+            "import_errors": {
+                "invalid_json": "O texto JSON não é válido.",
+                "no_rows": "O arquivo não tem senhas para importar.",
+                "missing_columns": "O arquivo não tem colunas de usuário ou senha."
+            },
+            "export_more_lines": "(+{{count}} linhas)",
+            "export_decrypting_start": "Iniciando a descriptografia…",
+            "export_decrypting_progress": "Descriptografando {{current}} de {{total}}: {{title}}"
         }
     },
     "cancel": "Cancelar",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "No modo Swaps, ambos os tokens devem estar na mesma rede. Alterne para Cross-chain ou altere sua seleção.",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "Esta chave está protegida com sua senha mestra. Digite-a e tente novamente.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "Muitas tentativas",
         "face_locked": "A verificação facial está temporariamente bloqueada. Tente novamente em {{ time }}.",
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "Nome do Titular *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "O nome do titular só aceita letras e espaços (e ' - .).",
+                        "needs_letter": "O nome do titular deve ter pelo menos uma letra."
                     }
                 },
                 "expiry_month": {
@@ -1693,7 +1705,7 @@
                 "folder": {
                     "label": "Armazenar em Pasta",
                     "placeholder": "Nome da pasta",
-                    "aria_label": "Toggle folder storage"
+                    "aria_label": "Alternar armazenamento em pasta"
                 },
                 "master_password": {
                     "hint": "Requeremos a senha do {{ walletName }} para criptografar e armazenar suas credenciais. A verificação biométrica é sempre necessária.",
@@ -1933,6 +1945,31 @@
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
                     }
+                },
+                "generator": {
+                    "generate": "Gerar",
+                    "generate_title": "Gerar senha",
+                    "regenerate_title": "Gerar outra do mesmo tipo",
+                    "strong": {
+                        "name": "Forte",
+                        "description": "Mistura de letras, números e símbolos"
+                    },
+                    "memorable": {
+                        "name": "Fácil de lembrar",
+                        "description": "Palavras fáceis de lembrar com números"
+                    },
+                    "numeric": {
+                        "name": "Numérica",
+                        "description": "Somente números"
+                    },
+                    "alphanumeric": {
+                        "name": "Alfanumérica",
+                        "description": "Somente letras e números"
+                    },
+                    "symbolic": {
+                        "name": "Com símbolos",
+                        "description": "Inclui símbolos especiais"
+                    }
                 }
             },
             "share": {
@@ -2104,8 +2141,8 @@
                 "gateway_link": "Ver no Gateway IPFS",
                 "bytes_unit": "bytes",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "Fixado e salvo",
+                    "incomplete": "Incompleto"
                 }
             },
             "walrus": {
@@ -2121,9 +2158,9 @@
                 "view_link": "Ver no Walrus",
                 "explorer_link": "Ver no Explorer",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "Sucesso",
+                    "skipped": "Ignorado",
+                    "failed": "Falhou"
                 }
             },
             "zelfproof": {
@@ -2138,8 +2175,8 @@
                 "title": "Próximos Passos",
                 "site_fallback": "este site",
                 "success_message": "Tudo pronto. Quando você visitar {{site}}, o Zelf pode preencher este login. Abra seu cofre a qualquer momento para ver ou editar.",
-                "error_message": "Please review the error details above and try again. If the problem persists, contact support.",
-                "unknown_message": "The system couldn't determine the status. Please check the API response above for details."
+                "error_message": "Revise os detalhes do erro acima e tente novamente. Se o problema persistir, entre em contato com o suporte.",
+                "unknown_message": "O sistema não conseguiu determinar o status. Consulte a resposta da API acima para mais detalhes."
             }
         },
         "actions": {

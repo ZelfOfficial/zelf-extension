@@ -56,7 +56,7 @@
             <div class="zelf-action-row">
                 <p class="zelf-action-row__label">{{ "billing.notes.detail.info.note_id" | transloco }}</p>
                 <div class="zelf-action-row__value note-detail__id-field">
-                    <span class="note-detail__hash">{{ note.id || "N/A" }}</span>
+                    <span class="note-detail__hash">{{ note.id | zelfKeysValue }}</span>
                     <button
                         class="zelf-icon-button zelf-icon-button--40 zelf-icon-button--secondary zelf-icon-button--border-soft"
                         (click)="onCopyNoteId()"
@@ -70,7 +70,7 @@
             <div class="zelf-action-row">
                 <p class="zelf-action-row__label">{{ "billing.notes.detail.info.type" | transloco }}</p>
                 <div class="zelf-action-row__value">
-                    <span>{{ note.publicData.type || "N/A" }}</span>
+                    <span>{{ note.publicData.type | zelfKeysType }}</span>
                 </div>
             </div>
 

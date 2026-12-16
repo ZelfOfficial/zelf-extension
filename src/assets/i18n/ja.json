@@ -38,11 +38,11 @@
                 "copy_payment_card_id": "支払いカードIDをコピー"
             },
             "zelfproof": {
-                "title": "支払いカード情報",
+                "title": "Zelf ID QR",
                 "download": "Zelf ID QRをダウンロード"
             },
             "decrypted": {
-                "title": "支払いカード情報",
+                "title": "復号した内容",
                 "card_holder_name": "カード名義人名",
                 "copy_card_holder_name": "カード名義人名をコピー",
                 "copy_card_number": "カード番号をコピー",
@@ -314,9 +314,9 @@
             "encrypt_password": "パスワードを暗号化するために本人確認を行ってください",
             "decrypt_password": "パスワードを復号するために本人確認を行ってください",
             "instructions": {
-                "payment_card": "支払いカード",
-                "note": "ノート",
-                "password": "パスワード"
+                "payment_card": "支払いカードを復号するには顔を認証してください",
+                "note": "ノートを復号するには顔を認証してください",
+                "password": "パスワードを復号するには顔を認証してください"
             },
             "item": "アイテム",
             "error": {
@@ -492,11 +492,11 @@
         },
         "password_result": {
             "status": {
-                "success_title": "ノートが正常に保存されました！",
-                "error_title": "ノートの保存中にエラーが発生しました",
+                "success_title": "パスワードを保存しました！",
+                "error_title": "パスワードの保存中にエラーが発生しました",
                 "unknown_title": "不明なステータス",
-                "success_message": "ノートは安全に保存されました。ノートリストで確認するか、別のノートを追加できます。",
-                "error_message": "上記の詳細を確認して、もう一度お試しください。問題が解決しない場合は、サポートにお問い合わせください。",
+                "success_message": "パスワードは生体認証により安全に保存されました。",
+                "error_message": "パスワードの保存中にエラーが発生しました。もう一度お試しください。",
                 "unknown_message": "ステータスを判別できませんでした。詳細は上記のAPIレスポンスを確認してください。"
             },
             "error": {
@@ -685,7 +685,19 @@
             "na": "なし",
             "no_items": "項目がありません",
             "qr_code": "QRコード",
-            "unknown": "不明"
+            "unknown": "不明",
+            "import_pasted_text": "貼り付けたテキスト",
+            "importing_start": "パスワードを暗号化して保存しています…",
+            "importing_progress": "保存中 {{current}}/{{total}}: {{title}}",
+            "import_item_failed": "保存できませんでした。もう一度お試しください。",
+            "import_errors": {
+                "invalid_json": "JSON テキストが正しくありません。",
+                "no_rows": "ファイルにインポートできるパスワードがありません。",
+                "missing_columns": "ファイルにユーザー名またはパスワードの列がありません。"
+            },
+            "export_more_lines": "（他 {{count}} 行）",
+            "export_decrypting_start": "復号を開始しています…",
+            "export_decrypting_progress": "復号中 {{current}}/{{total}}: {{title}}"
         }
     },
     "cancel": "キャンセル",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "Swapsモードでは、両方のトークンが同じネットワーク上にある必要があります。Cross-chainに切り替えるか、選択を変更してください。",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "このキーはマスターパスワードで保護されています。入力してもう一度お試しください。",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "試行回数が多すぎます",
         "face_locked": "顔認証は一時的にロックされています。{{ time }}後に再試行してください。",
@@ -1621,7 +1633,7 @@
                     "copy_notes": "備考をコピー"
                 },
                 "zelfproof": {
-                    "title": "支払いカード情報",
+                    "title": "Zelf ID QR",
                     "download": "Zelf ID QRをダウンロード"
                 },
                 "decrypted": {
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "カード名義人 *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "カード名義人の名前に使えるのは文字とスペース（および ' - .）のみです。",
+                        "needs_letter": "カード名義人の名前には文字を 1 つ以上含めてください。"
                     }
                 },
                 "expiry_month": {
@@ -1729,36 +1741,36 @@
                 "description": "新しいノートを安全に保存"
             },
             "detail": {
-                "loading": "結果を読み込んでいます...",
+                "loading": "ノートを読み込んでいます...",
                 "error": {
-                    "title": "支払いカード情報",
+                    "title": "ノートの読み込みエラー",
                     "go_back": "戻る",
                     "not_found": "レコードが見つかりません",
-                    "load_failed": "支払いカードの読み込みに失敗しました。もう一度お試しください。",
+                    "load_failed": "ノートを読み込めませんでした。もう一度お試しください。",
                     "retrieve_failed": "支払いカードデータの取得に失敗しました",
-                    "decrypt_failed": "支払いカードの復号に失敗しました。もう一度お試しください。"
+                    "decrypt_failed": "ノートを復号できませんでした。もう一度お試しください。"
                 },
                 "no_title": "タイトルなし",
                 "no_content": "内容なし",
                 "untitled": "無題",
                 "no_folder": "フォルダなし",
                 "decrypt": {
-                    "button": "支払いカードを復号",
+                    "button": "ノートを復号",
                     "decrypting": "復号しています..."
                 },
                 "info": {
-                    "title": "支払いカード情報",
+                    "title": "ノートの情報",
                     "note_id": "ノートID",
                     "type": "タイプ",
                     "folder": "フォルダ",
                     "copy_id": "ノートIDをコピー"
                 },
                 "zelfproof": {
-                    "title": "支払いカード情報",
+                    "title": "Zelf ID QR",
                     "download": "Zelf ID QRをダウンロード"
                 },
                 "decrypted": {
-                    "title": "支払いカード情報",
+                    "title": "復号した内容",
                     "title_field": "タイトル",
                     "content": "内容",
                     "no_title": "タイトルなし",
@@ -1769,29 +1781,29 @@
             },
             "form": {
                 "title": {
-                    "add": "新しい支払いカードを追加",
+                    "add": "新しいノートを追加",
                     "edit": "編集"
                 },
                 "title_field": {
-                    "label": "銀行名 *"
+                    "label": "ノートのタイトル *"
                 },
                 "content": {
-                    "label": "銀行名 *",
-                    "hint": "資格情報を暗号化して保存するには {{ walletName }} のパスワードが必要です。生体認証の確認は常に必要です。"
+                    "label": "ノートの内容 *",
+                    "hint": "ノートの内容は暗号化して安全に保存されます。必要なだけ書き込めます。"
                 },
                 "folder": {
-                    "label": "銀行名 *",
-                    "placeholder": "カードタイプを選択",
+                    "label": "フォルダに整理",
+                    "placeholder": "フォルダ名を入力",
                     "aria_label": "フォルダ保存を切り替え"
                 },
                 "master_password": {
-                    "label": "銀行名 *",
+                    "label": "マスターパスワード *",
                     "hint": "資格情報を暗号化して保存するには {{ walletName }} のパスワードが必要です。生体認証の確認は常に必要です。"
                 },
                 "buttons": {
                     "cancel": "キャンセル",
-                    "create": "カードを作成",
-                    "update": "カードを更新"
+                    "create": "ノートを作成",
+                    "update": "ノートを更新"
                 }
             }
         },
@@ -1824,13 +1836,13 @@
                 "message": "ノートが正常に保存されました！"
             },
             "detail": {
-                "loading": "結果を読み込んでいます...",
+                "loading": "パスワードを読み込んでいます...",
                 "error": {
-                    "title": "支払いカード情報",
+                    "title": "パスワードの読み込みエラー",
                     "go_back": "戻る",
                     "not_found": "レコードが見つかりません",
-                    "load_failed": "支払いカードの読み込みに失敗しました。もう一度お試しください。",
-                    "decrypt_failed": "支払いカードの復号に失敗しました。もう一度お試しください。"
+                    "load_failed": "パスワードを読み込めませんでした。もう一度お試しください。",
+                    "decrypt_failed": "パスワードを復号できませんでした。もう一度お試しください。"
                 },
                 "untitled": "無題",
                 "no_username": "ユーザー名なし",
@@ -1839,13 +1851,13 @@
                 "no_zelf_name": "Zelf IDなし",
                 "unknown_date": "不明な日付",
                 "decrypt": {
-                    "button": "支払いカードを復号",
+                    "button": "パスワードを復号",
                     "decrypting": "復号しています...",
                     "launch_fill": "サイトを開いて自動入力",
                     "open_site": "サイトを開く"
                 },
                 "info": {
-                    "title": "支払いカード情報",
+                    "title": "パスワードの情報",
                     "website": "ウェブサイト",
                     "username": "ユーザー名",
                     "category": "カテゴリ",
@@ -1865,7 +1877,7 @@
                     "image_alt": "Zelf Key QRコード"
                 },
                 "decrypted": {
-                    "title": "支払いカード情報",
+                    "title": "復号した内容",
                     "website": "ウェブサイト",
                     "username": "ユーザー名",
                     "password": "パスワード",
@@ -1881,23 +1893,23 @@
                 "alias": "エイリアス"
             },
             "form": {
-                "title": "支払いカード情報",
+                "title": "パスワードを追加",
                 "website": {
-                    "label": "銀行名 *"
+                    "label": "ウェブサイト URL *"
                 },
                 "title_field": {
                     "label": "銀行名 *",
                     "placeholder": "カードタイプを選択"
                 },
                 "email": {
-                    "label": "銀行名 *"
+                    "label": "メール/ユーザー名 *"
                 },
                 "password": {
-                    "label": "銀行名 *"
+                    "label": "パスワード *"
                 },
                 "folder": {
-                    "label": "銀行名 *",
-                    "placeholder": "カードタイプを選択",
+                    "label": "フォルダに整理",
+                    "placeholder": "フォルダ名を入力",
                     "aria_label": "フォルダ保存を切り替え"
                 },
                 "notes": {
@@ -1906,7 +1918,7 @@
                 },
                 "master_password": {
                     "section_title": "Zelf ID で署名",
-                    "label": "銀行名 *",
+                    "label": "マスターパスワード *",
                     "hint": "資格情報を暗号化して保存するには {{ walletName }} のパスワードが必要です。生体認証の確認は常に必要です。",
                     "placeholder": "マスターパスワードを入力"
                 },
@@ -1932,6 +1944,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "生成",
+                    "generate_title": "パスワードを生成",
+                    "regenerate_title": "同じ種類で再生成",
+                    "strong": {
+                        "name": "強力",
+                        "description": "文字、数字、記号の組み合わせ"
+                    },
+                    "memorable": {
+                        "name": "覚えやすい",
+                        "description": "覚えやすい単語と数字"
+                    },
+                    "numeric": {
+                        "name": "数字",
+                        "description": "数字のみ"
+                    },
+                    "alphanumeric": {
+                        "name": "英数字",
+                        "description": "文字と数字のみ"
+                    },
+                    "symbolic": {
+                        "name": "記号入り",
+                        "description": "特殊記号を含む"
                     }
                 }
             },
@@ -2060,15 +2097,15 @@
         }
     },
     "password_result": {
-        "title": "支払いカード情報",
+        "title": "パスワード保存の結果",
         "loading": "結果を読み込んでいます...",
         "sections": {
             "success": {
-                "title": "支払いカード情報",
-                "message": "ノートが正常に保存されました！"
+                "title": "保存しました！",
+                "message": "パスワードを保存しました！"
             },
             "details": {
-                "title": "支払いカード情報",
+                "title": "保存したパスワードの詳細",
                 "labels": {
                     "website": "ウェブサイト",
                     "username": "ユーザー名",
@@ -2079,7 +2116,7 @@
                 }
             },
             "nft": {
-                "title": "支払いカード情報",
+                "title": "NFT を作成しました",
                 "labels": {
                     "token_id": "トークンID",
                     "cost": "コスト",
@@ -2092,7 +2129,7 @@
                 "image_alt": "ZelfKey NFT"
             },
             "ipfs": {
-                "title": "支払いカード情報",
+                "title": "IPFS ストレージ",
                 "labels": {
                     "hash": "IPFSハッシュ",
                     "gateway_url": "ゲートウェイURL",
@@ -2102,14 +2139,14 @@
                     "copy_hint": "クリックしてコピー"
                 },
                 "gateway_link": "IPFSゲートウェイで表示",
-                "bytes_unit": "bytes",
+                "bytes_unit": "バイト",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "固定・保存済み",
+                    "incomplete": "未完了"
                 }
             },
             "walrus": {
-                "title": "支払いカード情報",
+                "title": "Walrus ストレージ",
                 "labels": {
                     "blob_id": "Blob ID",
                     "public_url": "公開URL",
@@ -2121,13 +2158,13 @@
                 "view_link": "Walrusで表示",
                 "explorer_link": "エクスプローラーで表示",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "成功",
+                    "skipped": "スキップ済み",
+                    "failed": "失敗"
                 }
             },
             "zelfproof": {
-                "title": "支払いカード情報",
+                "title": "Zelf ID QR を生成しました",
                 "labels": {
                     "string": "Zelf ID",
                     "qr_code": "QRコード"
@@ -2135,7 +2172,7 @@
                 "copy_hint": "タップしてZelf ID全体をコピー"
             },
             "next_steps": {
-                "title": "支払いカード情報",
+                "title": "次のステップ",
                 "site_fallback": "このサイト",
                 "success_message": "準備が整いました。{{site}} にアクセスすると、Zelf がこのログイン情報を入力できます。いつでも保管庫を開いて表示や編集ができます。",
                 "error_message": "上記の詳細を確認して、もう一度お試しください。問題が解決しない場合は、サポートにお問い合わせください。",
@@ -2144,14 +2181,14 @@
         },
         "actions": {
             "back_to_passwords": "パスワード一覧に戻る",
-            "add_another": "別のカードを追加"
+            "add_another": "別のパスワードを追加"
         },
         "status": {
-            "success_title": "ノートが正常に保存されました！",
-            "error_title": "ノートの保存中にエラーが発生しました",
+            "success_title": "パスワードを保存しました！",
+            "error_title": "パスワードの保存中にエラーが発生しました",
             "unknown_title": "不明なステータス",
-            "success_message": "ノートは安全に保存されました。ノートリストで確認するか、別のノートを追加できます。",
-            "error_message": "上記の詳細を確認して、もう一度お試しください。問題が解決しない場合は、サポートにお問い合わせください。",
+            "success_message": "パスワードは生体認証により安全に保存されました。",
+            "error_message": "パスワードの保存中にエラーが発生しました。もう一度お試しください。",
             "unknown_message": "ステータスを判別できませんでした。詳細は上記のAPIレスポンスを確認してください。"
         },
         "error": {

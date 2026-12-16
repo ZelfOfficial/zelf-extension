@@ -10,9 +10,10 @@ import { DataPassingService } from "app/services/data-passing.service";
 import { ZelfKeysService } from "app/services/zelf-keys.service";
 import { ZelfKeysDataService } from "app/services/zelf-keys-data.service";
 import { ZelfKeyPasswordResult } from "app/models/zelf-key-item.model";
+import { ZelfKeysDatePipe, ZelfKeysTypePipe, ZelfKeysValuePipe } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
-    imports: [CommonModule, TranslocoModule, RouterModule],
+    imports: [CommonModule, TranslocoModule, RouterModule, ZelfKeysDatePipe, ZelfKeysTypePipe, ZelfKeysValuePipe],
     selector: "zelf-keys-password-result",
     styleUrls: ["./zelf-keys-password-result.component.scss"],
     templateUrl: "./zelf-keys-password-result.component.html",

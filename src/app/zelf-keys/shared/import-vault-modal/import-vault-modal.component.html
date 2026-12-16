@@ -69,7 +69,7 @@
         </button>
 
         <p *ngIf="parseErrors.length > 0" class="privy-modal__warning">
-            {{ parseErrors.join(', ') }}
+            <span *ngFor="let error of parseErrors">{{ t("zelf_keys.vault.import_errors." + error) }} </span>
         </p>
     </div>
 
@@ -193,7 +193,7 @@
         </p>
         <ul *ngIf="importFailedItems.length > 0" class="privy-modal__failed-list">
             <li *ngFor="let item of importFailedItems">
-                {{ item.credential.title }} — {{ item.error === 'ERR_PASSWORD_ALREADY_EXISTS' ? t('zelf_keys.vault.import_password_already_exists') : item.error }}
+                {{ item.credential.title }} — {{ t(failedItemKey(item.error)) }}
             </li>
         </ul>
 

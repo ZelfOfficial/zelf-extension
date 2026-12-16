@@ -216,14 +216,6 @@ export class PasswordFormComponent implements OnInit {
         return this._passwordGeneratorService.getAvailableAlgorithms();
     }
 
-    getAlgorithmName(algorithm: PasswordAlgorithm): string {
-        return this._passwordGeneratorService.getAlgorithmName(algorithm);
-    }
-
-    getAlgorithmDescription(algorithm: PasswordAlgorithm): string {
-        return this._passwordGeneratorService.getAlgorithmDescription(algorithm);
-    }
-
     togglePasswordGenerator(): void {
         this.showPasswordGenerator = !this.showPasswordGenerator;
     }

@@ -15,29 +15,27 @@
                 <div class="note-result__data-content">
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.title") }}</p>
-                        <p class="zelf-action-row__value">{{ getTitle() }}</p>
+                        <p class="zelf-action-row__value">{{ getTitle() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.folder") }}</p>
-                        <p class="zelf-action-row__value">{{ getFolder() }}</p>
+                        <p class="zelf-action-row__value">{{ getFolder() === "N/A" ? t("zelf_keys.common.no_folder") : getFolder() }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.type") }}</p>
-                        <p class="zelf-action-row__value">{{ getType() }}</p>
+                        <p class="zelf-action-row__value">{{ getType() | zelfKeysType }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.category") }}</p>
-                        <p class="zelf-action-row__value">{{ getCategory() }}</p>
+                        <p class="zelf-action-row__value">{{ getCategory() | zelfKeysType }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.zelf_name") }}</p>
-                        <p class="zelf-action-row__value">{{ getZelfName() }}</p>
+                        <p class="zelf-action-row__value">{{ getZelfName() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.details.labels.timestamp") }}</p>
-                        <p class="zelf-action-row__value">
-                            {{ getTimestamp() ? (getTimestamp() | date: "medium") : "N/A" }}
-                        </p>
+                        <p class="zelf-action-row__value">{{ getTimestamp() | zelfKeysDate }}</p>
                     </div>
                 </div>
             </div>
@@ -96,7 +94,7 @@
                 <div class="note-result__ipfs-content">
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.ipfs.labels.hash") }}</p>
-                        <p class="zelf-action-row__value">{{ getIpfsHash() }}</p>
+                        <p class="zelf-action-row__value">{{ getIpfsHash() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row" *ngIf="getIpfsGatewayUrl() !== 'N/A'">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.ipfs.labels.gateway_url") }}</p>
@@ -108,11 +106,11 @@
                     </div>
                     <div class="zelf-action-row" *ngIf="getIpfsFileSize() !== null">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.ipfs.labels.file_size") }}</p>
-                        <p class="zelf-action-row__value">{{ getIpfsFileSize() }} bytes</p>
+                        <p class="zelf-action-row__value">{{ getIpfsFileSize() }} {{ t("password_result.sections.ipfs.bytes_unit") }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.ipfs.labels.uploaded") }}</p>
-                        <p class="zelf-action-row__value">{{ getIpfsUploadTimestamp() ? (getIpfsUploadTimestamp() | date: "medium") : "N/A" }}</p>
+                        <p class="zelf-action-row__value">{{ getIpfsUploadTimestamp() | zelfKeysDate }}</p>
                     </div>
                 </div>
             </div>
@@ -171,10 +169,10 @@
                         <p class="zelf-action-row__label">{{ t("zelf_keys.note_result.sections.walrus.labels.status") || "Status" }}</p>
                         <p class="zelf-action-row__value">
                             <span *ngIf="getWalrusSuccess()" class="note-result__status-badge">
-                                <span class="material-symbols-outlined note-result__status-icon">check_circle</span> Success
+                                <span class="material-symbols-outlined note-result__status-icon">check_circle</span> {{ t("password_result.sections.walrus.status.success") }}
                             </span>
                             <span *ngIf="!getWalrusSuccess()" class="note-result__status-badge note-result__status-badge--warning">
-                                <span class="material-symbols-outlined note-result__status-icon">warning</span> Failed
+                                <span class="material-symbols-outlined note-result__status-icon">warning</span> {{ t("password_result.sections.walrus.status.failed") }}
                             </span>
                         </p>
                     </div>

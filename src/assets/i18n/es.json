@@ -138,7 +138,19 @@
             "na": "N/D",
             "no_items": "No hay elementos",
             "qr_code": "Código QR",
-            "unknown": "Desconocido"
+            "unknown": "Desconocido",
+            "import_pasted_text": "Texto pegado",
+            "importing_start": "Cifrando y guardando tus contraseñas…",
+            "importing_progress": "Guardando {{current}} de {{total}}: {{title}}",
+            "import_item_failed": "No se pudo guardar. Inténtalo de nuevo.",
+            "import_errors": {
+                "invalid_json": "El texto JSON no es válido.",
+                "no_rows": "El archivo no tiene contraseñas para importar.",
+                "missing_columns": "El archivo no tiene columnas de usuario o contraseña."
+            },
+            "export_more_lines": "(+{{count}} líneas más)",
+            "export_decrypting_start": "Iniciando el descifrado…",
+            "export_decrypting_progress": "Descifrando {{current}} de {{total}}: {{title}}"
         },
         "common": {
             "qr_code": "Código QR",
@@ -451,9 +463,9 @@
             "encrypt_password": "Verificar Identidad para Cifrar Contraseña",
             "decrypt_password": "Verificar Identidad para Descifrar Contraseña",
             "instructions": {
-                "payment_card": "Tarjeta",
-                "note": "Nota",
-                "password": "Contraseña"
+                "payment_card": "Verifica tu rostro para descifrar tu tarjeta",
+                "note": "Verifica tu rostro para descifrar tu nota",
+                "password": "Verifica tu rostro para descifrar tu contraseña"
             },
             "item": "Elemento",
             "error": {
@@ -599,7 +611,7 @@
                         "qr_code": "Código QR"
                     },
                     "copy_hint": "Haz clic para copiar",
-                    "qr_alt": "Zelf ID QR code"
+                    "qr_alt": "Código QR de Zelf ID"
                 },
                 "debug": {
                     "title": "Información de depuración"
@@ -613,7 +625,7 @@
             },
             "actions": {
                 "back_to_notes": "Volver a Notas",
-                "add_another": "Agregar Otra Tarjeta"
+                "add_another": "Agregar otra nota"
             },
             "status": {
                 "success_title": "¡Nota Almacenada Exitosamente!",
@@ -629,11 +641,11 @@
         },
         "password_result": {
             "status": {
-                "success_title": "¡Nota Almacenada Exitosamente!",
-                "error_title": "Error al Almacenar Nota",
+                "success_title": "¡Contraseña guardada correctamente!",
+                "error_title": "Error al guardar la contraseña",
                 "unknown_title": "Estado Desconocido",
-                "success_message": "Su nota ahora está almacenada de forma segura. Puede verla en su lista de notas o agregar otra nota.",
-                "error_message": "Por favor, revise los detalles del error arriba e intente de nuevo. Si el problema persiste, contacte al soporte.",
+                "success_message": "Tu contraseña se guardó de forma segura con verificación biométrica.",
+                "error_message": "Hubo un error al guardar tu contraseña. Inténtalo de nuevo.",
                 "unknown_message": "El sistema no pudo determinar el estado. Por favor, verifique la respuesta de la API arriba para obtener detalles."
             },
             "error": {
@@ -1288,7 +1300,7 @@
     "errors": {
         "address_too_long": "La dirección es demasiado larga",
         "all_fields_required": "Todos los campos son obligatorios",
-        "camera_dimensions_not_properly_initialized": "Camera not properly initialized",
+        "camera_dimensions_not_properly_initialized": "La cámara no se inició correctamente",
         "cannot_decrypt_zotp_missing_zelfProof": "No se puede descifrar ZOTP: falta Zelf ID QR. Este ZOTP no se puede descifrar sin un Zelf ID QR válido.",
         "cannot_swap_across_these_networks": "Aún no puedes intercambiar entre estas redes. Por favor, inténtalo más tarde.",
         "chart_not_found": "Datos del gráfico no disponibles",
@@ -1301,11 +1313,11 @@
         "ERR_LIVENESS_FAILED": "La detección de autenticidad ha fallado",
         "ERR_UNPROCESSABLE_CONTENT": "No se pudo descifrar el Zelf ID QR",
         "ERR_VERIFICATION_FAILED": "Tu rostro no coincide con este Zelf ID. Centra tu cara e inténtalo de nuevo.",
-        "error_closing_popup": "Error closing window",
-        "error_initializing_biometrics": "Error initializing biometrics",
-        "error_sending_decryption_result_to_background": "Error communicating with extension",
-        "error_stopping_camera": "Error stopping camera",
-        "face_detection_error": "Face detection failed",
+        "error_closing_popup": "Error al cerrar la ventana",
+        "error_initializing_biometrics": "Error al iniciar la verificación biométrica",
+        "error_sending_decryption_result_to_background": "Error de comunicación con la extensión",
+        "error_stopping_camera": "Error al detener la cámara",
+        "face_detection_error": "No se pudo detectar el rostro",
         "face_not_central": "Tu rostro no está centrado. Por favor, ajusta tu rostro en el marco e inténtalo de nuevo.",
         "face_locked_title": "Demasiados intentos",
         "face_locked": "La verificación facial está bloqueada temporalmente. Vuelve a intentarlo en {{ time }}.",
@@ -1316,7 +1328,7 @@
         "generic_identity": "Lo sentimos, parece que hubo un problema con tu verificación de identidad. Por favor, inténtalo de nuevo.",
         "generic_title": "Ha ocurrido un error",
         "generic": "Lo sentimos, hubo un problema al procesar esta solicitud. Por favor, inténtalo de nuevo.",
-        "incorrect_passphrase": "Master password entered incorrectly. Please try again.",
+        "incorrect_passphrase": "La contraseña maestra no es correcta. Inténtalo de nuevo.",
         "incorrect_zelf_proof_message": "El archivo proporcionado no parece ser un Zelf ID QR válido. Por favor, inténtalo de nuevo.",
         "incorrect_zelf_proof_title": "Zelf ID QR incorrecto",
         "insufficient_funds": "Fondos insuficientes. Asegúrate de tener suficientes fondos en tu billetera para cubrir las tarifas de la transacción.",
@@ -1336,8 +1348,8 @@
         "missing_solana_recipient": "Añade o restaura tu dirección Solana en la cartera para recibir en Solana.",
         "must_be_greater_than": "Debe ser mayor que {{ value }}",
         "must_be_less_than": "Debe ser menor que {{ value }}",
-        "no_decrypted_data_received_from_api": "No decrypted data received from the server",
-        "no_zelfproof_available_for_password_decryption": "No Zelf ID QR available for password decryption",
+        "no_decrypted_data_received_from_api": "El servidor no devolvió los datos descifrados",
+        "no_zelfproof_available_for_password_decryption": "No hay un Zelf ID QR para descifrar esta contraseña",
         "not_found": "Registro no encontrado",
         "password_doesnt_match": "Las contraseñas no coinciden",
         "password_incorrect": "La contraseña es incorrecta. Comprueba tu contraseña e inténtalo de nuevo.",
@@ -1360,8 +1372,8 @@
         "swap_same_asset": "No puedes intercambiar al mismo activo",
         "transaction_not_found": "Transacción no encontrada",
         "try_again": "Intentar de Nuevo",
-        "unknown_error": "An unknown error occurred",
-        "user_cancelled_decryption": "Decryption was cancelled",
+        "unknown_error": "Ocurrió un error desconocido",
+        "user_cancelled_decryption": "Se canceló el descifrado",
         "zelfName_is_taken": "Este Zelf ID ya está en uso",
         "solana_insufficient_sol_for_fees": "SOL insuficiente. No tienes suficiente SOL para cubrir las comisiones o la creación de la cuenta.",
         "solana_insufficient_sol_for_rent": "SOL insuficiente. No tienes suficiente SOL para pagar la creación de la cuenta de destino.",
@@ -1862,7 +1874,7 @@
             },
             "form": {
                 "title": {
-                    "add": "Agregar tarjeta",
+                    "add": "Agregar nota",
                     "edit": "Editar"
                 },
                 "title_field": {
@@ -1878,7 +1890,7 @@
                     "aria_label": "Alternar almacenamiento en carpeta"
                 },
                 "master_password": {
-                    "label": "Contraseña principal *",
+                    "label": "Contraseña Maestra *",
                     "hint": "Requerimos la contraseña de {{ walletName }} para cifrar y almacenar tus credenciales. Siempre se requiere verificación biométrica."
                 },
                 "buttons": {
@@ -1974,7 +1986,7 @@
                 }
             },
             "form": {
-                "title": "Información del formulario",
+                "title": "Agregar contraseña",
                 "website": {
                     "label": "Sitio web *"
                 },
@@ -1983,7 +1995,7 @@
                     "placeholder": "Introduce el título"
                 },
                 "email": {
-                    "label": "Correo electrónico *"
+                    "label": "Correo o usuario *"
                 },
                 "password": {
                     "label": "Contraseña *"
@@ -2025,6 +2037,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "Generar",
+                    "generate_title": "Generar contraseña",
+                    "regenerate_title": "Generar otra del mismo tipo",
+                    "strong": {
+                        "name": "Segura",
+                        "description": "Mezcla de letras, números y símbolos"
+                    },
+                    "memorable": {
+                        "name": "Fácil de recordar",
+                        "description": "Palabras fáciles de recordar con números"
+                    },
+                    "numeric": {
+                        "name": "Numérica",
+                        "description": "Solo números"
+                    },
+                    "alphanumeric": {
+                        "name": "Alfanumérica",
+                        "description": "Solo letras y números"
+                    },
+                    "symbolic": {
+                        "name": "Con símbolos",
+                        "description": "Incluye símbolos especiales"
                     }
                 }
             },
@@ -2197,8 +2234,8 @@
                 "gateway_link": "Ver en Gateway IPFS",
                 "bytes_unit": "bytes",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "Fijado y guardado",
+                    "incomplete": "Incompleto"
                 }
             },
             "walrus": {
@@ -2214,9 +2251,9 @@
                 "view_link": "Ver en Walrus",
                 "explorer_link": "Ver en Explorador",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "Correcto",
+                    "skipped": "Omitido",
+                    "failed": "Fallido"
                 }
             },
             "zelfproof": {
@@ -2240,11 +2277,11 @@
             "add_another": "Agregar Otra Contraseña"
         },
         "status": {
-            "success_title": "¡Nota Almacenada Exitosamente!",
-            "error_title": "Error al Almacenar Nota",
+            "success_title": "¡Contraseña guardada correctamente!",
+            "error_title": "Error al guardar la contraseña",
             "unknown_title": "Estado Desconocido",
-            "success_message": "Su nota ahora está almacenada de forma segura. Puede verla en su lista de notas o agregar otra nota.",
-            "error_message": "Por favor, revise los detalles del error arriba e intente de nuevo. Si el problema persiste, contacte al soporte.",
+            "success_message": "Tu contraseña se guardó de forma segura con verificación biométrica.",
+            "error_message": "Hubo un error al guardar tu contraseña. Inténtalo de nuevo.",
             "unknown_message": "El sistema no pudo determinar el estado. Por favor, verifique la respuesta de la API arriba para obtener detalles."
         },
         "error": {

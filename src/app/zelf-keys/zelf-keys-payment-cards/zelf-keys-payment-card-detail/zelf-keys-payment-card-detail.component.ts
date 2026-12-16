@@ -23,6 +23,7 @@ import {
     BiometricsBottomSheetComponent,
     BiometricsBottomSheetData,
 } from "../../shared/biometrics-bottom-sheet/biometrics-bottom-sheet.component";
+import { zelfKeysTypeKey } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
     imports: [CommonModule, FormsModule, TranslocoModule, PopoutDecryptorComponent],
@@ -213,7 +214,7 @@ export class ZelfKeysPaymentCardDetailComponent extends CopyToClipboardBase impl
             publicData: {
                 title: this.getCardBankName(),
                 v: this.paymentCard.publicData?.v,
-                website: "Payment Card",
+                website: this._translocoService.translate("zelf_keys.data_types.payment_card"),
             },
         };
     }
@@ -432,17 +433,11 @@ export class ZelfKeysPaymentCardDetailComponent extends CopyToClipboardBase impl
     getPaymentCardType(): string {
         const type = this.paymentCard?.publicData?.type;
 
-        if (!type) {
-            return "N/A";
-        }
+        if (!type) return this._translocoService.translate("zelf_keys.vault.na");
 
-        // Map type values to translation keys
-        switch (type) {
-            case "credit_card":
-                return this._translocoService.translate("zelf_keys.data_types.payment_card");
-            default:
-                return type;
-        }
+        const key = zelfKeysTypeKey(type);
+
+        return key ? this._translocoService.translate(key) : type;
     }
 
     getCardGradient(): string {

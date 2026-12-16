@@ -38,11 +38,11 @@
                 "copy_payment_card_id": "Копировать ID платежной карты"
             },
             "zelfproof": {
-                "title": "Информация о платежной карте",
+                "title": "Zelf ID QR",
                 "download": "Скачать Zelf ID QR"
             },
             "decrypted": {
-                "title": "Информация о платежной карте",
+                "title": "Расшифрованное содержимое",
                 "card_holder_name": "Имя владельца карты",
                 "copy_card_holder_name": "Копировать имя владельца",
                 "copy_card_number": "Копировать номер карты",
@@ -314,9 +314,9 @@
             "encrypt_password": "Подтвердите личность для шифрования пароля",
             "decrypt_password": "Подтвердите личность для расшифровки пароля",
             "instructions": {
-                "payment_card": "Платежная карта",
-                "note": "Заметка",
-                "password": "Пароль"
+                "payment_card": "Подтвердите лицо, чтобы расшифровать карту",
+                "note": "Подтвердите лицо, чтобы расшифровать заметку",
+                "password": "Подтвердите лицо, чтобы расшифровать пароль"
             },
             "item": "Элемент",
             "error": {
@@ -479,10 +479,10 @@
                 "add_another": "Добавить еще одну заметку"
             },
             "status": {
-                "success_title": "Пароль успешно сохранён!",
-                "error_title": "Ошибка при сохранении пароля",
+                "success_title": "Заметка успешно сохранена!",
+                "error_title": "Ошибка при сохранении заметки",
                 "unknown_title": "Неизвестный статус",
-                "success_message": "Ваш пароль надёжно сохранён с биометрической верификацией.",
+                "success_message": "Ваша заметка надёжно сохранена и зашифрована.",
                 "error_message": "Пожалуйста, ознакомьтесь с деталями ошибки выше и попробуйте снова. Если проблема повторится, обратитесь в поддержку.",
                 "unknown_message": "Система не смогла определить статус. Пожалуйста, проверьте ответ API выше для деталей."
             },
@@ -496,7 +496,7 @@
                 "error_title": "Ошибка при сохранении пароля",
                 "unknown_title": "Неизвестный статус",
                 "success_message": "Ваш пароль надёжно сохранён с биометрической верификацией.",
-                "error_message": "Пожалуйста, ознакомьтесь с деталями ошибки выше и попробуйте снова. Если проблема повторится, обратитесь в поддержку.",
+                "error_message": "При сохранении пароля произошла ошибка. Пожалуйста, попробуйте снова.",
                 "unknown_message": "Система не смогла определить статус. Пожалуйста, проверьте ответ API выше для деталей."
             },
             "error": {
@@ -685,7 +685,19 @@
             "na": "Н/Д",
             "no_items": "Нет элементов",
             "qr_code": "QR-код",
-            "unknown": "Неизвестно"
+            "unknown": "Неизвестно",
+            "import_pasted_text": "Вставленный текст",
+            "importing_start": "Шифруем и сохраняем ваши пароли…",
+            "importing_progress": "Сохранение {{current}} из {{total}}: {{title}}",
+            "import_item_failed": "Не удалось сохранить. Попробуйте снова.",
+            "import_errors": {
+                "invalid_json": "Недопустимый текст JSON.",
+                "no_rows": "В файле нет паролей для импорта.",
+                "missing_columns": "В файле нет столбцов с именем пользователя или паролем."
+            },
+            "export_more_lines": "(ещё строк: {{count}})",
+            "export_decrypting_start": "Начинаем расшифровку…",
+            "export_decrypting_progress": "Расшифровка {{current}} из {{total}}: {{title}}"
         }
     },
     "cancel": "Отмена",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "В режиме Swaps оба токена должны быть в одной сети. Переключитесь на Cross-chain или измените выбор.",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "Этот ключ защищён вашим мастер-паролем. Введите его и попробуйте снова.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "Слишком много попыток",
         "face_locked": "Проверка лица временно заблокирована. Повторите через {{ time }}.",
@@ -1621,7 +1633,7 @@
                     "copy_notes": "Копировать заметки"
                 },
                 "zelfproof": {
-                    "title": "Информация о платежной карте",
+                    "title": "Zelf ID QR",
                     "download": "Скачать Zelf ID QR"
                 },
                 "decrypted": {
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "Имя держателя карты *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "Имя держателя карты может содержать только буквы и пробелы (а также ' - .).",
+                        "needs_letter": "Имя держателя карты должно содержать хотя бы одну букву."
                     }
                 },
                 "expiry_month": {
@@ -1729,36 +1741,36 @@
                 "description": "Безопасно сохранить новую заметку"
             },
             "detail": {
-                "loading": "Загрузка результата...",
+                "loading": "Загрузка заметки...",
                 "error": {
-                    "title": "Информация о платежной карте",
+                    "title": "Ошибка загрузки заметки",
                     "go_back": "Назад",
                     "not_found": "Запись не найдена",
-                    "load_failed": "Не удалось загрузить платежные карты. Пожалуйста, попробуйте снова.",
+                    "load_failed": "Не удалось загрузить заметку. Пожалуйста, попробуйте снова.",
                     "retrieve_failed": "Не удалось получить данные платежной карты",
-                    "decrypt_failed": "Не удалось расшифровать платежную карту. Пожалуйста, попробуйте снова."
+                    "decrypt_failed": "Не удалось расшифровать заметку. Пожалуйста, попробуйте снова."
                 },
                 "no_title": "Нет заголовка",
                 "no_content": "Нет содержимого",
                 "untitled": "Без названия",
                 "no_folder": "Нет папки",
                 "decrypt": {
-                    "button": "Расшифровать платежную карту",
+                    "button": "Расшифровать заметку",
                     "decrypting": "Расшифровка..."
                 },
                 "info": {
-                    "title": "Информация о платежной карте",
+                    "title": "Информация о заметке",
                     "note_id": "ID заметки",
                     "type": "Тип",
                     "folder": "Папка",
                     "copy_id": "Копировать ID заметки"
                 },
                 "zelfproof": {
-                    "title": "Информация о платежной карте",
+                    "title": "Zelf ID QR",
                     "download": "Скачать Zelf ID QR"
                 },
                 "decrypted": {
-                    "title": "Информация о платежной карте",
+                    "title": "Расшифрованное содержимое",
                     "title_field": "Заголовок",
                     "content": "Содержимое",
                     "no_title": "Нет заголовка",
@@ -1769,29 +1781,29 @@
             },
             "form": {
                 "title": {
-                    "add": "Добавить новую платежную карту",
+                    "add": "Добавить заметку",
                     "edit": "Редактировать"
                 },
                 "title_field": {
-                    "label": "Название банка *"
+                    "label": "Название заметки *"
                 },
                 "content": {
-                    "label": "Название банка *",
-                    "hint": "Нам нужен пароль {{ walletName }} для шифрования и хранения ваших учетных данных. Биометрическая проверка всегда требуется."
+                    "label": "Содержание заметки *",
+                    "hint": "Содержание заметки будет зашифровано и надёжно сохранено. Пишите сколько нужно."
                 },
                 "folder": {
-                    "label": "Название банка *",
-                    "placeholder": "ММ",
+                    "label": "Организовать в папке",
+                    "placeholder": "Введите название папки",
                     "aria_label": "Переключить хранение в папке"
                 },
                 "master_password": {
-                    "label": "Название банка *",
+                    "label": "Мастер-пароль *",
                     "hint": "Нам нужен пароль {{ walletName }} для шифрования и хранения ваших учетных данных. Биометрическая проверка всегда требуется."
                 },
                 "buttons": {
                     "cancel": "Отмена",
-                    "create": "Создать карту",
-                    "update": "Обновить карту"
+                    "create": "Создать заметку",
+                    "update": "Обновить заметку"
                 }
             }
         },
@@ -1932,6 +1944,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "Создать",
+                    "generate_title": "Создать пароль",
+                    "regenerate_title": "Создать другой пароль того же типа",
+                    "strong": {
+                        "name": "Надёжный",
+                        "description": "Сочетание букв, цифр и символов"
+                    },
+                    "memorable": {
+                        "name": "Запоминающийся",
+                        "description": "Легко запоминающиеся слова с цифрами"
+                    },
+                    "numeric": {
+                        "name": "Цифровой",
+                        "description": "Только цифры"
+                    },
+                    "alphanumeric": {
+                        "name": "Буквенно-цифровой",
+                        "description": "Только буквы и цифры"
+                    },
+                    "symbolic": {
+                        "name": "С символами",
+                        "description": "Включает специальные символы"
                     }
                 }
             },
@@ -2102,10 +2139,10 @@
                     "copy_hint": "Нажмите, чтобы скопировать"
                 },
                 "gateway_link": "Посмотреть в шлюзе IPFS",
-                "bytes_unit": "bytes",
+                "bytes_unit": "байт",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "Закреплено и сохранено",
+                    "incomplete": "Не завершено"
                 }
             },
             "walrus": {
@@ -2121,9 +2158,9 @@
                 "view_link": "Посмотреть на Walrus",
                 "explorer_link": "Посмотреть в обозревателе",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "Успешно",
+                    "skipped": "Пропущено",
+                    "failed": "Ошибка"
                 }
             },
             "zelfproof": {

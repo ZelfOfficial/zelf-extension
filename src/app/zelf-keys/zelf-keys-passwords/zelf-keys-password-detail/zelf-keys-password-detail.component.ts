@@ -55,6 +55,7 @@ interface DecryptedPasswordData {
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { ExportKeyModalComponent } from "../../shared/export-key-modal/export-key-modal.component";
 import { PasswordShareSheetComponent } from "../password-share/password-share-sheet.component";
+import { formatZelfKeysDate } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
     imports: [CommonModule, FormsModule, TranslocoModule, RouterModule, PopoutDecryptorComponent, MatDialogModule],
@@ -129,7 +130,7 @@ export class ZelfKeysPasswordDetailComponent extends CopyToClipboardBase impleme
             zelfProof: this.zelfKeyPasswordRecord.zelfProof || "",
             publicData: {
                 v: this.zelfKeyPasswordRecord.publicData?.v,
-                title: this.zelfKeyPasswordRecord.publicData?.website || "Password",
+                title: this.zelfKeyPasswordRecord.publicData?.website || this._translocoService.translate("zelf_keys.data_types.password"),
                 username: this.zelfKeyPasswordRecord.publicData?.username || "",
                 website: this.zelfKeyPasswordRecord.publicData?.website || "",
             },
@@ -520,11 +521,7 @@ export class ZelfKeysPasswordDetailComponent extends CopyToClipboardBase impleme
     }
 
     formattedDate(value: number | string | undefined | null): string {
-        if (!value) return "—";
-        const date = new Date(value);
-        return Number.isNaN(date.getTime())
-            ? String(value)
-            : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+        return formatZelfKeysDate(value, this._translocoService.getActiveLang(), { dateStyle: "medium" }) || "—";
     }
 
     copyUsername(): void {

@@ -38,11 +38,11 @@
                 "copy_payment_card_id": "Kopyahin ang ID ng payment card"
             },
             "zelfproof": {
-                "title": "Impormasyon ng Payment Card",
+                "title": "Zelf ID QR",
                 "download": "I-download ang Zelf ID QR"
             },
             "decrypted": {
-                "title": "Impormasyon ng Payment Card",
+                "title": "Na-decrypt na Nilalaman",
                 "card_holder_name": "Zelf IDahawak ng Card",
                 "copy_card_holder_name": "Kopyahin ang pangalan ng tagahawak ng card",
                 "copy_card_number": "Kopyahin ang numero ng card",
@@ -283,15 +283,15 @@
             "secure_note": "Ligtas na tala"
         },
         "data_types": {
-            "note": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong note",
-            "password": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong password",
-            "payment_card": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong payment card"
+            "note": "Note",
+            "password": "Password",
+            "payment_card": "Payment Card"
         },
         "categories": {
-            "password": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong password",
-            "note": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong note",
+            "password": "Password",
+            "note": "Note",
             "notes": "Mga Note",
-            "payment_card": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong payment card",
+            "payment_card": "Payment Card",
             "card": "Card",
             "contact": "Kontak",
             "zotp": "ZOTP"
@@ -350,9 +350,9 @@
             "unlock": "Magpatuloy sa Biometrics",
             "types": {
                 "credit_card": "Payment Card",
-                "note": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong note",
+                "note": "Note",
                 "notes": "Mga Note",
-                "password": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong password",
+                "password": "Password",
                 "payment-card": "Payment Card",
                 "wallet": "Wallet",
                 "zotp": "ZOTP"
@@ -495,8 +495,8 @@
                 "success_title": "Matagumpay na Nai-store ang Password!",
                 "error_title": "Error sa Pag-store ng Password",
                 "unknown_title": "Hindi Kilalang Status",
-                "success_message": "Ang iyong note ay ligtas na ngayong nai-store. Maaari mo itong tingnan sa iyong listahan ng mga note o magdagdag ng isa pang note.",
-                "error_message": "Mangyaring suriin ang mga detalye ng error sa itaas at subukan muli. Kung magpapatuloy ang problema, makipag-ugnayan sa support.",
+                "success_message": "Ligtas na na-save ang iyong password gamit ang biometric verification.",
+                "error_message": "Nagkaroon ng error sa pag-save ng iyong password. Pakisubukan muli.",
                 "unknown_message": "Hindi matukoy ng system ang status. Mangyaring suriin ang API response sa itaas para sa mga detalye."
             },
             "error": {
@@ -685,7 +685,19 @@
             "na": "N/A",
             "no_items": "Walang mga item",
             "qr_code": "QR Code",
-            "unknown": "Hindi Kilala"
+            "unknown": "Hindi Kilala",
+            "import_pasted_text": "Na-paste na text",
+            "importing_start": "Ine-encrypt at sine-save ang iyong mga password…",
+            "importing_progress": "Sine-save ang {{current}} sa {{total}}: {{title}}",
+            "import_item_failed": "Hindi ito na-save. Subukan muli.",
+            "import_errors": {
+                "invalid_json": "Hindi valid ang JSON text.",
+                "no_rows": "Walang password na mai-import sa file.",
+                "missing_columns": "Walang column ng username o password ang file."
+            },
+            "export_more_lines": "(+{{count}} pang linya)",
+            "export_decrypting_start": "Sinisimulan ang pag-decrypt…",
+            "export_decrypting_progress": "Dine-decrypt ang {{current}} sa {{total}}: {{title}}"
         }
     },
     "cancel": "Kanselahin",
@@ -1339,7 +1351,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "Sa Swaps mode, dapat nasa parehong network ang parehong token. Lumipat sa Cross-chain o baguhin ang iyong pinili.",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "Protektado ng iyong master password ang key na ito. Ilagay ito at subukan muli.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "Masyadong maraming pagtatangka",
         "face_locked": "Pansamantalang naka-lock ang face verification. Subukan muli sa {{ time }}.",
@@ -1658,8 +1670,8 @@
                 "card_holder": {
                     "label": "Pangalan ng Card Holder *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "Mga titik at espasyo lamang (at ' - .) ang puwede sa pangalan ng card holder.",
+                        "needs_letter": "Dapat may kahit isang titik ang pangalan ng card holder."
                     }
                 },
                 "expiry_month": {
@@ -1729,36 +1741,36 @@
                 "description": "Ligtas na i-store ang bagong note"
             },
             "detail": {
-                "loading": "Inilo-load ang resulta...",
+                "loading": "Nilo-load ang note...",
                 "error": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Error sa pag-load ng note",
                     "go_back": "Bumalik",
                     "not_found": "Hindi nahanap ang record",
-                    "load_failed": "Nabigong i-load ang mga payment card. Mangyaring subukan muli.",
+                    "load_failed": "Hindi na-load ang note. Pakisubukan muli.",
                     "retrieve_failed": "Nabigong kunin ang data ng payment card",
-                    "decrypt_failed": "Nabigong i-decrypt ang payment card. Mangyaring subukan muli."
+                    "decrypt_failed": "Hindi na-decrypt ang note. Pakisubukan muli."
                 },
                 "no_title": "Walang pamagat",
                 "no_content": "Walang nilalaman",
                 "untitled": "Walang Pamagat",
                 "no_folder": "Walang folder",
                 "decrypt": {
-                    "button": "I-decrypt ang Payment Card",
+                    "button": "I-decrypt ang Note",
                     "decrypting": "Dine-decrypt..."
                 },
                 "info": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Impormasyon ng Note",
                     "note_id": "ID ng Note",
                     "type": "Uri",
                     "folder": "Folder",
                     "copy_id": "Kopyahin ang ID ng note"
                 },
                 "zelfproof": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Zelf ID QR",
                     "download": "I-download ang Zelf ID QR"
                 },
                 "decrypted": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Na-decrypt na Nilalaman",
                     "title_field": "Pamagat",
                     "content": "Nilalaman",
                     "no_title": "Walang pamagat",
@@ -1769,29 +1781,29 @@
             },
             "form": {
                 "title": {
-                    "add": "Magdagdag ng Bagong Payment Card",
+                    "add": "Magdagdag ng Bagong Note",
                     "edit": "I-edit"
                 },
                 "title_field": {
-                    "label": "Pangalan ng Bangko *"
+                    "label": "Pamagat ng Note *"
                 },
                 "content": {
-                    "label": "Pangalan ng Bangko *",
-                    "hint": "Kailangan namin ang {{ walletName }} password upang i-encrypt at i-store ang iyong mga credential. Palaging kinakailangan ang biometric verification."
+                    "label": "Nilalaman ng Note *",
+                    "hint": "Ie-encrypt at ligtas na ise-save ang nilalaman ng iyong note. Makakapagsulat ka hangga’t kailangan mo."
                 },
                 "folder": {
-                    "label": "Pangalan ng Bangko *",
-                    "placeholder": "Pumili ng uri ng card",
+                    "label": "Ayusin sa Folder",
+                    "placeholder": "Ilagay ang pangalan ng folder",
                     "aria_label": "I-toggle ang folder storage"
                 },
                 "master_password": {
-                    "label": "Pangalan ng Bangko *",
+                    "label": "Master Password *",
                     "hint": "Kailangan namin ang {{ walletName }} password upang i-encrypt at i-store ang iyong mga credential. Palaging kinakailangan ang biometric verification."
                 },
                 "buttons": {
                     "cancel": "Kanselahin",
-                    "create": "Lumikha ng Card",
-                    "update": "I-update ang Card"
+                    "create": "Gumawa ng Note",
+                    "update": "I-update ang Note"
                 }
             }
         },
@@ -1824,13 +1836,13 @@
                 "message": "Matagumpay na nai-store ang note!"
             },
             "detail": {
-                "loading": "Inilo-load ang resulta...",
+                "loading": "Nilo-load ang password...",
                 "error": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Error sa pag-load ng password",
                     "go_back": "Bumalik",
                     "not_found": "Hindi nahanap ang record",
-                    "load_failed": "Nabigong i-load ang mga payment card. Mangyaring subukan muli.",
-                    "decrypt_failed": "Nabigong i-decrypt ang payment card. Mangyaring subukan muli."
+                    "load_failed": "Hindi na-load ang password. Pakisubukan muli.",
+                    "decrypt_failed": "Hindi na-decrypt ang password. Pakisubukan muli."
                 },
                 "untitled": "Walang Pamagat",
                 "no_username": "Walang username",
@@ -1839,13 +1851,13 @@
                 "no_zelf_name": "Walang Zelf ID",
                 "unknown_date": "Hindi kilalang petsa",
                 "decrypt": {
-                    "button": "I-decrypt ang Payment Card",
+                    "button": "I-decrypt ang Password",
                     "decrypting": "Dine-decrypt...",
                     "launch_fill": "Ilunsad at i-fill",
                     "open_site": "Buksan ang site"
                 },
                 "info": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Impormasyon ng Password",
                     "website": "Websit",
                     "username": "Username",
                     "category": "Kategorya",
@@ -1865,10 +1877,10 @@
                     "image_alt": "Zelf Key QR code"
                 },
                 "decrypted": {
-                    "title": "Impormasyon ng Payment Card",
+                    "title": "Na-decrypt na Nilalaman",
                     "website": "Websit",
                     "username": "Username",
-                    "password": "Mangyaring i-verify ang iyong mukha upang i-decrypt ang iyong password",
+                    "password": "Password",
                     "notes": "Mga Note",
                     "difficulty": "Kahirapan",
                     "show_password": "Ipakita ang password",
@@ -1881,23 +1893,23 @@
                 "alias": "Alias"
             },
             "form": {
-                "title": "Impormasyon ng Payment Card",
+                "title": "Magdagdag ng Password",
                 "website": {
-                    "label": "Pangalan ng Bangko *"
+                    "label": "URL ng Website *"
                 },
                 "title_field": {
                     "label": "Pangalan ng Bangko *",
                     "placeholder": "Pumili ng uri ng card"
                 },
                 "email": {
-                    "label": "Pangalan ng Bangko *"
+                    "label": "Email/Username *"
                 },
                 "password": {
-                    "label": "Pangalan ng Bangko *"
+                    "label": "Password *"
                 },
                 "folder": {
-                    "label": "Pangalan ng Bangko *",
-                    "placeholder": "Pumili ng uri ng card",
+                    "label": "Ayusin sa Folder",
+                    "placeholder": "Ilagay ang pangalan ng folder",
                     "aria_label": "I-toggle ang folder storage"
                 },
                 "notes": {
@@ -1906,7 +1918,7 @@
                 },
                 "master_password": {
                     "section_title": "Pirmahan gamit ang iyong Zelf ID",
-                    "label": "Pangalan ng Bangko *",
+                    "label": "Master Password *",
                     "hint": "Kailangan namin ang {{ walletName }} password upang i-encrypt at i-store ang iyong mga credential. Palaging kinakailangan ang biometric verification.",
                     "placeholder": "Ilagay ang master password"
                 },
@@ -1932,6 +1944,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "Bumuo",
+                    "generate_title": "Bumuo ng password",
+                    "regenerate_title": "Bumuo ng isa pang kaparehong uri",
+                    "strong": {
+                        "name": "Malakas",
+                        "description": "Halo ng mga titik, numero, at simbolo"
+                    },
+                    "memorable": {
+                        "name": "Madaling tandaan",
+                        "description": "Mga salitang madaling tandaan na may numero"
+                    },
+                    "numeric": {
+                        "name": "Numero",
+                        "description": "Mga numero lamang"
+                    },
+                    "alphanumeric": {
+                        "name": "Titik at numero",
+                        "description": "Mga titik at numero lamang"
+                    },
+                    "symbolic": {
+                        "name": "May simbolo",
+                        "description": "May kasamang espesyal na simbolo"
                     }
                 }
             },
@@ -2104,8 +2141,8 @@
                 "gateway_link": "Tingnan sa IPFS Gateway",
                 "bytes_unit": "bytes",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "Na-pin at na-save",
+                    "incomplete": "Hindi kumpleto"
                 }
             },
             "walrus": {
@@ -2121,9 +2158,9 @@
                 "view_link": "Tingnan sa Walrus",
                 "explorer_link": "Tingnan sa Explorer",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "Matagumpay",
+                    "skipped": "Nilaktawan",
+                    "failed": "Nabigo"
                 }
             },
             "zelfproof": {
@@ -2150,8 +2187,8 @@
             "success_title": "Matagumpay na Nai-store ang Password!",
             "error_title": "Error sa Pag-store ng Password",
             "unknown_title": "Hindi Kilalang Status",
-            "success_message": "Ang iyong note ay ligtas na ngayong nai-store. Maaari mo itong tingnan sa iyong listahan ng mga note o magdagdag ng isa pang note.",
-            "error_message": "Mangyaring suriin ang mga detalye ng error sa itaas at subukan muli. Kung magpapatuloy ang problema, makipag-ugnayan sa support.",
+            "success_message": "Ligtas na na-save ang iyong password gamit ang biometric verification.",
+            "error_message": "Nagkaroon ng error sa pag-save ng iyong password. Pakisubukan muli.",
             "unknown_message": "Hindi matukoy ng system ang status. Mangyaring suriin ang API response sa itaas para sa mga detalye."
         },
         "error": {
