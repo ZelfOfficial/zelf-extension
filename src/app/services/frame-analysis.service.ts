@@ -57,7 +57,7 @@ export const SAMPLE_WIDTH = PATCH_SIZE * PATCH_CENTERS.length;
 const BLOCK = 8;
 /** Below this contrast the picture has no detail (covered lens, black frame) and says nothing about the source. */
 const MIN_CONTRAST = 6;
-const STATIC_MIN_MS = 1200;
+const STATIC_MIN_MS = 800;
 const STATIC_MIN_FRAMES = 10;
 const REPEAT_MIN_GAP_MS = 400;
 /** About 10 s at 30 fps; older frames are forgotten. */
