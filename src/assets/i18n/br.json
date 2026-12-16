@@ -1287,6 +1287,7 @@
         "liveness_error_message": "A verificação de vivacidade falhou com o seguinte erro:<br><strong>{{error}}</strong><br>Deseja tentar novamente?",
         "liveness_failed": "Falha na detecção de vivacidade",
         "virtual_camera_warning": "Parece que você está usando uma câmera virtual; selecione sua câmera real.",
+        "static_camera_warning": "A imagem da câmera não está mudando. Verifique se a sua câmera real está ligada e não travou.",
         "select_camera": "Selecionar câmera",
         "face_unavailable_title": "Seu navegador não consegue executar a verificação facial",
         "face_unavailable_message": "Reinicie o navegador e tente de novo. Se continuar assim, tente em outro dispositivo."

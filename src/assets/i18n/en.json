@@ -1317,6 +1317,7 @@
         "liveness_error_message": "The liveness check has failed with the following error:<br><strong>{{error}}</strong><br>Do you want to try again?",
         "liveness_failed": "Liveness detection failed",
         "virtual_camera_warning": "It looks like you are using a virtual camera; please select your real camera.",
+        "static_camera_warning": "The camera image is not changing. Check that your real camera is on and not frozen.",
         "select_camera": "Select camera",
         "face_unavailable_title": "Your browser can't run face verification",
         "face_unavailable_message": "Restart your browser and try again. If it still doesn't work, try another device."

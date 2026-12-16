@@ -430,6 +430,9 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
 
         try {
             const detection = await this._faceCaptureService.detectFacesWithLandmarks(videoNgx, 0.2);
+
+            this.signalReport = this._faceCaptureService.lastSignalReport ?? this.signalReport;
+
             const context = this.maskResultCanvasRef?.nativeElement.getContext("2d", { willReadFrequently: true });
 
             if (!context) return;

@@ -47,14 +47,16 @@
             </div>
 
             <div
-                *ngIf="signalReport?.virtualCamera && !response.isLoading"
+                *ngIf="(signalReport?.virtualCamera || signalReport?.frames?.staticFeed) && !response.isLoading"
                 class="biometric__vcam-warning"
                 role="status"
                 aria-live="polite"
             >
                 <span class="material-symbols-outlined biometric__vcam-warning-icon" aria-hidden="true">videocam_off</span>
                 <div class="biometric__vcam-warning-body">
-                    <span class="biometric__vcam-warning-text">{{ "liveness.virtual_camera_warning" | transloco }}</span>
+                    <span class="biometric__vcam-warning-text">{{
+                        (signalReport?.virtualCamera ? "liveness.virtual_camera_warning" : "liveness.static_camera_warning") | transloco
+                    }}</span>
                     <div *ngIf="videoInputs.length > 1" class="biometric__vcam-warning-select-row">
                         <label for="biometric-camera-select" class="biometric__vcam-warning-label">
                             {{ "liveness.select_camera" | transloco }}
