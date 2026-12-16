@@ -188,10 +188,12 @@
             </div>
 
             <!-- Virtual Camera Warning -->
-            <div *ngIf="signalReport?.virtualCamera && !response.isLoading" class="password-decryptor__vcam-warning" role="status" aria-live="polite">
+            <div *ngIf="(signalReport?.virtualCamera || signalReport?.frames?.staticFeed) && !response.isLoading" class="password-decryptor__vcam-warning" role="status" aria-live="polite">
                 <span class="material-symbols-outlined password-decryptor__vcam-warning-icon" aria-hidden="true">videocam_off</span>
                 <div class="password-decryptor__vcam-warning-body">
-                    <span class="password-decryptor__vcam-warning-text">{{ t("liveness.virtual_camera_warning") }}</span>
+                    <span class="password-decryptor__vcam-warning-text">{{
+                        t(signalReport?.virtualCamera ? "liveness.virtual_camera_warning" : "liveness.static_camera_warning")
+                    }}</span>
                     <div *ngIf="videoInputs.length > 1" class="password-decryptor__vcam-warning-select-row">
                         <label for="popout-camera-select" class="password-decryptor__vcam-warning-label">
                             {{ t("liveness.select_camera") }}

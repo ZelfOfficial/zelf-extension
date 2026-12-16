@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 
+import type { FrameAnalysisSummary } from "app/services/frame-analysis.service";
 import { underlyingGetUserMedia } from "app/services/media-stream.service";
 
 export interface VideoInputSummary {
@@ -42,9 +43,16 @@ export interface CaptureSignalReport {
     hasHardwareCapabilities: boolean | null;
     suspiciousResolution: boolean;
     environment: EnvironmentIntegritySummary;
+    /** How the frames behaved during the capture (#95). Null until there are enough of them. */
+    frames?: FrameAnalysisSummary | null;
     riskLevel: "low" | "medium" | "high";
     reasons: string[];
 }
+
+/** Coincidences are possible in one frame; three repeated ones are a loop. */
+const MIN_REPEATED_FRAMES = 3;
+/** Above this share of untouched blocks the picture was probably compressed as video before reaching the camera API. */
+const LOW_NOISE_BLOCK_RATIO = 0.6;
 
 const PHONE_BRIDGE_KEYWORDS = ["continuity", "iphone", "ipad", "camo", "droidcam", "epoccam", "iriun"] as const;
 
@@ -403,6 +411,29 @@ export class CaptureSignalsService {
             riskLevel,
             reasons,
         };
+    }
+
+    /** The camera report plus what its frames showed. `report` is not changed, so it can be merged again later. */
+    withFrameAnalysis(report: CaptureSignalReport, frames: FrameAnalysisSummary | null): CaptureSignalReport {
+        if (!frames) return report;
+
+        const reasons = [...report.reasons];
+        let riskLevel = report.riskLevel;
+
+        if (frames.frozenBlockRatio !== null && frames.frozenBlockRatio > LOW_NOISE_BLOCK_RATIO) {
+            reasons.push("low_sensor_noise");
+            if (riskLevel === "low") riskLevel = "medium";
+        }
+        if (frames.repeatedFrames >= MIN_REPEATED_FRAMES) {
+            reasons.push("repeated_frames");
+            riskLevel = "high";
+        }
+        if (frames.staticFeed) {
+            reasons.push("static_feed");
+            riskLevel = "high";
+        }
+
+        return { ...report, frames, reasons, riskLevel };
     }
 
     private _extractVideoTrack(streamOrTrack?: MediaStream | MediaStreamTrack | null): MediaStreamTrack | null {
