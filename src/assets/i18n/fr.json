@@ -1256,7 +1256,7 @@
         "zelfproof_removed_successfully": "Zelf ID QR supprimé avec succès"
     },
     "liveness": {
-        "center_your_face": "Centre votre visage sur l'écran",
+        "center_your_face": "Centrez votre visage sur l'écran",
         "center_your_face_subtitle": "Veuillez vous assurer que votre visage est centré",
         "get_closer_subtitle": "Veuillez vous rapprocher un peu pour une meilleure reconnaissance faciale.",
         "get_closer": "Rapprochez-vous",
