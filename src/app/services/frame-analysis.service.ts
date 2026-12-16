@@ -138,6 +138,13 @@ function eyeOpenness(eye: LandmarkPoint[]): number | null {
     return width ? (distance(eye[1], eye[5]) + distance(eye[2], eye[4])) / (2 * width) : null;
 }
 
+function rgbToLuma(first: number, green: number, third: number, isBgr = false): number {
+    const red = isBgr ? third : first;
+    const blue = isBgr ? first : third;
+
+    return (red * 77 + green * 150 + blue * 29) >> 8;
+}
+
 function round(value: number, digits = 4): number {
     return Number(value.toFixed(digits));
 }
@@ -293,49 +300,101 @@ export class FrameAnalysisService {
 
         if (!video) return;
 
-        this._callback = video.requestVideoFrameCallback((now, metadata) => {
+        this._callback = video.requestVideoFrameCallback(async (now, metadata) => {
             if (this._video !== video) return;
 
-            try {
-                const luma = this._readLuma(video);
+            const analysis = this._analysis;
 
-                if (luma) this._analysis?.addFrame({ time: metadata.captureTime ?? now, presentedFrames: metadata.presentedFrames, luma });
+            try {
+                const luma = await this._readLuma(video);
+
+                if (luma) analysis?.addFrame({ time: metadata.captureTime ?? now, presentedFrames: metadata.presentedFrames, luma });
             } catch {
                 /* A signal is never a reason to stop a capture. */
             }
 
-            this._next();
+            if (this._video === video) this._next();
         });
     }
 
     /** Small patches at camera resolution: scaling the picture down would average the sensor noise away. */
-    private _readLuma(video: HTMLVideoElement): Uint8Array | null {
+    private async _readLuma(video: HTMLVideoElement): Promise<Uint8Array | null> {
         const { videoWidth, videoHeight } = video;
 
         if (videoWidth < PATCH_SIZE || videoHeight < PATCH_SIZE) return null;
 
+        // Even positions, because most cameras store color once every two pixels.
+        const start = (size: number, center: number) =>
+            2 * Math.floor(Math.min(size - PATCH_SIZE, Math.max(0, size * center - PATCH_SIZE / 2)) / 2);
+        const patches = PATCH_CENTERS.map(([cx, cy]) => ({ x: start(videoWidth, cx), y: start(videoHeight, cy) }));
+
+        return (await this._readFromFrame(video, patches)) ?? this._readFromCanvas(video, patches);
+    }
+
+    /** Reads only the patches of the camera frame. About 0.1 ms at 1080p, against 2 ms or more through a canvas. */
+    private async _readFromFrame(video: HTMLVideoElement, patches: LandmarkPoint[]): Promise<Uint8Array | null> {
+        if (typeof VideoFrame !== "function") return null;
+
+        const frame = new VideoFrame(video);
+
+        try {
+            const format = frame.format;
+            const isRgb = !!format && /^(RGB|BGR)[AX]$/.test(format);
+
+            // Any other 8-bit format starts with the luminance plane. 10 and 12-bit ones go through the canvas.
+            if (!format || !(isRgb || /^(NV12A?|I420A?|I422A?|I444A?)$/.test(format))) return null;
+
+            const luma = new Uint8Array(SAMPLE_WIDTH * PATCH_SIZE);
+
+            for (const [index, patch] of patches.entries()) {
+                const options = {
+                    rect: {
+                        x: patch.x + (frame.visibleRect?.x ?? 0),
+                        y: patch.y + (frame.visibleRect?.y ?? 0),
+                        width: PATCH_SIZE,
+                        height: PATCH_SIZE,
+                    },
+                };
+                const data = new Uint8Array(frame.allocationSize(options));
+                const [{ offset, stride }] = await frame.copyTo(data, options);
+
+                for (let y = 0; y < PATCH_SIZE; y++) {
+                    for (let x = 0; x < PATCH_SIZE; x++) {
+                        const from = offset + y * stride + (isRgb ? x * 4 : x);
+
+                        luma[y * SAMPLE_WIDTH + index * PATCH_SIZE + x] = isRgb
+                            ? rgbToLuma(data[from], data[from + 1], data[from + 2], format.startsWith("BGR"))
+                            : data[from];
+                    }
+                }
+            }
+
+            return luma;
+        } catch {
+            return null;
+        } finally {
+            frame.close();
+        }
+    }
+
+    private _readFromCanvas(video: HTMLVideoElement, patches: LandmarkPoint[]): Uint8Array | null {
         if (!this._canvas) {
             this._canvas = document.createElement("canvas");
             this._canvas.width = SAMPLE_WIDTH;
             this._canvas.height = PATCH_SIZE;
         }
 
-        const context = this._canvas.getContext("2d", { willReadFrequently: true });
+        // In the GPU on purpose: `willReadFrequently` would copy the whole camera frame to read these few pixels.
+        const context = this._canvas.getContext("2d", { willReadFrequently: false });
 
         if (!context) return null;
 
-        PATCH_CENTERS.forEach(([cx, cy], index) => {
-            const x = Math.min(videoWidth - PATCH_SIZE, Math.max(0, Math.round(videoWidth * cx - PATCH_SIZE / 2)));
-            const y = Math.min(videoHeight - PATCH_SIZE, Math.max(0, Math.round(videoHeight * cy - PATCH_SIZE / 2)));
-
-            context.drawImage(video, x, y, PATCH_SIZE, PATCH_SIZE, index * PATCH_SIZE, 0, PATCH_SIZE, PATCH_SIZE);
-        });
+        patches.forEach(({ x, y }, index) =>
+            context.drawImage(video, x, y, PATCH_SIZE, PATCH_SIZE, index * PATCH_SIZE, 0, PATCH_SIZE, PATCH_SIZE)
+        );
 
         const { data } = context.getImageData(0, 0, SAMPLE_WIDTH, PATCH_SIZE);
-        const luma = new Uint8Array(SAMPLE_WIDTH * PATCH_SIZE);
 
-        for (let i = 0; i < luma.length; i++) luma[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8;
-
-        return luma;
+        return Uint8Array.from({ length: SAMPLE_WIDTH * PATCH_SIZE }, (_, i) => rgbToLuma(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]));
     }
 }

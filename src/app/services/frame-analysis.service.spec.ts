@@ -236,14 +236,29 @@ describe("FrameAnalysis (#95)", () => {
             expect(service.lastSignalReport?.reasons).not.toContain("static_feed");
         }, 8000);
 
+        it("gives the same verdict through the canvas when the browser can't read the frame directly", async () => {
+            const direct = spyOn(VideoFrame.prototype, "copyTo").and.rejectWith(new Error("unsupported"));
+            const canvas = spyOn(CanvasRenderingContext2D.prototype, "getImageData").and.callThrough();
+
+            await preview(drawPhoto);
+            await service.inspectStream(video);
+            await new Promise((resolve) => setTimeout(resolve, 1700));
+            service.releaseVideo(video);
+
+            expect(direct).toHaveBeenCalled();
+            expect(canvas).toHaveBeenCalled();
+            expect(service.lastSignalReport?.frames?.staticFeed).toBeTrue();
+        });
+
         it("stops reading frames when the camera is released", async () => {
             await preview(drawPhoto);
             await service.inspectStream(video);
-            const read = spyOn(CanvasRenderingContext2D.prototype, "getImageData").and.callThrough();
-            await new Promise((resolve) => setTimeout(resolve, 200));
+            const read = spyOn(VideoFrame.prototype, "copyTo").and.callThrough();
+            await new Promise((resolve) => setTimeout(resolve, 300));
             expect(read).toHaveBeenCalled();
 
             service.releaseVideo(video);
+            await new Promise((resolve) => setTimeout(resolve, 50));
             read.calls.reset();
             await new Promise((resolve) => setTimeout(resolve, 200));
             expect(read).not.toHaveBeenCalled();
