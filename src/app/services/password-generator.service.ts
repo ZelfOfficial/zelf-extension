@@ -233,34 +233,6 @@ export class PasswordGeneratorService {
     }
 
     /**
-     * Get algorithm display name
-     */
-    getAlgorithmName(algorithm: PasswordAlgorithm): string {
-        const names: Record<PasswordAlgorithm, string> = {
-            strong: "Strong",
-            memorable: "Memorable",
-            numeric: "Numeric",
-            alphanumeric: "Alphanumeric",
-            symbolic: "Symbolic",
-        };
-        return names[algorithm] || "Strong";
-    }
-
-    /**
-     * Get algorithm description
-     */
-    getAlgorithmDescription(algorithm: PasswordAlgorithm): string {
-        const descriptions: Record<PasswordAlgorithm, string> = {
-            strong: "Mix of letters, numbers, and symbols",
-            memorable: "Easy to remember words with numbers",
-            numeric: "Numbers only",
-            alphanumeric: "Letters and numbers only",
-            symbolic: "Includes special symbols",
-        };
-        return descriptions[algorithm] || "Mix of letters, numbers, and symbols";
-    }
-
-    /**
      * Get all available algorithms
      */
     getAvailableAlgorithms(): PasswordAlgorithm[] {

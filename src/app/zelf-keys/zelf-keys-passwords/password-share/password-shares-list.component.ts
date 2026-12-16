@@ -10,6 +10,7 @@ import { ConfirmationDialogComponent } from "app/confirmation-dialog/confirmatio
 
 import { PasswordShareIdentityService } from "./password-share-identity.service";
 import { PasswordShareService, PasswordShareSummary } from "./password-share.service";
+import { formatZelfKeysDate } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
     selector: "password-shares-list",
@@ -73,10 +74,7 @@ export class PasswordSharesListComponent implements OnInit {
     }
 
     formattedExpiry(value: string): string {
-        if (!value) return "—";
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return value;
-        return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+        return formatZelfKeysDate(value, this._transloco.getActiveLang(), { dateStyle: "medium", timeStyle: "short" }) || "—";
     }
 
     remainingKey(count: number): string {

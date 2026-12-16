@@ -13,19 +13,19 @@
                 <div class="payment-card-result__preview-content">
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.preview.labels.name") }}</p>
-                        <p class="zelf-action-row__value">{{ getBankName() }}</p>
+                        <p class="zelf-action-row__value">{{ getBankName() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.preview.labels.card_holder") }}</p>
-                        <p class="zelf-action-row__value">{{ getCardName() }}</p>
+                        <p class="zelf-action-row__value">{{ getCardName() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.preview.labels.card_number") }}</p>
-                        <p class="zelf-action-row__value">{{ getCardNumber() }}</p>
+                        <p class="zelf-action-row__value">{{ getCardNumber() | zelfKeysValue }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.preview.labels.expires") }}</p>
-                        <p class="zelf-action-row__value">{{ getExpiry() }}</p>
+                        <p class="zelf-action-row__value">{{ getExpiry() | zelfKeysValue }}</p>
                     </div>
                 </div>
             </div>
@@ -35,7 +35,7 @@
                 <div class="payment-card-result__image-container">
                     <img
                         [src]="getZelfProofQRCodeUrl()"
-                        [alt]="getCardName() + ' - Payment card image'"
+                        [attr.alt]="t('zelf_keys.note_result.sections.zelfproof.qr_alt')"
                         class="payment-card-result__card-image"
                         (error)="onImageError($event)"
                     />
@@ -60,7 +60,7 @@
                 <h3 class="payment-card-result__section-title">{{ t("zelf_keys.payment_card_result.nft.title") }}</h3>
                 <div class="payment-card-result__nft-info">
                     <div class="payment-card-result__nft-image" *ngIf="result?.NFT?.imageUrl">
-                        <img [src]="result.NFT.imageUrl" alt="ZelfKey NFT" />
+                        <img [src]="result.NFT.imageUrl" [attr.alt]="t('zelf_keys.payment_card_result.nft.image_alt')" />
                     </div>
                     <div class="payment-card-result__nft-details">
                         <div class="zelf-action-row" *ngIf="result?.NFT?.tokenId">
@@ -120,11 +120,11 @@
                     </div>
                     <div class="zelf-action-row" *ngIf="getIpfsFileSize() !== null">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.ipfs.labels.file_size") }}</p>
-                        <p class="zelf-action-row__value">{{ getIpfsFileSize() | number }} bytes</p>
+                        <p class="zelf-action-row__value">{{ getIpfsFileSize() | number }} {{ t("password_result.sections.ipfs.bytes_unit") }}</p>
                     </div>
                     <div class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.ipfs.labels.uploaded") }}</p>
-                        <p class="zelf-action-row__value">{{ getIpfsUploadTimestamp() ? (getIpfsUploadTimestamp() | date: "medium") : "N/A" }}</p>
+                        <p class="zelf-action-row__value">{{ getIpfsUploadTimestamp() | zelfKeysDate }}</p>
                     </div>
                 </div>
             </details>
@@ -138,7 +138,7 @@
                     <div *ngIf="result?.zelfProof" class="zelf-action-row">
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.zelfproof.labels.string") }}</p>
                         <div class="zelf-action-row__value">
-                            <span class="payment-card-result__proof-string" (click)="copyZelfProof()" title="Click to copy">{{
+                            <span class="payment-card-result__proof-string" (click)="copyZelfProof()" [title]="t('zelf_keys.payment_card_result.zelfproof.copy_hint')">{{
                                 result.zelfProof
                             }}</span>
                         </div>
@@ -147,7 +147,7 @@
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.zelfproof.labels.qr_code") }}</p>
                         <div class="zelf-action-row__value">
                             <div class="payment-card-result__qr-display">
-                                <img [src]="getZelfProofQRCodeUrl()" alt="Zelf QR Code" class="payment-card-result__qr-image" />
+                                <img [src]="getZelfProofQRCodeUrl()" [attr.alt]="t('zelf_keys.note_result.sections.zelfproof.qr_alt')" class="payment-card-result__qr-image" />
                             </div>
                         </div>
                     </div>
@@ -182,10 +182,10 @@
                         <p class="zelf-action-row__label">{{ t("zelf_keys.payment_card_result.walrus.labels.status") || "Status" }}</p>
                         <p class="zelf-action-row__value">
                             <span *ngIf="getWalrusSuccess()" class="payment-card-result__status-badge">
-                                <span class="material-symbols-outlined payment-card-result__status-icon">check_circle</span> Success
+                                <span class="material-symbols-outlined payment-card-result__status-icon">check_circle</span> {{ t("password_result.sections.walrus.status.success") }}
                             </span>
                             <span *ngIf="!getWalrusSuccess()" class="payment-card-result__status-badge payment-card-result__status-badge--warning">
-                                <span class="material-symbols-outlined payment-card-result__status-icon">warning</span> Failed
+                                <span class="material-symbols-outlined payment-card-result__status-icon">warning</span> {{ t("password_result.sections.walrus.status.failed") }}
                             </span>
                         </p>
                     </div>

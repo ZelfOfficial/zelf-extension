@@ -8,9 +8,10 @@ import { CopyToClipboardBase } from "app/base/copy-to-clipboard/copy-to-clipboar
 import { ChromeService } from "app/chrome.service";
 import { DataPassingService } from "app/services/data-passing.service";
 import { ZelfKeysDataService } from "app/services/zelf-keys-data.service";
+import { ZelfKeysDatePipe, ZelfKeysValuePipe } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
-    imports: [CommonModule, TranslocoModule, RouterModule],
+    imports: [CommonModule, TranslocoModule, RouterModule, ZelfKeysDatePipe, ZelfKeysValuePipe],
     selector: "zelf-keys-payment-card-result",
     styleUrls: ["./zelf-keys-payment-card-result.component.scss"],
     templateUrl: "./zelf-keys-payment-card-result.component.html",
@@ -80,7 +81,15 @@ export class ZelfKeysPaymentCardResultComponent extends CopyToClipboardBase impl
             return;
         }
 
-        this.error = this.result?.message || this._translocoService.translate("errors.unknown");
+        this.error = this._storeErrorText(this.result?.message);
+    }
+
+    /** Server messages come in English, so only the ones with a translation are shown as they are. */
+    private _storeErrorText(message: unknown): string {
+        const key = `errors.${String(message || "")}`;
+        const text = message ? this._translocoService.translate(key) : key;
+
+        return text !== key ? text : this._translocoService.translate("zelf_keys.payment_card_result.error.default_message");
     }
 
     async onBackToCards(): Promise<void> {

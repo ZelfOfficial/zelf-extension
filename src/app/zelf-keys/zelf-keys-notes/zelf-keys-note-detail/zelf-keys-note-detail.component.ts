@@ -14,9 +14,10 @@ import { NoteDataService } from "../../../services/note-data.service";
 import { PopoutCommunicationService, PopoutDecryptionResult } from "../../../services/popout-communication.service";
 import { ScrollToSectionService } from "../../../services/scroll-to-section.service";
 import { extractZelfKeyProofErrorMessage, ZelfKeysProofService } from "../../../services/zelf-keys-proof.service";
+import { ZelfKeysTypePipe, ZelfKeysValuePipe } from "../../shared/zelf-keys-display.pipes";
 
 @Component({
-    imports: [CommonModule, TranslocoModule, RouterModule, PopoutDecryptorComponent],
+    imports: [CommonModule, TranslocoModule, RouterModule, PopoutDecryptorComponent, ZelfKeysTypePipe, ZelfKeysValuePipe],
     selector: "zelf-keys-note-detail",
     styleUrls: ["./zelf-keys-note-detail.component.scss"],
     templateUrl: "./zelf-keys-note-detail.component.html",
@@ -172,8 +173,8 @@ export class ZelfKeysNoteDetailComponent extends CopyToClipboardBase implements 
             type: "notes",
             zelfProof: (this.note as any).zelfProof || this.note.publicData?.zelfProof || "",
             publicData: {
-                title: this.note.publicData?.title || "Note",
-                website: "Note",
+                title: this.note.publicData?.title || this._translocoService.translate("zelf_keys.data_types.note"),
+                website: this._translocoService.translate("zelf_keys.data_types.note"),
             },
         };
     }

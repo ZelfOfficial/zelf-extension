@@ -144,7 +144,7 @@ export class ExportKeyModalComponent implements OnInit {
         // Show first 15 lines in preview
         const lines = fullExport.split(/\r?\n/);
         if (lines.length > 15) {
-            this.previewContent = lines.slice(0, 15).join("\n") + `\n... (+${lines.length - 15} more lines)`;
+            this.previewContent = lines.slice(0, 15).join("\n") + `\n... ${this._translocoService.translate("zelf_keys.vault.export_more_lines", { count: lines.length - 15 })}`;
         } else {
             this.previewContent = fullExport;
         }

@@ -12,6 +12,7 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { PasswordShareExpiration } from "./password-share-crypto";
 import { PasswordShareIdentityService } from "./password-share-identity.service";
 import { PasswordShareService } from "./password-share.service";
+import { formatZelfKeysDate } from "../../shared/zelf-keys-display.pipes";
 
 export interface PasswordShareSheetData {
     title: string;
@@ -141,9 +142,6 @@ export class PasswordShareSheetComponent extends CopyToClipboardBase {
     }
 
     formattedExpiry(): string {
-        if (!this.expiresAt) return "";
-        const date = new Date(this.expiresAt);
-        if (Number.isNaN(date.getTime())) return this.expiresAt;
-        return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+        return formatZelfKeysDate(this.expiresAt, this._translocoService.getActiveLang(), { dateStyle: "medium", timeStyle: "short" });
     }
 }

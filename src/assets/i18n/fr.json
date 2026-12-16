@@ -42,7 +42,7 @@
                 "download": "Télécharger Zelf ID QR"
             },
             "decrypted": {
-                "title": "Informations de la carte déchiffrées",
+                "title": "Contenu déchiffré",
                 "card_holder_name": "Nom du Titulaire",
                 "copy_card_holder_name": "Copier le nom du titulaire",
                 "copy_card_number": "Copier le numéro de carte",
@@ -283,13 +283,13 @@
             "secure_note": "Note sécurisée"
         },
         "data_types": {
-            "note": "Veuillez vérifier votre visage pour déchiffrer votre note",
+            "note": "Note",
             "password": "Mot de passe",
             "payment_card": "Carte"
         },
         "categories": {
             "password": "Mot de passe",
-            "note": "Veuillez vérifier votre visage pour déchiffrer votre note",
+            "note": "Note",
             "notes": "Notes",
             "payment_card": "Carte",
             "card": "Carte",
@@ -314,9 +314,9 @@
             "encrypt_password": "Vérifier l'Identité pour Chiffrer le Mot de passe",
             "decrypt_password": "Vérifier l'Identité pour Déchiffrer le Mot de passe",
             "instructions": {
-                "payment_card": "Carte",
+                "payment_card": "Veuillez vérifier votre visage pour déchiffrer votre carte",
                 "note": "Veuillez vérifier votre visage pour déchiffrer votre note",
-                "password": "Mot de passe"
+                "password": "Veuillez vérifier votre visage pour déchiffrer votre mot de passe"
             },
             "item": "Élément",
             "error": {
@@ -456,13 +456,13 @@
                     "explorer_link": "Voir sur l'Explorateur"
                 },
                 "zelfproof": {
-                    "title": "Informations de la Carte",
+                    "title": "Zelf ID QR généré",
                     "labels": {
                         "string": "Chaîne Zelf ID QR",
                         "qr_code": "Code QR"
                     },
                     "copy_hint": "Cliquer pour copier",
-                    "qr_alt": "Zelf ID QR code"
+                    "qr_alt": "Code QR Zelf ID"
                 },
                 "debug": {
                     "title": "Informations de débogage"
@@ -476,7 +476,7 @@
             },
             "actions": {
                 "back_to_notes": "Retour aux Notes",
-                "add_another": "Ajouter une Autre Carte"
+                "add_another": "Ajouter une autre note"
             },
             "status": {
                 "success_title": "Note Stockée avec Succès !",
@@ -492,11 +492,11 @@
         },
         "password_result": {
             "status": {
-                "success_title": "Note Stockée avec Succès !",
-                "error_title": "Erreur lors du Stockage de la Note",
+                "success_title": "Mot de passe enregistré avec succès !",
+                "error_title": "Erreur lors de l'enregistrement du mot de passe",
                 "unknown_title": "Statut Inconnu",
-                "success_message": "Votre note est maintenant stockée en toute sécurité. Vous pouvez la consulter dans votre liste de notes ou ajouter une autre note.",
-                "error_message": "Veuillez examiner les détails de l'erreur ci-dessus et réessayer. Si le problème persiste, contactez le support.",
+                "success_message": "Votre mot de passe a été enregistré en toute sécurité avec vérification biométrique.",
+                "error_message": "Une erreur s'est produite lors de l'enregistrement de votre mot de passe. Veuillez réessayer.",
                 "unknown_message": "Le système n'a pas pu déterminer le statut. Veuillez vérifier la réponse de l'API ci-dessus pour plus de détails."
             },
             "error": {
@@ -693,7 +693,19 @@
             "na": "N/D",
             "no_items": "Aucun élément",
             "qr_code": "Code QR",
-            "unknown": "Inconnu"
+            "unknown": "Inconnu",
+            "import_pasted_text": "Texte collé",
+            "importing_start": "Chiffrement et enregistrement de vos mots de passe…",
+            "importing_progress": "Enregistrement {{current}} sur {{total}} : {{title}}",
+            "import_item_failed": "Enregistrement impossible. Réessayez.",
+            "import_errors": {
+                "invalid_json": "Le texte JSON n'est pas valide.",
+                "no_rows": "Le fichier ne contient aucun mot de passe à importer.",
+                "missing_columns": "Le fichier ne contient pas de colonnes d'identifiant ou de mot de passe."
+            },
+            "export_more_lines": "(+{{count}} lignes)",
+            "export_decrypting_start": "Démarrage du déchiffrement…",
+            "export_decrypting_progress": "Déchiffrement {{current}} sur {{total}} : {{title}}"
         }
     },
     "cancel": "Annuler",
@@ -1282,7 +1294,7 @@
     "errors": {
         "address_too_long": "L'adresse est trop longue",
         "all_fields_required": "Tous les champs sont obligatoires",
-        "camera_dimensions_not_properly_initialized": "Camera not properly initialized",
+        "camera_dimensions_not_properly_initialized": "La caméra n'a pas démarré correctement",
         "cannot_decrypt_zotp_missing_zelfProof": "Impossible de décrypter le ZOTP : Zelf ID QR manquant. Ce ZOTP ne peut pas être décrypté sans un Zelf ID QR valide.",
         "cannot_swap_across_these_networks": "Vous ne pouvez pas encore échanger entre ces réseaux. Veuillez réessayer plus tard.",
         "chart_not_found": "Données du graphique non disponibles",
@@ -1298,11 +1310,11 @@
         "ERR_LIVENESS_FAILED": "La détection de vivacité a échoué",
         "ERR_UNPROCESSABLE_CONTENT": "Le Zelf ID QR n'a pas pu être décrypté",
         "ERR_VERIFICATION_FAILED": "La détection de vivacité a échoué",
-        "error_closing_popup": "Error closing window",
-        "error_initializing_biometrics": "Error initializing biometrics",
-        "error_sending_decryption_result_to_background": "Error communicating with extension",
-        "error_stopping_camera": "Error stopping camera",
-        "face_detection_error": "Face detection failed",
+        "error_closing_popup": "Erreur lors de la fermeture de la fenêtre",
+        "error_initializing_biometrics": "Erreur lors de l'initialisation de la biométrie",
+        "error_sending_decryption_result_to_background": "Erreur de communication avec l'extension",
+        "error_stopping_camera": "Erreur lors de l'arrêt de la caméra",
+        "face_detection_error": "Échec de la détection du visage",
         "face_not_central": "Votre visage n'est pas centré. Veuillez ajuster votre position et réessayer.",
         "failed_to_get_quote": "Impossible d'obtenir un devis pour cet échange.",
         "generic_identity": "Désolé, il semble y avoir eu un problème avec votre vérification d'identité. Veuillez réessayer.",
@@ -1328,8 +1340,8 @@
         "missing_solana_recipient": "Ajoutez ou restaurez votre adresse Solana dans le portefeuille pour recevoir sur Solana.",
         "must_be_greater_than": "Doit être supérieur à {{ value }}",
         "must_be_less_than": "Doit être inférieur à {{ value }}",
-        "no_decrypted_data_received_from_api": "No decrypted data received from the server",
-        "no_zelfproof_available_for_password_decryption": "No Zelf ID QR available for password decryption",
+        "no_decrypted_data_received_from_api": "Le serveur n'a renvoyé aucune donnée déchiffrée",
+        "no_zelfproof_available_for_password_decryption": "Aucun Zelf ID QR disponible pour déchiffrer ce mot de passe",
         "not_found": "Enregistrement non trouvé",
         "password_doesnt_match": "Les mots de passe ne correspondent pas",
         "password_incorrect": "Le mot de passe est incorrect",
@@ -1352,8 +1364,8 @@
         "swap_same_asset": "Vous ne pouvez pas échanger vers le même actif",
         "transaction_not_found": "Transaction non trouvée",
         "try_again": "Réessayer",
-        "unknown_error": "An unknown error occurred",
-        "user_cancelled_decryption": "Decryption was cancelled",
+        "unknown_error": "Une erreur inconnue s'est produite",
+        "user_cancelled_decryption": "Le déchiffrement a été annulé",
         "zelfName_is_taken": "Ce Zelf ID est déjà pris",
         "solana_insufficient_sol_for_fees": "SOL insuffisant. Vous n'avez pas assez de SOL pour couvrir les frais ou la création du compte.",
         "solana_insufficient_sol_for_rent": "SOL insuffisant. Vous n'avez pas assez de SOL pour payer la création du compte de destination.",
@@ -1363,7 +1375,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "En mode Swaps, les deux jetons doivent être sur le même réseau. Passez à Cross-chain ou modifiez votre sélection.",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "Cette clé est protégée par votre mot de passe principal. Saisissez-le et réessayez.",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "Trop de tentatives",
         "face_locked": "La vérification faciale est temporairement verrouillée. Réessayez dans {{ time }}.",
@@ -1692,8 +1704,8 @@
                 "card_holder": {
                     "label": "Nom du titulaire *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "Le nom du titulaire n'accepte que des lettres et des espaces (ainsi que ' - .).",
+                        "needs_letter": "Le nom du titulaire doit contenir au moins une lettre."
                     }
                 },
                 "expiry_month": {
@@ -1858,9 +1870,9 @@
                 "message": "Essayez d'ajuster vos termes de recherche"
             },
             "detail": {
-                "loading": "Chargement des détails de la note...",
+                "loading": "Chargement du mot de passe...",
                 "error": {
-                    "title": "Erreur de chargement de la note",
+                    "title": "Erreur de chargement du mot de passe",
                     "go_back": "Retour",
                     "not_found": "Enregistrement non trouvé",
                     "load_failed": "Échec du chargement des données du mot de passe. Veuillez réessayer.",
@@ -1917,20 +1929,20 @@
             "form": {
                 "title": "Ajouter un mot de passe",
                 "website": {
-                    "label": "Nom de la Banque *"
+                    "label": "URL du site web *"
                 },
                 "title_field": {
                     "label": "Nom de la Banque *",
                     "placeholder": "Sélectionner le type"
                 },
                 "email": {
-                    "label": "Nom de la Banque *"
+                    "label": "E-mail/Nom d'utilisateur *"
                 },
                 "password": {
-                    "label": "Nom de la Banque *"
+                    "label": "Mot de passe *"
                 },
                 "folder": {
-                    "label": "Nom de la Banque *",
+                    "label": "Organiser dans un dossier",
                     "placeholder": "Sélectionner le type",
                     "aria_label": "Basculer l'enregistrement en dossier"
                 },
@@ -1940,7 +1952,7 @@
                 },
                 "master_password": {
                     "section_title": "Signer avec votre Zelf ID",
-                    "label": "Nom de la Banque *",
+                    "label": "Mot de passe principal *",
                     "hint": "Nous exigeons le mot de passe {{ walletName }} pour chiffrer et stocker vos identifiants. Une vérification biométrique est toujours requise.",
                     "placeholder": "Saisissez le mot de passe principal"
                 },
@@ -1966,6 +1978,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "Générer",
+                    "generate_title": "Générer un mot de passe",
+                    "regenerate_title": "En générer un autre du même type",
+                    "strong": {
+                        "name": "Robuste",
+                        "description": "Mélange de lettres, de chiffres et de symboles"
+                    },
+                    "memorable": {
+                        "name": "Mémorisable",
+                        "description": "Des mots faciles à retenir avec des chiffres"
+                    },
+                    "numeric": {
+                        "name": "Numérique",
+                        "description": "Chiffres uniquement"
+                    },
+                    "alphanumeric": {
+                        "name": "Alphanumérique",
+                        "description": "Lettres et chiffres uniquement"
+                    },
+                    "symbolic": {
+                        "name": "Avec symboles",
+                        "description": "Comprend des symboles spéciaux"
                     }
                 }
             },
@@ -2136,10 +2173,10 @@
                     "copy_hint": "Cliquer pour copier"
                 },
                 "gateway_link": "Voir sur la Passerelle IPFS",
-                "bytes_unit": "bytes",
+                "bytes_unit": "octets",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "Épinglé et enregistré",
+                    "incomplete": "Incomplet"
                 }
             },
             "walrus": {
@@ -2155,9 +2192,9 @@
                 "view_link": "Voir sur Walrus",
                 "explorer_link": "Voir sur l'Explorateur",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "Réussi",
+                    "skipped": "Ignoré",
+                    "failed": "Échoué"
                 }
             },
             "zelfproof": {
@@ -2178,14 +2215,14 @@
         },
         "actions": {
             "back_to_passwords": "Retour aux mots de passe",
-            "add_another": "Ajouter une Autre Carte"
+            "add_another": "Ajouter un autre mot de passe"
         },
         "status": {
-            "success_title": "Note Stockée avec Succès !",
-            "error_title": "Erreur lors du Stockage de la Note",
+            "success_title": "Mot de passe enregistré avec succès !",
+            "error_title": "Erreur lors de l'enregistrement du mot de passe",
             "unknown_title": "Statut Inconnu",
-            "success_message": "Votre note est maintenant stockée en toute sécurité. Vous pouvez la consulter dans votre liste de notes ou ajouter une autre note.",
-            "error_message": "Veuillez examiner les détails de l'erreur ci-dessus et réessayer. Si le problème persiste, contactez le support.",
+            "success_message": "Votre mot de passe a été enregistré en toute sécurité avec vérification biométrique.",
+            "error_message": "Une erreur s'est produite lors de l'enregistrement de votre mot de passe. Veuillez réessayer.",
             "unknown_message": "Le système n'a pas pu déterminer le statut. Veuillez vérifier la réponse de l'API ci-dessus pour plus de détails."
         },
         "error": {

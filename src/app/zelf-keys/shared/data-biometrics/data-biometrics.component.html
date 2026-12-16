@@ -87,7 +87,7 @@
             fxLayoutAlign="center center"
             *ngIf="!camera.isLoading && camera.isLowQuality && !hasApiError"
         >
-            <img src="https://cdn.verifik.co/demo/nocameraenabled.svg" alt="Camera Error" class="data-biometrics-container__camera-error-image" />
+            <img src="https://cdn.verifik.co/demo/nocameraenabled.svg" [attr.alt]="t('zelf_keys.biometrics.camera_error.title')" class="data-biometrics-container__camera-error-image" />
             <h2 class="data-biometrics-container__error-camera-title">{{ t("zelf_keys.biometrics.camera_error.title") }}</h2>
             <p class="data-biometrics-container__error-camera-description">{{ t("zelf_keys.biometrics.camera_error.description") }}</p>
         </div>

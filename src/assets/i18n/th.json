@@ -693,7 +693,19 @@
             "na": "ไม่มี",
             "no_items": "ไม่มีรายการ",
             "qr_code": "คิวอาร์โค้ด",
-            "unknown": "ไม่ทราบ"
+            "unknown": "ไม่ทราบ",
+            "import_pasted_text": "ข้อความที่วาง",
+            "importing_start": "กำลังเข้ารหัสและบันทึกรหัสผ่านของคุณ…",
+            "importing_progress": "กำลังบันทึก {{current}} จาก {{total}}: {{title}}",
+            "import_item_failed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
+            "import_errors": {
+                "invalid_json": "ข้อความ JSON ไม่ถูกต้อง",
+                "no_rows": "ไฟล์ไม่มีรหัสผ่านให้นำเข้า",
+                "missing_columns": "ไฟล์ไม่มีคอลัมน์ชื่อผู้ใช้หรือรหัสผ่าน"
+            },
+            "export_more_lines": "(+{{count}} บรรทัด)",
+            "export_decrypting_start": "กำลังเริ่มถอดรหัส…",
+            "export_decrypting_progress": "กำลังถอดรหัส {{current}} จาก {{total}}: {{title}}"
         }
     },
     "cancel": "ยกเลิก",
@@ -1363,7 +1375,7 @@
         "stellar_soroban_not_supported": "Soroban (contract) assets are not supported in this wallet yet.",
         "stellar_invalid_asset_format": "Invalid Stellar asset. Use CODE:ISSUER (for example USDC:G…).",
         "swap_same_chain": "ในโหมด Swaps โทเค็นทั้งสองต้องอยู่บนเครือข่ายเดียวกัน สลับไปที่ Cross-chain หรือเปลี่ยนการเลือกของคุณ",
-        "ERR_MISSING_PASSWORD": "This key is protected with your master password. Enter it and try again.",
+        "ERR_MISSING_PASSWORD": "คีย์นี้ได้รับการปกป้องด้วยรหัสผ่านหลักของคุณ ป้อนรหัสแล้วลองอีกครั้ง",
         "ERR_ZELF_ID_STILL_ACTIVE": "This Zelf ID is still active. Sign in to it instead of recovering it to a new name.",
         "face_locked_title": "พยายามมากเกินไป",
         "face_locked": "การยืนยันใบหน้าถูกล็อกชั่วคราว ลองอีกครั้งใน {{ time }}",
@@ -1692,8 +1704,8 @@
                 "card_holder": {
                     "label": "ชื่อผู้ถือบัตร *",
                     "errors": {
-                        "invalid_chars": "Only letters and spaces (plus ' - .) are allowed in the card holder name.",
-                        "needs_letter": "The card holder name must include at least one letter."
+                        "invalid_chars": "ชื่อผู้ถือบัตรใช้ได้เฉพาะตัวอักษรและเว้นวรรค (รวมถึง ' - .)",
+                        "needs_letter": "ชื่อผู้ถือบัตรต้องมีตัวอักษรอย่างน้อยหนึ่งตัว"
                     }
                 },
                 "expiry_month": {
@@ -1967,6 +1979,31 @@
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
                     }
+                },
+                "generator": {
+                    "generate": "สร้าง",
+                    "generate_title": "สร้างรหัสผ่าน",
+                    "regenerate_title": "สร้างใหม่ด้วยประเภทเดิม",
+                    "strong": {
+                        "name": "รัดกุม",
+                        "description": "ผสมตัวอักษร ตัวเลข และสัญลักษณ์"
+                    },
+                    "memorable": {
+                        "name": "จำง่าย",
+                        "description": "คำที่จำง่ายพร้อมตัวเลข"
+                    },
+                    "numeric": {
+                        "name": "ตัวเลข",
+                        "description": "ตัวเลขเท่านั้น"
+                    },
+                    "alphanumeric": {
+                        "name": "ตัวอักษรและตัวเลข",
+                        "description": "ตัวอักษรและตัวเลขเท่านั้น"
+                    },
+                    "symbolic": {
+                        "name": "มีสัญลักษณ์",
+                        "description": "มีสัญลักษณ์พิเศษ"
+                    }
                 }
             },
             "share": {
@@ -2136,10 +2173,10 @@
                     "copy_hint": "คลิกเพื่อคัดลอก"
                 },
                 "gateway_link": "ดูบน IPFS Gateway",
-                "bytes_unit": "bytes",
+                "bytes_unit": "ไบต์",
                 "status": {
-                    "pinned_saved": "Pinned & Saved",
-                    "incomplete": "Incomplete"
+                    "pinned_saved": "ปักหมุดและบันทึกแล้ว",
+                    "incomplete": "ไม่สมบูรณ์"
                 }
             },
             "walrus": {
@@ -2155,9 +2192,9 @@
                 "view_link": "ดูบน Walrus",
                 "explorer_link": "ดูใน Explorer",
                 "status": {
-                    "success": "Success",
-                    "skipped": "Skipped",
-                    "failed": "Failed"
+                    "success": "สำเร็จ",
+                    "skipped": "ข้ามแล้ว",
+                    "failed": "ล้มเหลว"
                 }
             },
             "zelfproof": {

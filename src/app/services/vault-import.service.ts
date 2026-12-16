@@ -319,8 +319,8 @@ export class VaultImportService {
                     errors,
                     totalFound: credentials.length,
                 };
-            } catch (err: any) {
-                errors.push(`JSON parsing failed: ${err?.message || "Invalid JSON"}`);
+            } catch {
+                errors.push("invalid_json");
                 return { detectedProvider, credentials: [], errors, totalFound: 0 };
             }
         }
@@ -328,7 +328,7 @@ export class VaultImportService {
         // CSV parsing
         const rows = this.parseCsvRows(text);
         if (rows.length < 2) {
-            errors.push("No data rows found in CSV file.");
+            errors.push("no_rows");
             return { detectedProvider, credentials: [], errors, totalFound: 0 };
         }
 
@@ -416,7 +416,7 @@ export class VaultImportService {
 
         // Validate minimum required columns (at least password or username or url)
         if (passCol === -1 && userCol === -1) {
-            errors.push("Could not find username or password columns in the CSV file.");
+            errors.push("missing_columns");
             return { detectedProvider, credentials: [], errors, totalFound: 0 };
         }
 

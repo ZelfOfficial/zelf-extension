@@ -146,7 +146,19 @@
             "na": "N/A",
             "no_items": "No items",
             "qr_code": "QR code",
-            "unknown": "Unknown"
+            "unknown": "Unknown",
+            "import_pasted_text": "Pasted text",
+            "importing_start": "Encrypting and storing your passwords…",
+            "importing_progress": "Storing {{current}} of {{total}}: {{title}}",
+            "import_item_failed": "It could not be saved. Try again.",
+            "import_errors": {
+                "invalid_json": "The JSON text is not valid.",
+                "no_rows": "The file has no passwords to import.",
+                "missing_columns": "The file has no username or password columns."
+            },
+            "export_more_lines": "(+{{count}} more lines)",
+            "export_decrypting_start": "Starting decryption…",
+            "export_decrypting_progress": "Decrypting {{current}} of {{total}}: {{title}}"
         },
         "common": {
             "qr_code": "QR Code",
@@ -2063,6 +2075,31 @@
                         "get_zns_title": "Need more ZNS?",
                         "buy_presale": "Buy ZNS at Pre-Sale",
                         "earn_rewards": "Earn free ZNS in Rewards"
+                    }
+                },
+                "generator": {
+                    "generate": "Generate",
+                    "generate_title": "Generate password",
+                    "regenerate_title": "Generate another one of the same type",
+                    "strong": {
+                        "name": "Strong",
+                        "description": "Mix of letters, numbers, and symbols"
+                    },
+                    "memorable": {
+                        "name": "Memorable",
+                        "description": "Easy to remember words with numbers"
+                    },
+                    "numeric": {
+                        "name": "Numeric",
+                        "description": "Numbers only"
+                    },
+                    "alphanumeric": {
+                        "name": "Alphanumeric",
+                        "description": "Letters and numbers only"
+                    },
+                    "symbolic": {
+                        "name": "Symbolic",
+                        "description": "Includes special symbols"
                     }
                 }
             },
