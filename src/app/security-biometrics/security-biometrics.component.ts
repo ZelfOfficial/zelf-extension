@@ -20,6 +20,7 @@ import {
     isFaceReplayDetectedError,
     parseRetryAfterSeconds,
 } from "app/services/face-api/face-api.errors";
+import { SeedRevealAuthorizationService } from "app/services/seed-reveal-authorization.service";
 import { SigningAuthorizationService } from "app/services/signing-authorization.service";
 import { FACE_ONLY_PASSPHRASE } from "app/core/security/signing-gate.util";
 import { TagFlow, TagModel, TagsService } from "app/tags.service";
@@ -89,7 +90,8 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
         private _faceApi: FaceApiService,
         private _changeDetectorRef: ChangeDetectorRef,
         private _referralCapacity: ReferralCapacityService,
-        private _faceCaptureService: FaceCaptureService | null = null
+        private _faceCaptureService: FaceCaptureService | null = null,
+        private _seedReveal: SeedRevealAuthorizationService | null = null
     ) {
         this.form = this._formBuilder.group({
             hideBiometricsCheckbox: [false],
@@ -136,6 +138,9 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        // Leaving without a successful face check (cancel, back, another screen) drops the request to see the words.
+        if (!this.apiSuccess) this._seedReveal?.revoke();
+
         releaseAllCameraStreams();
         this._clearFaceLockTimer();
         this.unsubscriber$.next();
@@ -238,6 +243,10 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
             // #88: only a face decrypt that succeeded on this screen, started from a signing screen, approves it.
             if (this._isSigningReturn()) this._signingAuthorization.approvePending();
             else this._signingAuthorization.revoke();
+
+            // #179: the same face check already proves who asked to see the words; don't ask for the password again.
+            if (SeedRevealAuthorizationService.isSeedReturn(this.returnState)) this._seedReveal?.approvePending();
+            else this._seedReveal?.revoke();
 
             await this._showSuccessAndContinue(() => this._redirect());
         } catch (error) {
@@ -361,6 +370,7 @@ export class SecurityBiometricsComponent implements OnInit, OnDestroy {
         this._canNavigate = true;
         releaseAllCameraStreams();
         this._signingAuthorization.revoke();
+        this._seedReveal?.revoke();
         this.errorTitle = "";
         this.errorMessage = "";
 

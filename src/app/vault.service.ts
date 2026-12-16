@@ -6,6 +6,7 @@ import { AuthService } from "./services/auth.service";
 import { ChromeService } from "./chrome.service";
 import { WalletService } from "./wallet.service";
 import { ZaiService } from "./zai/zai.service";
+import { SeedRevealAuthorizationService } from "./services/seed-reveal-authorization.service";
 import { SigningAuthorizationService } from "./services/signing-authorization.service";
 import { MAX_BIOMETRIC_WINDOW_MINUTES } from "./core/security/signing-gate.util";
 
@@ -21,6 +22,7 @@ export class VaultService {
     private _passwordAttempts: number = 5;
     private _securityType: "password" | "pin" | "withoutPassword" = "password";
     private readonly _auth = inject(AuthService);
+    private readonly _seedReveal = inject(SeedRevealAuthorizationService);
 
     constructor(
         private _chromeService: ChromeService,
@@ -226,6 +228,7 @@ export class VaultService {
     async lockVault(): Promise<void> {
         void this._zaiService.revoke();
         this._signingAuthorization.revoke();
+        this._seedReveal.revoke();
         this._password = "";
         this._password$.next();
         this._lastVerified = 0;

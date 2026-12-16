@@ -14,6 +14,7 @@ import { CopyToClipboardBase } from "app/base/copy-to-clipboard/copy-to-clipboar
 import { ChromeService } from "app/chrome.service";
 import { MyArNSComponent } from "app/my-arns/my-arns.component";
 import { WalletSeedPhraseSheetComponent } from "app/wallet/wallet-seed-phrase-sheet/wallet-seed-phrase-sheet.component";
+import { SeedRevealAuthorizationService } from "app/services/seed-reveal-authorization.service";
 import { AddressMaskPipe } from "app/pipes/address-mask.pipe";
 import { TagModel, TagsService } from "app/tags.service";
 import { VaultService } from "app/vault.service";
@@ -60,7 +61,8 @@ export class WalletComponent extends CopyToClipboardBase implements OnInit, OnDe
         private _tagsService: TagsService,
         protected _chromeService: ChromeService,
         protected _snackBar: MatSnackBar,
-        protected _translocoService: TranslocoService
+        protected _translocoService: TranslocoService,
+        private _seedReveal: SeedRevealAuthorizationService
     ) {
         super(_chromeService, _snackBar, _translocoService);
 
@@ -78,7 +80,9 @@ export class WalletComponent extends CopyToClipboardBase implements OnInit, OnDe
 
         await this._chromeService.removeItem("parameters");
 
-        const shouldOpenSeedPhraseSheet = this.parameters.openSeedPhraseSheet === true;
+        // #179: also when coming back from the face check that was started in this sheet, so the words show right away.
+        const shouldOpenSeedPhraseSheet =
+            this.parameters.openSeedPhraseSheet === true || this._seedReveal.has(SeedRevealAuthorizationService.scopeForWallet(this.wallet));
 
         if (this.parameters.openMyArnsBottomSheet) this.openMyArnsBottomSheet();
 
