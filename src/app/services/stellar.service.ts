@@ -16,8 +16,36 @@ import {
     minimumAccountReserveXlm,
     minimumNewAccountBalanceXlm,
     parseClassicAsset,
+    stroopsToXlm,
 } from "./stellar-transaction.util";
+import {
+    buildChangeTrustTransaction,
+    canAffordNewTrustline,
+    findTrustline,
+    readTrustlines,
+    StellarTrustline,
+    trustlineCanBeRemoved,
+    TrustlineAction,
+    validateTrustlineAsset,
+} from "./stellar-trustline.util";
 import { stellarHistoryQueryParams } from "../core/utils/transaction-history-pagination.util";
+
+/** #147: what the Stellar assets screen needs to show trustlines and their reserve. */
+export interface StellarTrustlineOverview {
+    accountExists: boolean;
+    trustlines: StellarTrustline[];
+    nativeBalanceXlm: number;
+    /** Current minimum balance of the account (base reserves of the account and its sub-entries). */
+    minReserveXlm: number;
+    spendableXlm: number;
+    /** XLM locked by each trustline (one base reserve, 0.5 XLM today). */
+    baseReserveXlm: number;
+    feeXlm: number;
+    /** Minimum XLM that activates a new account (two base reserves). */
+    activationXlm: number;
+}
+
+type StellarSubmitContext = "payment" | "change_trust";
 
 @Injectable({
     providedIn: "root",
@@ -320,38 +348,11 @@ export class StellarService {
         if (!trimmed || !this.isValidStellarAddress(trimmed)) return null;
 
         try {
-            const acc = (await server.accounts().accountId(trimmed).call()) as unknown as {
-                subentry_count?: number;
-                num_sponsoring?: number;
-                num_sponsored?: number;
-                balances?: Array<{
-                    asset_type?: string;
-                    balance?: string;
-                    selling_liabilities?: string;
-                }>;
-            };
+            const acc = await server.accounts().accountId(trimmed).call();
 
-            const nativeEntry = acc.balances?.find((b) => b.asset_type === "native");
-            const nativeBalanceXlm = parseFloat(nativeEntry?.balance || "0") || 0;
-            const sellingLiabilitiesXlm = parseFloat(nativeEntry?.selling_liabilities || "0") || 0;
-            const minReserveXlm = minimumAccountReserveXlm(
-                baseReserveStroops,
-                acc.subentry_count || 0,
-                acc.num_sponsoring || 0,
-                acc.num_sponsored || 0,
-                sellingLiabilitiesXlm
-            );
-            const spendableXlm = Math.max(0, Number((nativeBalanceXlm - minReserveXlm - feeXlm).toFixed(7)));
-
-            return {
-                nativeBalanceXlm,
-                minReserveXlm,
-                spendableXlm,
-            };
+            return this._reserveFromAccount(acc, baseReserveStroops, feeXlm);
         } catch (err: unknown) {
-            const e = err as { response?: { status?: number }; constructor?: { name?: string } };
-
-            if (e?.response?.status === 404 || e?.constructor?.name === "NotFoundError") {
+            if (this._isNotFoundError(err)) {
                 const minReserveXlm = minimumNewAccountBalanceXlm(baseReserveStroops);
 
                 return {
@@ -362,6 +363,158 @@ export class StellarService {
             }
 
             return null;
+        }
+    }
+
+    /** Native balance, current minimum balance and spendable XLM of a loaded Horizon account. */
+    private _reserveFromAccount(
+        account: unknown,
+        baseReserveStroops: number,
+        feeXlm: number
+    ): { nativeBalanceXlm: number; minReserveXlm: number; spendableXlm: number } {
+        const acc = account as {
+            subentry_count?: number;
+            num_sponsoring?: number;
+            num_sponsored?: number;
+            balances?: Array<{ asset_type?: string; balance?: string; selling_liabilities?: string }>;
+        };
+        const nativeEntry = acc?.balances?.find((b) => b.asset_type === "native");
+        const nativeBalanceXlm = parseFloat(nativeEntry?.balance || "0") || 0;
+        const sellingLiabilitiesXlm = parseFloat(nativeEntry?.selling_liabilities || "0") || 0;
+        const minReserveXlm = minimumAccountReserveXlm(
+            baseReserveStroops,
+            acc?.subentry_count || 0,
+            acc?.num_sponsoring || 0,
+            acc?.num_sponsored || 0,
+            sellingLiabilitiesXlm
+        );
+        const spendableXlm = Math.max(0, Number((nativeBalanceXlm - minReserveXlm - feeXlm).toFixed(7)));
+
+        return { nativeBalanceXlm, minReserveXlm, spendableXlm };
+    }
+
+    private _isNotFoundError(err: unknown): boolean {
+        const e = err as { response?: { status?: number }; constructor?: { name?: string }; name?: string };
+
+        return e?.response?.status === 404 || e?.constructor?.name === "NotFoundError" || e?.name === "NotFoundError";
+    }
+
+    /** #147: trustlines of this account plus the reserve numbers shown on the Stellar assets screen. */
+    async getTrustlineOverview(address: string): Promise<StellarTrustlineOverview> {
+        const trimmed = address?.trim();
+
+        if (!trimmed || !this.isValidStellarAddress(trimmed)) {
+            throw new Error("Invalid Stellar address");
+        }
+
+        const server = await this._horizonServer();
+        const [baseFeeStroops, baseReserveStroops] = await Promise.all([server.fetchBaseFee(), this._fetchLatestBaseReserveStroops(server)]);
+        const feeXlm = baseFeeStroops / 1e7;
+        const base = {
+            baseReserveXlm: stroopsToXlm(baseReserveStroops),
+            feeXlm,
+            activationXlm: minimumNewAccountBalanceXlm(baseReserveStroops),
+        };
+
+        try {
+            const acc = await server.accounts().accountId(trimmed).call();
+
+            return {
+                ...base,
+                ...this._reserveFromAccount(acc, baseReserveStroops, feeXlm),
+                accountExists: true,
+                trustlines: readTrustlines(acc as unknown as Parameters<typeof readTrustlines>[0]),
+            };
+        } catch (err: unknown) {
+            if (!this._isNotFoundError(err)) throw err;
+
+            return {
+                ...base,
+                accountExists: false,
+                trustlines: [],
+                nativeBalanceXlm: 0,
+                minReserveXlm: base.activationXlm,
+                spendableXlm: 0,
+            };
+        }
+    }
+
+    /**
+     * #147: adds (`add`) or removes (`remove`, limit 0) the trustline CODE:ISSUER on the wallet's own Stellar account.
+     * Checks before signing: the seed belongs to `expectedAddress`, the account exists, the issuer exists (add),
+     * there is XLM for one more base reserve plus the fee (add), and the balance is zero (remove).
+     */
+    async changeTrustline(params: {
+        mnemonic: string;
+        code: string;
+        issuer: string;
+        action: TrustlineAction;
+        expectedAddress: string;
+    }): Promise<TransactionResult> {
+        if (!params.mnemonic?.trim()) {
+            throw new Error("Mnemonic is required for Stellar transactions");
+        }
+
+        const keypair = Keypair.fromSecret(this.getSecretKeyFromMnemonic(params.mnemonic));
+        const ownAddress = keypair.publicKey();
+
+        if (!params.expectedAddress?.trim() || params.expectedAddress.trim() !== ownAddress) {
+            throw new Error("errors.stellar_trustline_wrong_account");
+        }
+
+        const { code, issuer } = validateTrustlineAsset(params.code, params.issuer, ownAddress);
+        const server = await this._horizonServer();
+
+        let account: Horizon.AccountResponse;
+
+        try {
+            account = await server.loadAccount(ownAddress);
+        } catch (err: unknown) {
+            if (this._isNotFoundError(err)) throw new Error("errors.stellar_trustline_account_not_funded");
+
+            throw err;
+        }
+
+        const [baseFeeStroops, baseReserveStroops] = await Promise.all([server.fetchBaseFee(), this._fetchLatestBaseReserveStroops(server)]);
+        const feeXlm = baseFeeStroops / 1e7;
+        const existing = findTrustline(readTrustlines(account as unknown as Parameters<typeof readTrustlines>[0]), code, issuer);
+
+        if (params.action === "add") {
+            if (existing) throw new Error("errors.stellar_trustline_exists");
+
+            const reserve = this._reserveFromAccount(account, baseReserveStroops, feeXlm);
+
+            if (!canAffordNewTrustline(reserve.nativeBalanceXlm, reserve.minReserveXlm, stroopsToXlm(baseReserveStroops), feeXlm)) {
+                throw new Error("errors.stellar_trustline_reserve");
+            }
+
+            if (!(await this.destinationAccountExists(issuer))) {
+                throw new Error("errors.stellar_trustline_no_issuer");
+            }
+        } else {
+            if (!existing) throw new Error("errors.stellar_trustline_missing");
+
+            if (!trustlineCanBeRemoved(existing)) throw new Error("errors.stellar_trustline_has_balance");
+        }
+
+        const build = (acc: Horizon.AccountResponse): TransactionBuilder =>
+            buildChangeTrustTransaction({
+                account: acc,
+                code,
+                issuer,
+                action: params.action,
+                feeStroops: baseFeeStroops,
+                networkPassphrase: this._networkPassphrase(),
+            });
+
+        try {
+            return await this._submitBuilt(server, keypair, build(account), "change_trust");
+        } catch (err: unknown) {
+            if (!this._isBadSequenceError(err)) throw err;
+
+            const refreshed = await server.loadAccount(ownAddress);
+
+            return this._submitBuilt(server, keypair, build(refreshed), "change_trust");
         }
     }
 
@@ -493,10 +646,11 @@ export class StellarService {
         const txCode = (codes?.transaction || "").toLowerCase();
         const msg = ((err as Error)?.message || "").toLowerCase();
 
-        return txCode.includes("tx_bad_seq") || msg.includes("tx_bad_seq");
+        // _submitBuilt rethrows Horizon errors as i18n keys, so the mapped key also counts as a bad sequence.
+        return txCode.includes("tx_bad_seq") || msg.includes("tx_bad_seq") || msg.includes("errors.stellar_bad_sequence");
     }
 
-    private _mapHorizonSubmitError(err: unknown): string {
+    private _mapHorizonSubmitError(err: unknown, context: StellarSubmitContext = "payment"): string {
         const e = err as { name?: string; constructor?: { name?: string }; message?: string };
         const errName = (e?.name || e?.constructor?.name || "").toLowerCase();
         const rawMsg = (e?.message || "").trim();
@@ -514,6 +668,12 @@ export class StellarService {
         const opCode = (codes?.operations?.find((op) => op && op !== "op_success") || codes?.operations?.[0] || "").toLowerCase();
         const txCode = (codes?.transaction || "").toLowerCase();
         const combined = `${opCode} ${txCode} ${rawLower}`;
+
+        if (context === "change_trust") {
+            const trustKey = this._mapChangeTrustResult(combined);
+
+            if (trustKey) return trustKey;
+        }
 
         if (combined.includes("op_underfunded") || combined.includes("tx_insufficient_balance")) {
             return "errors.stellar_sender_reserve_exceeded";
@@ -544,7 +704,12 @@ export class StellarService {
         return typeof fallback === "string" ? fallback : JSON.stringify(fallback);
     }
 
-    private async _submitBuilt(server: Horizon.Server, keypair: Keypair, builder: TransactionBuilder): Promise<TransactionResult> {
+    private async _submitBuilt(
+        server: Horizon.Server,
+        keypair: Keypair,
+        builder: TransactionBuilder,
+        context: StellarSubmitContext = "payment"
+    ): Promise<TransactionResult> {
         const transaction = builder.setTimeout(180).build();
 
         transaction.sign(keypair);
@@ -557,7 +722,7 @@ export class StellarService {
                 status: "pending",
             };
         } catch (err: unknown) {
-            throw new Error(this._mapHorizonSubmitError(err));
+            throw new Error(this._mapHorizonSubmitError(err, context));
         }
     }
 
@@ -761,6 +926,31 @@ export class StellarService {
 
             throw err;
         }
+    }
+
+    /** #147: Horizon result codes of a changeTrust operation. */
+    private _mapChangeTrustResult(combined: string): string | null {
+        if (combined.includes("op_low_reserve") || combined.includes("op_underfunded") || combined.includes("tx_insufficient_balance")) {
+            return "errors.stellar_trustline_reserve";
+        }
+
+        if (combined.includes("op_invalid_limit") || combined.includes("op_cannot_delete")) {
+            return "errors.stellar_trustline_has_balance";
+        }
+
+        if (combined.includes("op_no_issuer")) {
+            return "errors.stellar_trustline_no_issuer";
+        }
+
+        if (combined.includes("op_self_not_allowed")) {
+            return "errors.stellar_trustline_invalid_issuer";
+        }
+
+        if (combined.includes("op_malformed")) {
+            return "errors.stellar_invalid_asset_format";
+        }
+
+        return null;
     }
 
     private _defaultResponse(): any {

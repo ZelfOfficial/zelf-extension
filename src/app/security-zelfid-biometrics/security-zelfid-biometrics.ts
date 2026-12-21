@@ -20,7 +20,7 @@ import {
     isFaceReplayDetectedError,
     parseRetryAfterSeconds,
 } from "app/services/face-api/face-api.errors";
-import { SigningAuthorizationService } from "app/services/signing-authorization.service";
+import { isSigningReturnRoute, SigningAuthorizationService } from "app/services/signing-authorization.service";
 import { FACE_ONLY_PASSPHRASE } from "app/core/security/signing-gate.util";
 import { TagFlow, TagModel } from "app/tags.service";
 import { ZelfIdsService } from "app/zelf-ids.service";
@@ -299,7 +299,7 @@ export class SecurityZelfidBiometricsComponent implements OnInit, OnDestroy {
 
     /** #88: screens whose pending signature this face step may approve (one-time, per request). */
     private _isSigningReturn(): boolean {
-        return ["/send/confirmation", "/swap", "/dapp/sign"].includes((this.returnState || "").split("?")[0]);
+        return isSigningReturnRoute(this.returnState);
     }
 
     private async _healWalletRequiresPassword(): Promise<void> {
