@@ -50,7 +50,7 @@ describe("SecurityBiometricsComponent signing authorization (#88)", () => {
         expect(signingAuth.has(scope)).toBeTrue();
     });
 
-    for (const ret of ["/swap", "/dapp/sign"]) {
+    for (const ret of ["/swap", "/dapp/sign", "/stellar-assets"]) {
         it(`approves the pending ${ret} signature after a successful face decrypt started from it`, async () => {
             const { component, signingAuth, scope } = setup(ret, true);
 
