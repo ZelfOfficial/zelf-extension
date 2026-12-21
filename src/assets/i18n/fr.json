@@ -868,7 +868,22 @@
             "open": "Ouvrir ce Zelf ID",
             "other": "Utiliser un autre nom",
             "other_hint": "Pour l'ouvrir, il faut votre visage et, s'il en a un, son mot de passe. Sinon, utilisez un autre nom : vos fonds dépendent de la phrase, pas du nom."
-        }
+        },
+        "import_qr_title": "Importez le QR de votre Zelf ID",
+        "import_qr_subtitle": "Téléversez le QR d'un Zelf ID que vous aviez déjà. Nous lierons son portefeuille à {{name}}.",
+        "import_qr_upload_hint": "Image PNG ou JPG du QR de votre Zelf ID",
+        "import_qr_reading": "Lecture de votre QR…",
+        "import_qr_found_title": "Nous avons trouvé votre portefeuille",
+        "import_qr_found_message": "Ce QR appartient à {{oldName}}. Le même portefeuille, avec ses adresses et ses fonds, sera lié à {{newName}}.",
+        "import_qr_unlock_note": "Ensuite, déverrouillez le QR avec son mot de passe ou son PIN, s'il en a un, et vérifiez votre visage.",
+        "import_qr_link_button": "Lier à {{name}}",
+        "import_qr_other": "Utiliser un autre QR",
+        "import_qr_active_title": "Ce Zelf ID est toujours actif",
+        "import_qr_active_message": "Ce QR appartient à {{oldName}}, qui est toujours actif. Connectez-vous avec lui au lieu de créer un nouveau nom.",
+        "import_qr_active_button": "Se connecter avec {{oldName}}",
+        "import_qr_grace_title": "Vous pouvez renouveler ce Zelf ID",
+        "import_qr_grace_message": "Ce QR appartient à {{oldName}}. Il a expiré, mais il est toujours lié à votre portefeuille. Ouvrez-le pour le renouveler.",
+        "import_qr_grace_button": "Ouvrir {{oldName}}"
     },
     "settings": {
         "networks_label": "Réseaux",
@@ -1182,7 +1197,8 @@
         "loading": "Chargement…",
         "show_password": "Afficher le mot de passe",
         "zelf_id": "Zelf ID",
-        "error": "Erreur"
+        "error": "Erreur",
+        "import_qr_code": "Importer un code QR"
     },
     "token": {
         "24h_performance": "Performance 24h",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "environ {{ hours }} heures",
         "face_replay_detected": "Cette photo a déjà été utilisée. Prenez une nouvelle photo et réessayez.",
         "BDAG_DEPRECATED": "Zelf met fin à la prise en charge de BlockDAG (BDAG). Vous ne pouvez plus activer BDAG ni enregistrer de nouveaux noms .bdag. Vos fonds sont en sécurité. Si vous détenez du BDAG, exportez vos 12 ou 24 mots de récupération et importez-les dans un autre portefeuille. Si vous avez un nom .bdag, vous pouvez obtenir le même nom en .zelf gratuitement. Vos autres portefeuilles et actifs ne sont pas affectés.",
-        "unknown": "Erreur inconnue"
+        "unknown": "Erreur inconnue",
+        "ERR_ZELF_PROOF_IN_USE": "Ce QR est toujours lié à son Zelf ID. Ouvrez ce Zelf ID avec le QR pour vous connecter ou le renouveler."
     },
     "swap": {
         "automatic": "Automatique",

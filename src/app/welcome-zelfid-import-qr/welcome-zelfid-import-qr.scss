@@ -1,0 +1,115 @@
+@use "../../styles/variables";
+@use "../../styles/buttons";
+@use "../../styles/welcome-device-frame" as device-frame;
+
+:host {
+    @include device-frame.welcome-device-host;
+    width: 100%;
+}
+
+@include device-frame.welcome-device-scale-rules;
+@include device-frame.welcome-device-shell;
+@include device-frame.welcome-device-scaled-zelf-card(welcome-import-qr);
+
+* {
+    box-sizing: border-box;
+}
+
+.welcome-import-qr {
+    &__header {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        width: 100%;
+    }
+
+    &__content {
+        flex-grow: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    &__chip {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: variables.$themeBackgroundSecondary;
+        color: variables.$themeText;
+        font-family: variables.$themeBodyFamily;
+        font-size: calc(13px * var(--zns-scale, 1));
+        font-weight: 600;
+    }
+
+    &__upload {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        margin-top: 8px;
+        padding: 16px;
+        border: 1px dashed variables.$themeBorder;
+        border-radius: 16px;
+        background: transparent;
+        color: variables.$themeText;
+        font-family: variables.$themeBodyFamily;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s variables.$smoothBezier;
+
+        &:hover:not(:disabled) {
+            border-color: variables.$primaryColor;
+            background: variables.$themeBackgroundSecondary;
+        }
+
+        &:disabled {
+            cursor: progress;
+            opacity: 0.8;
+        }
+    }
+
+    &__upload-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: variables.$themeBackgroundSecondary;
+        color: variables.$themeTextSecondary;
+    }
+
+    &__upload-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__upload-title {
+        font-size: calc(15px * var(--zns-scale, 1));
+        font-weight: 600;
+    }
+
+    &__upload-hint,
+    &__note {
+        font-size: calc(13px * var(--zns-scale, 1));
+        color: variables.$themeTextMuted;
+        line-height: 1.35;
+    }
+
+    &__note {
+        margin: 0;
+    }
+
+    &__buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        margin-top: auto;
+        padding-top: 16px;
+    }
+}

@@ -868,7 +868,22 @@
             "open": "이 Zelf ID 열기",
             "other": "다른 이름 사용",
             "other_hint": "열려면 얼굴 인증과, 설정된 경우 비밀번호가 필요합니다. 열 수 없다면 다른 이름을 사용하세요. 자금은 이름이 아니라 문구에 연결되어 있습니다."
-        }
+        },
+        "import_qr_title": "Zelf ID QR 가져오기",
+        "import_qr_subtitle": "이전에 사용하던 Zelf ID의 QR을 업로드하세요. 해당 지갑을 {{name}}에 연결합니다.",
+        "import_qr_upload_hint": "Zelf ID QR의 PNG 또는 JPG 이미지",
+        "import_qr_reading": "QR 읽는 중…",
+        "import_qr_found_title": "지갑을 찾았습니다",
+        "import_qr_found_message": "이 QR은 {{oldName}}의 것입니다. 같은 지갑이 주소와 자금과 함께 {{newName}}에 연결됩니다.",
+        "import_qr_unlock_note": "다음으로, 비밀번호나 PIN이 있다면 QR을 잠금 해제하고 얼굴을 인증하세요.",
+        "import_qr_link_button": "{{name}}에 연결",
+        "import_qr_other": "다른 QR 사용",
+        "import_qr_active_title": "이 Zelf ID는 아직 활성 상태입니다",
+        "import_qr_active_message": "이 QR은 아직 활성 상태인 {{oldName}}의 것입니다. 새 이름을 만들지 말고 이 ID로 로그인하세요.",
+        "import_qr_active_button": "{{oldName}}(으)로 로그인",
+        "import_qr_grace_title": "이 Zelf ID를 갱신할 수 있습니다",
+        "import_qr_grace_message": "이 QR은 {{oldName}}의 것입니다. 만료되었지만 아직 지갑에 연결되어 있습니다. 열어서 갱신하세요.",
+        "import_qr_grace_button": "{{oldName}} 열기"
     },
     "settings": {
         "networks_label": "네트워크",
@@ -1182,7 +1197,8 @@
         "loading": "로드 중…",
         "show_password": "비밀번호 표시",
         "zelf_id": "Zelf ID",
-        "error": "오류"
+        "error": "오류",
+        "import_qr_code": "QR 코드 가져오기"
     },
     "token": {
         "24h_performance": "24시간 성과",
@@ -1347,7 +1363,8 @@
         "face_locked_about_hours": "약 {{ hours }}시간",
         "face_replay_detected": "이 사진은 이미 사용되었습니다. 새 사진을 찍고 다시 시도하세요.",
         "BDAG_DEPRECATED": "Zelf는 BlockDAG(BDAG) 지원을 종료합니다. 더 이상 BDAG를 활성화하거나 새 .bdag 이름을 등록할 수 없습니다. 자금은 안전합니다. BDAG를 보유하고 있다면 12개 또는 24개의 복구 단어를 내보내 다른 지갑으로 가져오세요. .bdag 이름이 있다면 같은 이름을 .zelf에서 무료로 등록할 수 있습니다. 다른 지갑과 자산은 영향을 받지 않습니다.",
-        "unknown": "알 수 없는 오류"
+        "unknown": "알 수 없는 오류",
+        "ERR_ZELF_PROOF_IN_USE": "이 QR은 아직 원래 Zelf ID에 연결되어 있습니다. QR로 해당 Zelf ID를 열어 로그인하거나 갱신하세요."
     },
     "swap": {
         "automatic": "자동",
