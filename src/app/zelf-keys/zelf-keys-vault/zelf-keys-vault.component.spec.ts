@@ -22,6 +22,9 @@ describe("ZelfKeysVaultComponent", () => {
     let error$: BehaviorSubject<string | null>;
     let needsReverify$: BehaviorSubject<boolean>;
     let noteDataService: NoteDataService;
+    let calls: string[];
+    let walletService: WalletService;
+    let zelfKeysDataService: ZelfKeysDataService;
 
     beforeEach(() => {
         ZelfKeysVaultComponent.lastSelectedTab = "passwords";
@@ -54,6 +57,7 @@ describe("ZelfKeysVaultComponent", () => {
         routerSpy.navigate.and.resolveTo(true);
 
         noteDataService = new NoteDataService();
+        calls = [];
 
         const cdr = { detectChanges: jasmine.createSpy("detectChanges") } as unknown as ChangeDetectorRef;
         const chromeService = { onWalletChanged$: new Subject() } as unknown as ChromeService;
@@ -62,18 +66,31 @@ describe("ZelfKeysVaultComponent", () => {
         const paymentCardDataService = new PaymentCardDataService();
         const translocoService = { translate: (k: string) => k } as unknown as TranslocoService;
         const vaultService = { password: "" } as unknown as VaultService;
-        const walletService = {
+        walletService = {
             getCurrentWallet: jasmine.createSpy("getCurrentWallet").and.resolveTo({ fullTagName: "one610.zelf" }),
         } as unknown as WalletService;
-        const zelfIdsService = {} as unknown as ZelfIdsService;
-        const zelfKeysDataService = {
+        const track = (name: string) => jasmine.createSpy(name).and.callFake(async () => void calls.push(name));
+        const zelfIdsService = {
+            setTagName: track("setTagName"),
+            setDomain: track("setDomain"),
+            setZelfProof: track("setZelfProof"),
+            setTagNameObject: track("setTagNameObject"),
+            setFlow: track("setFlow"),
+        } as unknown as ZelfIdsService;
+        routerSpy.navigate.and.callFake(async () => {
+            calls.push("navigate");
+            return true;
+        });
+        zelfKeysDataService = {
             data$: data$.asObservable(),
             loading$: loading$.asObservable(),
             error$: error$.asObservable(),
             needsReverify$: needsReverify$.asObservable(),
             dataOwnerTag: "one610.zelf",
             walletTagForCache: () => "one610.zelf",
-            ensureLoadedForCurrentWallet: jasmine.createSpy("ensureLoadedForCurrentWallet").and.resolveTo(),
+            ensureLoadedForCurrentWallet: track("ensureLoadedForCurrentWallet"),
+            revalidate: track("revalidate"),
+            clearCache: track("clearCache"),
         } as unknown as ZelfKeysDataService;
 
         component = new ZelfKeysVaultComponent(
@@ -156,6 +173,27 @@ describe("ZelfKeysVaultComponent", () => {
 
         expect(openPurchaseSheet).toHaveBeenCalledWith("password", jasmine.objectContaining({ hasMasterPassword: false }));
         expect(routerSpy.navigate).not.toHaveBeenCalledWith(["/zelf-keys/passwords/detail"]);
+    });
+
+    it("checks the server again after showing the list in memory (#155, #209)", async () => {
+        await component.ngOnInit();
+
+        expect(calls.indexOf("ensureLoadedForCurrentWallet")).toBeLessThan(calls.indexOf("revalidate"));
+        expect(zelfKeysDataService.revalidate).toHaveBeenCalledWith("vault-enter");
+    });
+
+    it("drops the old list before «Recover it with your face», so the vault lists again after the face (#155)", async () => {
+        (walletService.getCurrentWallet as jasmine.Spy).and.resolveTo({
+            fullTagName: "one610.zelf",
+            publicData: { tagName: "one610.zelf", domain: "zelf" },
+            zelfProof: "proof",
+        });
+
+        await component.onReverify();
+
+        expect(zelfKeysDataService.clearCache).toHaveBeenCalledTimes(1);
+        expect(calls.indexOf("clearCache")).toBeLessThan(calls.indexOf("navigate"));
+        expect(routerSpy.navigate).toHaveBeenCalledWith(["/security-zelfid/password"], { queryParams: { return: "/zelf-keys/vault" } });
     });
 
     it("opens note detail when clicking a note item", async () => {

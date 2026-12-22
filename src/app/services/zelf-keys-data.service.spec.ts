@@ -126,3 +126,85 @@ describe("ZelfKeysDataService vault list session", () => {
         expect(service.data).toBeNull();
     });
 });
+
+describe("ZelfKeysDataService background refresh (#155, #209)", () => {
+    function setup(passwordsByRound: Array<unknown[] | "fail">) {
+        let round = 0;
+        const list = jasmine.createSpy("list").and.callFake(async (category: string) => {
+            if (category !== "password") return { data: [] };
+            const rows = passwordsByRound[Math.min(round++, passwordsByRound.length - 1)];
+            if (rows === "fail") throw { status: 500 };
+            return { data: rows };
+        });
+        const service = new ZelfKeysDataService(
+            {
+                ensureAccessTokenForCurrentWallet: async () => "token",
+                reauthenticateSession: async () => "token",
+                releaseVerifiedSession: () => undefined,
+                keepingVerifiedSession: false,
+                jwtMatchesCurrentWallet: () => true,
+                getJwtSessionTag: () => ({ tagName: "alice.zelf", domain: "zelf" }),
+            } as any,
+            {
+                removeItemSession: async () => undefined,
+                getItemSession: async () => null,
+                setItemSession: async () => undefined,
+            } as any,
+            {
+                getCurrentWallet: async () => ({ fullTagName: "alice.zelf", publicData: { tagName: "alice.zelf" } }),
+            } as any,
+            { list } as any
+        );
+        const loadingValues: boolean[] = [];
+        service.loading$.subscribe((value) => loadingValues.push(value));
+
+        return { service, list, loadingValues };
+    }
+
+    it("lists again in the background when the list is old, without a spinner", async () => {
+        const { service, list, loadingValues } = setup([[], [{ id: "from-phone" }]]);
+        await service.ensureLoadedForCurrentWallet({ reason: "vault-enter" });
+        expect(service.data?.passwords.length).toBe(0);
+        loadingValues.length = 0;
+        list.calls.reset();
+
+        await service.revalidate("vault-enter", 0);
+
+        expect(list).toHaveBeenCalledWith("password");
+        expect(service.data?.passwords.map((p: any) => p.id)).toEqual(["from-phone"]);
+        expect(loadingValues).not.toContain(true);
+    });
+
+    it("does not list again while the list is fresh", async () => {
+        const { service, list } = setup([[{ id: "1" }]]);
+        await service.ensureLoadedForCurrentWallet({ reason: "vault-enter" });
+        list.calls.reset();
+
+        await service.revalidate("vault-enter");
+
+        expect(list).not.toHaveBeenCalled();
+    });
+
+    it("keeps the list on screen when the background refresh fails", async () => {
+        const { service } = setup([[{ id: "1" }], "fail"]);
+        await service.ensureLoadedForCurrentWallet({ reason: "vault-enter" });
+
+        await service.revalidate("vault-enter", 0);
+
+        expect(service.data?.passwords.map((p: any) => p.id)).toEqual(["1"]);
+        expect(service.error).toBeNull();
+        expect(service.needsReverify).toBeFalse();
+    });
+
+    it("lists from the server again after the cache is cleared", async () => {
+        const { service, list } = setup([[], [{ id: "after-face" }]]);
+        await service.ensureLoadedForCurrentWallet({ reason: "vault-enter" });
+        await service.clearCache();
+        list.calls.reset();
+
+        await service.ensureLoadedForCurrentWallet({ reason: "vault-enter" });
+
+        expect(list).toHaveBeenCalledWith("password");
+        expect(service.data?.passwords.map((p: any) => p.id)).toEqual(["after-face"]);
+    });
+});
