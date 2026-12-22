@@ -40,6 +40,11 @@ const CACHE_KEY_PREFIX = "zelfKeysData";
 const CACHE_TTL_PREFIX = "zelfKeysDataTtl";
 const LEGACY_CACHE_KEY = "zelfKeysData";
 const LEGACY_CACHE_TTL_KEY = "zelfKeysDataTtl";
+/**
+ * The vault asks the server again for a list older than this (#155, #209). The list in memory
+ * never expired, so rows saved from the phone app or another browser did not show up until ↻.
+ */
+export const VAULT_REVALIDATE_AFTER_MS = 30_000;
 
 @Injectable({
     providedIn: "root",
@@ -55,6 +60,8 @@ export class ZelfKeysDataService {
     private _loadPromiseOwnerTag: string | null = null;
     private _loadGeneration = 0;
     private _walletSwitchPromise: Promise<ZelfKeysData> | null = null;
+    /** When the list shown came from the server (0 = never). */
+    private _fetchedAt = 0;
 
     constructor(
         private _authService: AuthService,
@@ -272,6 +279,7 @@ export class ZelfKeysDataService {
         await this._chromeService.removeItemSession(ttlKey);
 
         this._memoryOwnerTag = null;
+        this._fetchedAt = 0;
         this._data$.next(null);
         this._loading$.next(false);
         this._error$.next(null);
@@ -358,7 +366,7 @@ export class ZelfKeysDataService {
         return this.load(forceRefresh, reason);
     }
 
-    async load(forceRefresh: boolean = false, reason: string = "load"): Promise<ZelfKeysData> {
+    async load(forceRefresh: boolean = false, reason: string = "load", silent: boolean = false): Promise<ZelfKeysData> {
         const { ownerTag } = await this._getCacheKeys();
 
         if (this._loadPromise && this._loadPromiseOwnerTag !== ownerTag) {
@@ -381,7 +389,7 @@ export class ZelfKeysDataService {
         const loadGeneration = this._loadGeneration;
         this._loadPromiseOwnerTag = ownerTag;
 
-        this._loadPromise = this._loadInternal(forceRefresh, reason, loadGeneration).finally(() => {
+        this._loadPromise = this._loadInternal(forceRefresh, reason, loadGeneration, silent).finally(() => {
             if (this._loadPromiseOwnerTag === ownerTag) {
                 this._loadPromise = null;
                 this._loadPromiseOwnerTag = null;
@@ -391,7 +399,8 @@ export class ZelfKeysDataService {
         return this._loadPromise;
     }
 
-    private async _loadInternal(forceRefresh: boolean, reason: string, loadGeneration: number): Promise<ZelfKeysData> {
+    /** `silent`: the list stays on screen (no spinner) and a failure keeps it. */
+    private async _loadInternal(forceRefresh: boolean, reason: string, loadGeneration: number, silent = false): Promise<ZelfKeysData> {
         const emptyData = this._emptyData();
 
         await this._removeLegacyGlobalCacheOnce();
@@ -413,8 +422,10 @@ export class ZelfKeysDataService {
             return emptyData;
         }
 
-        this._loading$.next(true);
-        this._error$.next(null);
+        if (!silent) {
+            this._loading$.next(true);
+            this._error$.next(null);
+        }
 
         try {
             if (!forceRefresh) {
@@ -435,6 +446,7 @@ export class ZelfKeysDataService {
                     }
 
                     this._memoryOwnerTag = ownerTag;
+                    this._fetchedAt = cacheTtl - TTL_ONE_HOUR;
                     this._needsReverify$.next(false);
                     this._data$.next(cachedData);
                     this._loading$.next(false);
@@ -470,12 +482,24 @@ export class ZelfKeysDataService {
             await this._chromeService.setItemSession(ttlKey, Date.now() + TTL_ONE_HOUR);
 
             this._memoryOwnerTag = ownerTag;
+            this._fetchedAt = Date.now();
             this._needsReverify$.next(false);
             this._data$.next(data);
             this._loading$.next(false);
 
             return data;
         } catch (error) {
+            if (silent && this._data$.value) {
+                // A list is on screen: keep it. Opening an item still checks the session.
+                this._log("background list refresh failed — keeping the list", {
+                    reason,
+                    ownerTag,
+                    status: (error as { status?: unknown })?.status ?? null,
+                });
+
+                return this._data$.value;
+            }
+
             if (isListAuthError(error)) {
                 this._needsReverify$.next(true);
                 this._error$.next(null);
@@ -503,6 +527,22 @@ export class ZelfKeysDataService {
 
     async refresh(reason: string = "refresh"): Promise<ZelfKeysData> {
         return this.load(true, reason);
+    }
+
+    /**
+     * Brings the list on screen up to date with the server, without a spinner, when it is older
+     * than `maxAgeMs`: rows saved from another device show up without ↻ (#155, #209).
+     * Does nothing while another load runs, while the vault needs a face, or with no list yet.
+     */
+    async revalidate(reason: string, maxAgeMs: number = VAULT_REVALIDATE_AFTER_MS): Promise<void> {
+        if (!this._data$.value || this._loadPromise || this._needsReverify$.value) return;
+        if (Date.now() - this._fetchedAt < maxAgeMs) return;
+
+        const { ownerTag } = await this._getCacheKeys();
+        if (this._memoryOwnerTag !== ownerTag) return;
+
+        this._log("list older than allowed — refreshing in the background", { reason, ownerTag });
+        await this.load(true, reason, true);
     }
 
     /** Merge proof (or other fields) into a cached list row after lazy /proof hydration. */
