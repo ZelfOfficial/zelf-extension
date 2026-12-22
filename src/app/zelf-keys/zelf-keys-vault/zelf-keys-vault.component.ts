@@ -117,6 +117,8 @@ export class ZelfKeysVaultComponent implements OnInit, OnDestroy {
             forceRefresh: false,
             reason: "vault-enter",
         });
+        // The list in memory never expired: bring in what was saved from another device (#155, #209).
+        void this._zelfKeysDataService.revalidate("vault-enter");
 
         this._startWalletPollWatchdog();
     }
@@ -670,6 +672,9 @@ export class ZelfKeysVaultComponent implements OnInit, OnDestroy {
         }
 
         this._vaultService.password = "";
+        // After the face the vault comes back here: list again from the server, not the old
+        // list in memory, or a vault saved elsewhere still looks empty (#155).
+        await this._zelfKeysDataService.clearCache();
         await this._zelfIdsService.setTagName(tagName, null);
         await this._zelfIdsService.setDomain(publicData.domain || "zelf");
         await this._zelfIdsService.setZelfProof(wallet?.zelfProof || "");
