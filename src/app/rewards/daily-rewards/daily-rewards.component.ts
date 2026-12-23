@@ -60,6 +60,10 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
     private _submitting = false;
     private _claimOutcome: "pending" | "already-claimed" | "failed" = "pending";
     private _finalizeInterval: ReturnType<typeof setInterval> | null = null;
+    private _returnToRewardsTimer: ReturnType<typeof setTimeout> | null = null;
+
+    /** How long the prize stays on screen before going back to Rewards (#242). */
+    static readonly RETURN_AFTER_WIN_MS = 2500;
 
     constructor(
         private _rewardsService: RewardsService,
@@ -80,7 +84,28 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
         this.stopCountdown();
         this.stopContinuousSpin();
         this._clearFinalizeInterval();
+        this._cancelReturnToRewards();
         this._wipeSecrets();
+    }
+
+    /**
+     * After a confirmed prize, go back to Rewards, where the referrals are, once the prize was shown (#242).
+     * Rewards loads its balance and daily status again when it opens. Only a confirmed win calls this.
+     */
+    private _returnToRewardsAfterWin(): void {
+        if (this._returnToRewardsTimer) return;
+
+        this._returnToRewardsTimer = setTimeout(() => {
+            this._returnToRewardsTimer = null;
+            void this._router.navigate(["/rewards"]);
+        }, DailyRewardsComponent.RETURN_AFTER_WIN_MS);
+    }
+
+    private _cancelReturnToRewards(): void {
+        if (!this._returnToRewardsTimer) return;
+
+        clearTimeout(this._returnToRewardsTimer);
+        this._returnToRewardsTimer = null;
     }
 
     /**
@@ -448,6 +473,7 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
         }
 
         this._changeDetectorRef.markForCheck();
+        this._returnToRewardsAfterWin();
     }
 
     /** A failed delivery stays unclaimed. Already-claimed is handled before this runs. */
@@ -572,6 +598,8 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
                 this.nextClaimAvailable = this.pendingNextClaimAvailable;
                 this.startCountdown();
             }
+
+            this._returnToRewardsAfterWin();
         }, 3100);
     }
 

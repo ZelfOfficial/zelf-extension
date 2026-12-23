@@ -229,17 +229,40 @@ describe("DailyRewardsComponent identity claim", () => {
             expect(component.wonAmount).toBe(15);
             expect(component.hasSpunToday).toBeTrue();
             expect(component.errorMessage).toBeNull();
+
+            // #242: the prize stays on screen, then the wheel goes back to Rewards once.
+            const navigate = (component as any)._router.navigate as jasmine.Spy;
+            expect(navigate).not.toHaveBeenCalled();
+            jasmine.clock().tick(DailyRewardsComponent.RETURN_AFTER_WIN_MS);
+            expect(navigate).toHaveBeenCalledOnceWith(["/rewards"]);
             component.ngOnDestroy();
+        });
+
+        it("leaving the wheel before the return cancels it (#242)", async () => {
+            const { component, claim, answer } = await startSlowClaim();
+
+            answer(win);
+            await claim;
+            jasmine.clock().tick(3_400);
+            component.ngOnDestroy();
+            jasmine.clock().tick(DailyRewardsComponent.RETURN_AFTER_WIN_MS);
+
+            expect((component as any)._router.navigate).not.toHaveBeenCalled();
         });
 
         it("with no answer after the wait says the payout is in progress, then shows a late prize", async () => {
             const { component, claim, answer } = await startSlowClaim();
+            const navigate = (component as any)._router.navigate as jasmine.Spy;
 
             jasmine.clock().tick(DailyRewardsComponent.CLAIM_WAIT_MS + 200);
             expect(component.errorMessage).toBe("Delivery in progress");
             expect(component.isSpinning).toBeFalse();
             expect(component.canRetryClaim).toBeTrue();
             expect(component.hasSpunToday).toBeFalse();
+
+            // #242: no return while the payout is not confirmed.
+            jasmine.clock().tick(DailyRewardsComponent.RETURN_AFTER_WIN_MS * 2);
+            expect(navigate).not.toHaveBeenCalled();
 
             answer(win);
             await claim;
@@ -248,6 +271,9 @@ describe("DailyRewardsComponent identity claim", () => {
             expect(component.hasSpunToday).toBeTrue();
             expect(component.errorMessage).toBeNull();
             expect(component.canRetryClaim).toBeFalse();
+
+            jasmine.clock().tick(DailyRewardsComponent.RETURN_AFTER_WIN_MS);
+            expect(navigate).toHaveBeenCalledOnceWith(["/rewards"]);
             component.ngOnDestroy();
         });
     });
