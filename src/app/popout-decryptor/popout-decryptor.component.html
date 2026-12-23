@@ -176,8 +176,17 @@
                 ></canvas>
             </div>
 
+            <!-- Camera or face models not ready yet (#262) -->
+            <div *ngIf="preparing" class="password-decryptor__status" role="status" aria-live="polite">
+                <span class="material-symbols-outlined password-decryptor__status-icon" aria-hidden="true">hourglass_top</span>
+                <div class="password-decryptor__status-content">
+                    <span class="password-decryptor__status-title">{{ t("liveness.preparing_title") }}</span>
+                    <span class="password-decryptor__status-subtitle">{{ t("liveness.preparing_subtitle") }}</span>
+                </div>
+            </div>
+
             <!-- Face Detection Status - Glass pill overlay -->
-            <div *ngIf="errorFace" class="password-decryptor__status" role="status" aria-live="polite">
+            <div *ngIf="errorFace && !preparing" class="password-decryptor__status" role="status" aria-live="polite">
                 <span class="material-symbols-outlined password-decryptor__status-icon" aria-hidden="true">
                     {{ errorFace?.icon || "face" }}
                 </span>

@@ -165,6 +165,11 @@ export class DataBiometricsComponent implements OnInit, OnDestroy {
         this.unsubscriber$.complete();
     }
 
+    /** Camera or face models not ready yet (#262). */
+    get preparing(): boolean {
+        return !this.modelsFailed && !(this._modelsReady && this._previewReady);
+    }
+
     get takePicture$(): Observable<void> {
         return this._takePicture.asObservable();
     }

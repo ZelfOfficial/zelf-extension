@@ -58,8 +58,12 @@
                 </div>
 
                 <div *ngIf="!errorFace && !response.isLoading" class="data-biometrics-container__instructions-status">
-                    <div class="data-biometrics-container__instructions-title">{{ t("zelf_keys.biometrics.status.position_face_title") }}</div>
-                    <div class="data-biometrics-container__instructions-subtitle">{{ t("zelf_keys.biometrics.status.position_face_subtitle") }}</div>
+                    <div class="data-biometrics-container__instructions-title">
+                        {{ t(preparing ? "liveness.preparing_title" : "zelf_keys.biometrics.status.position_face_title") }}
+                    </div>
+                    <div class="data-biometrics-container__instructions-subtitle">
+                        {{ t(preparing ? "liveness.preparing_subtitle" : "zelf_keys.biometrics.status.position_face_subtitle") }}
+                    </div>
                 </div>
             </div>
         </div>
