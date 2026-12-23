@@ -38,6 +38,9 @@
     border-radius: 50%;
     background: variables.$themeCard;
     border: 1px solid variables.$themeBorder;
+    // The icon takes this colour, the same as the wallet name. As an image it was always black and
+    // could not be seen in dark mode (#264).
+    color: variables.$themeText;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -47,7 +50,6 @@
 .home-hub__avatar-img {
     width: calc(20px * var(--zns-space-scale, 1));
     height: calc(20px * var(--zns-space-scale, 1));
-    object-fit: contain;
     display: block;
 }
 
