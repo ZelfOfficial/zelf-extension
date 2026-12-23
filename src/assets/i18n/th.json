@@ -1268,6 +1268,10 @@
         "zelfproof_removed_successfully": "ลบ Zelf ID QR สำเร็จแล้ว"
     },
     "liveness": {
+        "preparing_title": "กำลังเตรียมการจดจำใบหน้า",
+        "preparing_subtitle": "จะพร้อมในไม่กี่วินาที",
+        "hold_still_title": "ใบหน้าอยู่ตรงกลางแล้ว",
+        "hold_still_subtitle": "อยู่นิ่ง ๆ สักครู่",
         "center_your_face": "จัดใบหน้าของคุณให้อยู่ตรงกลางหน้าจอ",
         "center_your_face_subtitle": "กรุณาตรวจสอบให้แน่ใจว่าใบหน้าของคุณอยู่ตรงกลาง",
         "get_closer_subtitle": "กรุณาเข้าใกล้ขึ้นอีกเล็กน้อยเพื่อการจดจำใบหน้าที่ดีขึ้น",

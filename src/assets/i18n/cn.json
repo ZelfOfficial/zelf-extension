@@ -1268,6 +1268,10 @@
         "zelfproof_removed_successfully": "Zelf ID QR 已成功移除"
     },
     "liveness": {
+        "preparing_title": "正在准备面部识别",
+        "preparing_subtitle": "几秒钟后即可使用。",
+        "hold_still_title": "面部已居中",
+        "hold_still_subtitle": "请保持不动片刻。",
         "center_your_face": "将您的脸居中在屏幕上",
         "center_your_face_subtitle": "请确保您的脸居中",
         "get_closer_subtitle": "请靠近一点以获得更好的面部识别。",

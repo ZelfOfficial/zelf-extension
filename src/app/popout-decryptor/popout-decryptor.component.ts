@@ -421,6 +421,11 @@ export class PopoutDecryptorComponent implements OnInit, OnDestroy {
         }
     }
 
+    /** Camera or face models not ready yet (#262). */
+    get preparing(): boolean {
+        return !this.modelsFailed && !this.response.isLoading && !(this._modelsReady && this._previewReady);
+    }
+
     private async _detectFace(): Promise<void> {
         const videoNgx = this.webcamRef?.nativeVideoElement;
 

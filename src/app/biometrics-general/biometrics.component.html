@@ -33,16 +33,19 @@
                 class="absolute top-0 left-0"
             ></canvas>
 
-            <div
-                *ngIf="errorFace && !response.isLoading"
-                class="biometric__status"
-                role="status"
-                aria-live="polite"
-            >
-                <span class="material-symbols-outlined biometric__status-icon" aria-hidden="true">{{ errorFace.icon || "face" }}</span>
+            <div *ngIf="(preparing || errorFace || faceFramed) && !response.isLoading" class="biometric__status" role="status" aria-live="polite">
+                <span class="material-symbols-outlined biometric__status-icon" aria-hidden="true">{{
+                    preparing ? "hourglass_top" : errorFace?.icon || "face"
+                }}</span>
                 <div class="biometric__status-content">
-                    <span class="biometric__status-title">{{ errorFace.title }}</span>
-                    <span class="biometric__status-subtitle">{{ errorFace.subtitle }}</span>
+                    <ng-container *ngIf="preparing; else guidance">
+                        <span class="biometric__status-title">{{ "liveness.preparing_title" | transloco }}</span>
+                        <span class="biometric__status-subtitle">{{ "liveness.preparing_subtitle" | transloco }}</span>
+                    </ng-container>
+                    <ng-template #guidance>
+                        <span class="biometric__status-title">{{ errorFace?.title || ("liveness.hold_still_title" | transloco) }}</span>
+                        <span class="biometric__status-subtitle">{{ errorFace?.subtitle || ("liveness.hold_still_subtitle" | transloco) }}</span>
+                    </ng-template>
                 </div>
             </div>
 

@@ -1268,6 +1268,10 @@
         "zelfproof_removed_successfully": "Zelf ID QR removido com sucesso"
     },
     "liveness": {
+        "preparing_title": "Preparando o reconhecimento facial",
+        "preparing_subtitle": "Ficará pronto em alguns segundos.",
+        "hold_still_title": "Rosto centralizado",
+        "hold_still_subtitle": "Não se mova por um momento.",
         "center_your_face": "Centralize seu rosto na tela",
         "center_your_face_subtitle": "Por favor, certifique-se de que seu rosto está centralizado",
         "get_closer_subtitle": "Por favor, aproxime-se um pouco para melhor reconhecimento facial.",

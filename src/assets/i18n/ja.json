@@ -1268,6 +1268,10 @@
         "zelfproof_removed_successfully": "Zelf ID QRが正常に削除されました"
     },
     "liveness": {
+        "preparing_title": "顔認証を準備しています",
+        "preparing_subtitle": "数秒で準備が整います。",
+        "hold_still_title": "顔が中央に入りました",
+        "hold_still_subtitle": "そのまま少しお待ちください。",
         "center_your_face": "画面の中央に顔を合わせてください",
         "center_your_face_subtitle": "顔が中央に来るようにしてください",
         "get_closer_subtitle": "顔認識をより良くするために、もう少し近づいてください。",
