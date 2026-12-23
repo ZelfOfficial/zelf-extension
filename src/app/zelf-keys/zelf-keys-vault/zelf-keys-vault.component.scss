@@ -611,7 +611,7 @@ $vault-orange: #ff5721;
     &__fab {
         position: fixed;
         right: calc(24px * var(--zns-space-scale, 1));
-        bottom: calc(82px * var(--zns-space-scale, 1));
+        bottom: calc(88px * var(--zns-space-scale, 1));
         z-index: 20;
         display: flex;
         align-items: center;
@@ -635,7 +635,9 @@ $vault-orange: #ff5721;
     &__sheet-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 50;
+        // Above the floating footer (z-index 1000). Below it, the footer covered «Importar CSV» and
+        // «Exportar» (#254).
+        z-index: 1100;
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -645,6 +647,9 @@ $vault-orange: #ff5721;
     &__sheet {
         width: 100%;
         max-width: 480px;
+        max-height: 100%;
+        overflow-y: auto;
+        box-sizing: border-box;
         padding: calc(8px * var(--zns-space-scale, 1)) calc(20px * var(--zns-space-scale, 1)) calc(20px * var(--zns-space-scale, 1));
         border-radius: calc(24px * var(--zns-space-scale, 1)) calc(24px * var(--zns-space-scale, 1)) 0 0;
         background: variables.$themeCard;
@@ -688,7 +693,7 @@ $vault-orange: #ff5721;
     &__dialog-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 60;
+        z-index: 1100;
         display: flex;
         align-items: center;
         justify-content: center;
