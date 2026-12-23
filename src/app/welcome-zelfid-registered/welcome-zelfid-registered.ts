@@ -65,12 +65,6 @@ export class WelcomeZelfidRegisteredComponent extends CopyToClipboardBase implem
 
         return [
             {
-                address: data.blockDAGAddress,
-                labelKey: "common.bdag_address",
-                logo: "assets/networks/bdag.png",
-                value: tagModel.displayBlockDAGAddress,
-            },
-            {
                 address: data.btcAddress,
                 labelKey: "common.btc_address",
                 logo: "assets/networks/btc.png",
