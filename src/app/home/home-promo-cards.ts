@@ -30,10 +30,13 @@ export const HOME_PROMO_CARDS: HomePromoCard[] = [
     {
         id: "change-logo",
         titleKey: "home_hub.promo_change_logo_title",
+        // Title and subtitle laid out like the Android card, without a button (#201). The subtitle says
+        // what the card opens here: Appearance (light, dark or system).
+        subtitleKey: "home_hub.promo_change_logo_subtitle",
         ctaKey: "home_hub.promo_change_logo_cta",
         route: "/settings",
         queryParams: { edit: "theme" },
-        // Same artwork, size and left placement as the Android change-icon card (#201).
+        // Same artwork and left placement as the Android change-icon card (#201).
         imageUrl: "assets/images/change-logo-coins.png",
         visualAlign: "start",
         chevron: true,
