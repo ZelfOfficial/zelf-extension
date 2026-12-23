@@ -603,6 +603,14 @@
             "export_decrypting_title": "資格情報を復号しています",
             "export_ready_count": "書き出し可能なパスワード {{count}} 件",
             "export_failed_count": "{{count}} 件の復号に失敗しました",
+            "export_next_group": "パスワード {{from}}–{{to}}（全 {{total}} 件）のために顔を確認してください。",
+            "export_ready_so_far": "これまでに {{count}} 件のパスワードの準備ができました。",
+            "export_partial_btn": "準備できた {{count}} 件だけをエクスポート",
+            "export_face_failed": "このグループを開けませんでした。もう一度顔を確認してください。",
+            "export_locked_count": "{{count}} 件はプランによりロックされています",
+            "export_skipped_count": "{{count}} 件はエクスポートに含まれていません",
+            "export_progress": "復号中 {{current}} / {{total}}：{{title}}",
+            "export_progress_start": "復号の準備中…",
             "export_format_label": "形式",
             "export_preview_label": "プレビュー",
             "download_file": "ダウンロード",
@@ -868,7 +876,22 @@
             "open": "この Zelf ID を開く",
             "other": "別の名前を使う",
             "other_hint": "開くには顔認証と、設定されている場合はパスワードが必要です。開けない場合は別の名前を使ってください。資金は名前ではなくフレーズに紐づいています。"
-        }
+        },
+        "import_qr_title": "Zelf ID の QR をインポート",
+        "import_qr_subtitle": "以前の Zelf ID の QR をアップロードしてください。そのウォレットを {{name}} に紐付けます。",
+        "import_qr_upload_hint": "Zelf ID の QR の PNG または JPG 画像",
+        "import_qr_reading": "QR を読み取り中…",
+        "import_qr_found_title": "ウォレットが見つかりました",
+        "import_qr_found_message": "この QR は {{oldName}} のものです。同じウォレットが、アドレスと資金とともに {{newName}} に紐付けられます。",
+        "import_qr_unlock_note": "次に、パスワードまたは PIN があれば QR をロック解除し、顔を確認します。",
+        "import_qr_link_button": "{{name}} に紐付ける",
+        "import_qr_other": "別の QR を使う",
+        "import_qr_active_title": "この Zelf ID はまだ有効です",
+        "import_qr_active_message": "この QR は {{oldName}} のもので、まだ有効です。新しい名前を作らず、こちらでサインインしてください。",
+        "import_qr_active_button": "{{oldName}} でサインイン",
+        "import_qr_grace_title": "この Zelf ID は更新できます",
+        "import_qr_grace_message": "この QR は {{oldName}} のものです。期限切れですが、まだウォレットに紐付いています。開いて更新してください。",
+        "import_qr_grace_button": "{{oldName}} を開く"
     },
     "settings": {
         "networks_label": "ネットワーク",
@@ -1182,7 +1205,8 @@
         "loading": "読み込み中…",
         "show_password": "パスワードを表示",
         "zelf_id": "Zelf ID",
-        "error": "エラー"
+        "error": "エラー",
+        "import_qr_code": "QRコードをインポート"
     },
     "token": {
         "24h_performance": "24時間のパフォーマンス",
@@ -1347,7 +1371,17 @@
         "face_locked_about_hours": "約{{ hours }}時間",
         "face_replay_detected": "この写真はすでに使用されています。新しい写真を撮って再度お試しください。",
         "BDAG_DEPRECATED": "Zelf は BlockDAG（BDAG）のサポートを終了します。BDAG を有効にしたり、新しい .bdag 名を登録したりすることはできなくなります。資金は安全です。BDAG をお持ちの場合は、12 または 24 のリカバリーワードをエクスポートし、別のウォレットにインポートしてください。.bdag 名をお持ちの場合は、同じ名前を .zelf で無料で取得できます。他のウォレットと資産には影響ありません。",
-        "unknown": "不明なエラー"
+        "unknown": "不明なエラー",
+        "ERR_ZELF_PROOF_IN_USE": "この QR はまだ元の Zelf ID に紐付いています。QR でその Zelf ID を開き、サインインまたは更新してください。",
+        "stellar_trustline_invalid_code": "アセットコードは 1〜12 文字の英数字で、XLM は使用できません。",
+        "stellar_trustline_invalid_issuer": "発行者は有効な Stellar アドレス（G で始まる）で、ご自身のアドレス以外である必要があります。",
+        "stellar_trustline_no_issuer": "発行者のアカウントが Stellar ネットワーク上に存在しません。",
+        "stellar_trustline_account_not_funded": "Stellar アカウントはまだ有効化されていません。先に XLM を受け取って有効化してください。",
+        "stellar_trustline_reserve": "このアセットのリザーブとネットワーク手数料に必要な XLM が不足しています。",
+        "stellar_trustline_exists": "このアセットはすでにアカウントで有効です。",
+        "stellar_trustline_missing": "このアセットはアカウントで有効になっていません。",
+        "stellar_trustline_has_balance": "アセットを削除できるのは残高が 0 のときだけです。",
+        "stellar_trustline_wrong_account": "この wallet は表示中の Stellar アカウントと一致しません。wallet を開き直して再度お試しください。"
     },
     "swap": {
         "automatic": "自動",
@@ -2776,5 +2810,37 @@
     "superapp": {
         "connecting_with": "{{appName}} に接続しています",
         "working_with": "{{appName}} と安全に連携しています"
+    },
+    "stellar_assets": {
+        "title": "Stellar アセット",
+        "entry_title": "Stellar アセット",
+        "entry_subtitle": "USDC、EURC などのアセットを有効にして受け取る",
+        "reserve_info": "XLM 以外のアセットを受け取るには、そのアセットのトラストライン（trustline）が必要です。トラストラインごとに残高から {{ reserve }} XLM がリザーブされ、削除すると戻ります。",
+        "account_inactive": "Stellar アカウントはまだ有効化されていません。少なくとも {{ min }} XLM を受け取って有効化してから、アセットを追加してください。",
+        "available_xlm": "利用可能な XLM",
+        "need_xlm": "アセットを追加するには、アカウントに少なくとも {{ amount }} XLM が必要です。",
+        "recommended": "おすすめ",
+        "your_assets": "その他の有効なアセット",
+        "active_balance": "有効 · 残高 {{ balance }}",
+        "issuer": "発行者",
+        "remove_hint": "アセットを削除できるのは残高が 0 のときだけです。",
+        "custom_title": "別のアセットを追加",
+        "code": "アセットコード（例：USDC）",
+        "issuer_address": "発行者アドレス（G…）",
+        "custom_hint": "コードと発行者はアセットの公式ページからコピーしてください。発行者が違うと、別のアセットのトラストラインが作成されます。",
+        "add_asset": "アセットを追加",
+        "confirm_add_title": "{{ code }} を追加",
+        "confirm_remove_title": "{{ code }} を削除",
+        "asset": "アセット",
+        "reserve": "リザーブ",
+        "confirm_add_note": "{{ code }} が有効な間、残高のうち {{ reserve }} XLM がリザーブされます。その後、Stellar アドレスで {{ code }} を受け取れます。",
+        "confirm_remove_note": "残高のうち {{ reserve }} XLM が解放されます。再度追加するまで {{ code }} は受け取れません。",
+        "added": "{{ code }} が有効になりました。受け取りできます。",
+        "removed": "{{ code }} を削除し、リザーブを解放しました。",
+        "no_address": "この wallet には Stellar アドレスがありません。",
+        "load_error": "Stellar アセットを読み込めませんでした。",
+        "retry": "再試行",
+        "receive_warning": "USDC など XLM 以外のアセットを受け取るには、まずアカウントで有効にしてください。",
+        "receive_link": "アセットを管理"
     }
 }

@@ -117,6 +117,13 @@ export class WelcomeZelfidAvailableComponent implements OnInit, OnDestroy {
         this._router.navigate(["../import"], { relativeTo: this._activatedRoute });
     }
 
+    /** #42: link the wallet of a Zelf ID QR (e.g. an expired one) to this free name. */
+    async goToImportQr(): Promise<void> {
+        if (this.referralLimitReached) return;
+
+        this._router.navigate(["../import-qr"], { relativeTo: this._activatedRoute });
+    }
+
     async goToSecurity(): Promise<void> {
         if (this.referralLimitReached) return;
 

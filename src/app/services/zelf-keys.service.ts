@@ -117,6 +117,29 @@ export interface RetrieveRequest {
 }
 
 /**
+ * POST /api/zelf-keys/retrieve/passwords: several passwords with one face capture (export).
+ * Every password comes back encrypted to clientPublicKey.
+ */
+export interface RetrievePasswordsBulkRequest {
+    faceBase64: string;
+    clientPublicKey: string;
+    /** Wallet master password (encrypted), as in RetrieveRequest.password. */
+    password?: string;
+    masterPassword?: string;
+    /** 1–50 items. `id` lets the server apply the plan lock. */
+    items: { zelfProof: string; v?: string; id?: string }[];
+}
+
+export interface RetrievePasswordsBulkResponseData {
+    success: { index: number; publicData?: Record<string, any>; pgp?: { encryptedMessage?: string } }[];
+    failed: { index: number; message?: string; code?: string }[];
+    total: number;
+    successCount: number;
+    failedCount: number;
+    maxBatchSize: number;
+}
+
+/**
  * Interface for previewing encrypted data (metadata only)
  */
 export interface PreviewRequest {
@@ -264,6 +287,19 @@ export class ZelfKeysService {
     async retrieve(request: RetrieveRequest): Promise<any> {
         const token = await this._authService.checkAccessToken();
         const url = `${this.baseUrl}${this.apiPath}/retrieve`;
+
+        return this._postWithFace("retrieve", url, request, {
+            headers: { Authorization: `Bearer ${token}` },
+        });
+    }
+
+    /**
+     * Open several passwords with one face capture (export). One capture is valid for one request,
+     * so a longer export needs a new capture per request.
+     */
+    async retrievePasswordsBulk(request: RetrievePasswordsBulkRequest): Promise<{ data: RetrievePasswordsBulkResponseData }> {
+        const token = await this._authService.checkAccessToken();
+        const url = `${this.baseUrl}${this.apiPath}/retrieve/passwords`;
 
         return this._postWithFace("retrieve", url, request, {
             headers: { Authorization: `Bearer ${token}` },

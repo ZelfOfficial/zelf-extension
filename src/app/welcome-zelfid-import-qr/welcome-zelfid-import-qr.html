@@ -1,0 +1,105 @@
+<ng-container *ngIf="errorTitle">
+    <welcome-error (goBack)="clearError()" [errorTitle]="errorTitle" [errorMessage]="errorMessage" [errorImage]="imageDataUrl"></welcome-error>
+</ng-container>
+
+<ng-container *ngIf="!errorTitle">
+    <div class="welcome-device-shell" *transloco="let t">
+        <div class="welcome-device-shell__item">
+            <div class="zelf-card welcome-import-qr">
+                <div class="zelf-card__header welcome-import-qr__header">
+                    <button mat-icon-button class="zelf-icon-button zelf-icon-button--40" type="button" (click)="goBack()" [disabled]="step === 'loading'">
+                        <svg viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M20.0898 5.8277H4.72478L8.08478 2.4677C8.53978 2.0127 8.53978 1.2777 8.08478 0.822695C7.62978 0.367695 6.89478 0.367695 6.43978 0.822695L1.08478 6.1777C0.62978 6.6327 0.62978 7.3677 1.08478 7.8227L6.43978 13.1777C6.89478 13.6327 7.62978 13.6327 8.08478 13.1777C8.53978 12.7227 8.53978 11.9877 8.08478 11.5327L4.72478 8.16103H20.0898C20.7314 8.16103 21.2564 7.63603 21.2564 6.99436C21.2564 6.3527 20.7314 5.8277 20.0898 5.8277Z"
+                            />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="zelf-card__content welcome-import-qr__content">
+                    <span class="welcome-import-qr__chip">{{ newFullName }}</span>
+
+                    <!-- Upload -->
+                    <ng-container *ngIf="step === 'upload' || step === 'loading'">
+                        <h2 class="zelf-card__title">{{ t("welcome.import_qr_title") }}</h2>
+                        <p class="zelf-card__subtitle">{{ t("welcome.import_qr_subtitle", { name: newFullName }) }}</p>
+
+                        <button class="welcome-import-qr__upload" type="button" data-testid="import-qr-upload" (click)="fileInput.click()" [disabled]="step === 'loading'">
+                            <span class="welcome-import-qr__upload-icon">
+                                <svg *ngIf="step === 'upload'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M4 4H10V10H4V4ZM14 4H20V10H14V4ZM4 14H10V20H4V14ZM14 14H17V17H14V14ZM17 17H20V20H17V17ZM17 14H20V11H17V14ZM14 20H11V17H14V20ZM11 14H8V11H11V14Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                                <mat-spinner *ngIf="step === 'loading'" diameter="22"></mat-spinner>
+                            </span>
+                            <span class="welcome-import-qr__upload-text">
+                                <span class="welcome-import-qr__upload-title">
+                                    {{ step === "loading" ? t("welcome.import_qr_reading") : t("common.upload_qr_image") }}
+                                </span>
+                                <span class="welcome-import-qr__upload-hint">{{ t("welcome.import_qr_upload_hint") }}</span>
+                            </span>
+                        </button>
+                        <input #fileInput (change)="fileBrowseHandler($event)" accept=".png,.jpg,.jpeg" hidden type="file" />
+                    </ng-container>
+
+                    <!-- The QR's wallet goes to the chosen name -->
+                    <ng-container *ngIf="step === 'confirm'">
+                        <h2 class="zelf-card__title">{{ t("welcome.import_qr_found_title") }}</h2>
+                        <p class="zelf-card__subtitle">{{ t("welcome.import_qr_found_message", { oldName: oldFullName, newName: newFullName }) }}</p>
+                        <p class="welcome-import-qr__note">{{ t("welcome.import_qr_unlock_note") }}</p>
+
+                        <div class="welcome-import-qr__buttons">
+                            <button
+                                class="zelf-button zelf-button--primary zelf-button--wide"
+                                data-testid="import-qr-link"
+                                mat-flat-button
+                                type="button"
+                                (click)="linkToNewName()"
+                            >
+                                {{ t("welcome.import_qr_link_button", { name: newFullName }) }}
+                            </button>
+                            <button class="zelf-button zelf-button--outlined zelf-button--wide" mat-flat-button type="button" (click)="reset()">
+                                {{ t("welcome.import_qr_other") }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <!-- The QR's own Zelf ID is still on record -->
+                    <ng-container *ngIf="step === 'existing'">
+                        <h2 class="zelf-card__title">
+                            {{ route === "grace" ? t("welcome.import_qr_grace_title") : t("welcome.import_qr_active_title") }}
+                        </h2>
+                        <p class="zelf-card__subtitle">
+                            {{
+                                route === "grace"
+                                    ? t("welcome.import_qr_grace_message", { oldName: oldFullName })
+                                    : t("welcome.import_qr_active_message", { oldName: oldFullName })
+                            }}
+                        </p>
+
+                        <div class="welcome-import-qr__buttons">
+                            <button
+                                class="zelf-button zelf-button--primary zelf-button--wide"
+                                data-testid="import-qr-existing"
+                                mat-flat-button
+                                type="button"
+                                (click)="openExisting()"
+                            >
+                                {{
+                                    route === "grace"
+                                        ? t("welcome.import_qr_grace_button", { oldName: oldFullName })
+                                        : t("welcome.import_qr_active_button", { oldName: oldFullName })
+                                }}
+                            </button>
+                            <button class="zelf-button zelf-button--outlined zelf-button--wide" mat-flat-button type="button" (click)="reset()">
+                                {{ t("welcome.import_qr_other") }}
+                            </button>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-container>

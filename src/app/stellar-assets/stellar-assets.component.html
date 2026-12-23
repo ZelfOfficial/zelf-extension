@@ -1,0 +1,315 @@
+<div class="zelf-card stellar-assets" *transloco="let t">
+    <div class="stellar-assets__header">
+        <div class="stellar-assets__col1">
+            <button
+                (click)="goBack()"
+                [attr.aria-label]="t('common.back')"
+                class="zelf-icon-button zelf-icon-button--secondary zelf-icon-button--40"
+                mat-flat-button
+                type="button"
+            >
+                <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M20.0898 5.8277H4.72478L8.08478 2.4677C8.53978 2.0127 8.53978 1.2777 8.08478 0.822695C7.62978 0.367695 6.89478 0.367695 6.43978 0.822695L1.08478 6.1777C0.62978 6.6327 0.62978 7.3677 1.08478 7.8227L6.43978 13.1777C6.89478 13.6327 7.62978 13.6327 8.08478 13.1777C8.53978 12.7227 8.53978 11.9877 8.08478 11.5327L4.72478 8.16103H20.0898C20.7314 8.16103 21.2564 7.63603 21.2564 6.99436C21.2564 6.3527 20.7314 5.8277 20.0898 5.8277Z"
+                    />
+                </svg>
+            </button>
+        </div>
+
+        <div class="stellar-assets__col2">
+            <p class="stellar-assets__title">{{ t("stellar_assets.title") }}</p>
+        </div>
+
+        <div class="stellar-assets__col3"></div>
+    </div>
+
+    <div class="zelf-card__content stellar-assets__content">
+        <zelf-loader *ngIf="loading"></zelf-loader>
+
+        <ng-container *ngIf="!loading">
+            <div class="zelf-message zelf-message--error zelf-message--column" *ngIf="loadErrorKey">
+                <p>{{ t(loadErrorKey) }}</p>
+
+                <button
+                    (click)="loadOverview()"
+                    *ngIf="loadErrorKey === 'stellar_assets.load_error'"
+                    class="zelf-button zelf-button--outlined zelf-button--thin"
+                    mat-flat-button
+                    type="button"
+                >
+                    {{ t("stellar_assets.retry") }}
+                </button>
+            </div>
+
+            <!-- List: recommended assets, other trustlines and a custom asset form -->
+            <ng-container *ngIf="overview && !pending">
+                <div class="tip-box">
+                    <ng-container *ngTemplateOutlet="infoIcon"></ng-container>
+
+                    <span class="tip-box__text">{{ t("stellar_assets.reserve_info", { reserve: overview.baseReserveXlm | displayAmount }) }}</span>
+                </div>
+
+                <div class="zelf-message zelf-message--error" *ngIf="!overview.accountExists">
+                    <p>{{ t("stellar_assets.account_inactive", { min: overview.activationXlm | displayAmount }) }}</p>
+                </div>
+
+                <div class="zelf-action-row stellar-assets__summary" *ngIf="overview.accountExists">
+                    <p class="stellar-assets__label">{{ t("stellar_assets.available_xlm") }}</p>
+                    <p class="stellar-assets__value">{{ overview.spendableXlm | displayAmount: 0 : "floor" }} XLM</p>
+                </div>
+
+                <p class="stellar-assets__hint stellar-assets__hint--warning" *ngIf="overview.accountExists && !canAddTrustline">
+                    {{ t("stellar_assets.need_xlm", { amount: xlmNeededForTrustline | displayAmount }) }}
+                </p>
+
+                <h5 class="stellar-assets__section-title">{{ t("stellar_assets.recommended") }}</h5>
+
+                <div class="stellar-assets__list">
+                    <div class="zelf-action-row stellar-assets__row" *ngFor="let row of curatedRows">
+                        <img [src]="'./assets/icons/xlm_logo.svg'" alt="" class="stellar-assets__icon" />
+
+                        <div class="stellar-assets__row-copy">
+                            <p class="stellar-assets__row-title">{{ row.code }} · {{ row.issuerName }}</p>
+                            <p class="stellar-assets__row-sub" *ngIf="!row.line">{{ row.name }}</p>
+                            <p class="stellar-assets__row-sub stellar-assets__row-sub--active" *ngIf="row.line">
+                                {{ t("stellar_assets.active_balance", { balance: row.line.balance | displayAmount }) }}
+                            </p>
+                            <p class="stellar-assets__row-issuer">{{ t("stellar_assets.issuer") }}: {{ shortKey(row.issuer) }}</p>
+                        </div>
+
+                        <button
+                            (click)="startAdd(row)"
+                            *ngIf="!row.line"
+                            [disabled]="!canAddTrustline"
+                            class="zelf-button zelf-button--primary zelf-button--thin stellar-assets__row-button"
+                            mat-flat-button
+                            type="button"
+                        >
+                            {{ t("common.add") }}
+                        </button>
+
+                        <button
+                            (click)="startRemove(row.line, row)"
+                            *ngIf="row.line"
+                            [disabled]="!canRemove(row.line)"
+                            class="zelf-button zelf-button--outlined zelf-button--thin stellar-assets__row-button"
+                            mat-flat-button
+                            type="button"
+                        >
+                            {{ t("common.remove") }}
+                        </button>
+                    </div>
+                </div>
+
+                <ng-container *ngIf="otherTrustlines.length">
+                    <h5 class="stellar-assets__section-title">{{ t("stellar_assets.your_assets") }}</h5>
+
+                    <div class="stellar-assets__list">
+                        <div class="zelf-action-row stellar-assets__row" *ngFor="let line of otherTrustlines">
+                            <img [src]="'./assets/icons/xlm_logo.svg'" alt="" class="stellar-assets__icon" />
+
+                            <div class="stellar-assets__row-copy">
+                                <p class="stellar-assets__row-title">{{ line.code }}</p>
+                                <p class="stellar-assets__row-sub stellar-assets__row-sub--active">
+                                    {{ t("stellar_assets.active_balance", { balance: line.balance | displayAmount }) }}
+                                </p>
+                                <p class="stellar-assets__row-issuer">{{ t("stellar_assets.issuer") }}: {{ shortKey(line.issuer) }}</p>
+                            </div>
+
+                            <button
+                                (click)="startRemove(line)"
+                                [disabled]="!canRemove(line)"
+                                class="zelf-button zelf-button--outlined zelf-button--thin stellar-assets__row-button"
+                                mat-flat-button
+                                type="button"
+                            >
+                                {{ t("common.remove") }}
+                            </button>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <p class="stellar-assets__hint" *ngIf="overview.trustlines.length">{{ t("stellar_assets.remove_hint") }}</p>
+
+                <h5 class="stellar-assets__section-title">{{ t("stellar_assets.custom_title") }}</h5>
+
+                <form class="stellar-assets__custom" [formGroup]="customForm" (ngSubmit)="startAddCustom()">
+                    <div class="zelf-input zelf-input--wide">
+                        <input
+                            autocomplete="off"
+                            class="zelf-input__control zelf-input__control--floating-label"
+                            formControlName="code"
+                            id="stellar-asset-code"
+                            maxlength="12"
+                            placeholder=" "
+                            spellcheck="false"
+                        />
+                        <label for="stellar-asset-code" class="zelf-input__floating-label">{{ t("stellar_assets.code") }}</label>
+                    </div>
+
+                    <div class="zelf-input zelf-input--wide">
+                        <input
+                            autocomplete="off"
+                            class="zelf-input__control zelf-input__control--floating-label"
+                            formControlName="issuer"
+                            id="stellar-asset-issuer"
+                            placeholder=" "
+                            spellcheck="false"
+                        />
+                        <label for="stellar-asset-issuer" class="zelf-input__floating-label">{{ t("stellar_assets.issuer_address") }}</label>
+                    </div>
+
+                    <p class="stellar-assets__hint">{{ t("stellar_assets.custom_hint") }}</p>
+
+                    <button
+                        [disabled]="customForm.invalid || !canAddTrustline"
+                        class="zelf-button zelf-button--outlined zelf-button--wide"
+                        mat-flat-button
+                        type="submit"
+                    >
+                        {{ t("stellar_assets.add_asset") }}
+                    </button>
+                </form>
+            </ng-container>
+
+            <!-- Confirm the pending change (#88 signing rule) -->
+            <form class="stellar-assets__confirm" [formGroup]="form" *ngIf="overview && pending">
+                <h4 class="stellar-assets__confirm-title">
+                    {{
+                        pending.action === "add"
+                            ? t("stellar_assets.confirm_add_title", { code: pending.code })
+                            : t("stellar_assets.confirm_remove_title", { code: pending.code })
+                    }}
+                </h4>
+
+                <div class="stellar-assets__details">
+                    <div class="zelf-action-row stellar-assets__detail">
+                        <p class="stellar-assets__label">{{ t("stellar_assets.asset") }}</p>
+                        <p class="stellar-assets__value">
+                            {{ pending.code }}<ng-container *ngIf="pending.issuerName"> · {{ pending.issuerName }}</ng-container>
+                        </p>
+                    </div>
+
+                    <div class="zelf-action-row stellar-assets__detail stellar-assets__detail--column">
+                        <p class="stellar-assets__label">{{ t("stellar_assets.issuer") }}</p>
+                        <p class="stellar-assets__value stellar-assets__value--key">{{ pending.issuer }}</p>
+                    </div>
+
+                    <div class="zelf-action-row stellar-assets__detail">
+                        <p class="stellar-assets__label">{{ t("stellar_assets.reserve") }}</p>
+                        <p class="stellar-assets__value">
+                            {{ pending.action === "add" ? "+" : "−" }}{{ overview.baseReserveXlm | displayAmount }} XLM
+                        </p>
+                    </div>
+
+                    <div class="zelf-action-row stellar-assets__detail">
+                        <p class="stellar-assets__label">{{ t("common.network_fee") }}</p>
+                        <p class="stellar-assets__value">{{ overview.feeXlm | displayAmount }} XLM</p>
+                    </div>
+                </div>
+
+                <p class="stellar-assets__hint">
+                    {{
+                        pending.action === "add"
+                            ? t("stellar_assets.confirm_add_note", { reserve: overview.baseReserveXlm | displayAmount, code: pending.code })
+                            : t("stellar_assets.confirm_remove_note", { reserve: overview.baseReserveXlm | displayAmount, code: pending.code })
+                    }}
+                </p>
+
+                <div
+                    class="zelf-input zelf-input--wide"
+                    [ngClass]="{ 'zelf-input--error': form.get('password')?.dirty && form.get('password')?.errors }"
+                    *ngIf="!passwordSet"
+                >
+                    <input
+                        [type]="showPassword ? 'text' : 'password'"
+                        autocomplete="off"
+                        class="zelf-input__control zelf-input__control--floating-label"
+                        formControlName="password"
+                        id="stellar-assets-password"
+                        name="password"
+                        placeholder=" "
+                        required
+                    />
+
+                    <label for="stellar-assets-password" class="zelf-input__floating-label">{{ t("common.password") }}</label>
+
+                    <button
+                        (click)="toggleShowPassword()"
+                        class="zelf-icon-button zelf-icon-button--transparent"
+                        type="button"
+                        mat-icon-button
+                        tabindex="-1"
+                    >
+                        <ng-container *ngTemplateOutlet="showPassword ? openEye : closedEye"></ng-container>
+                    </button>
+                </div>
+
+                <div class="zelf-message zelf-message--error" *ngIf="passwordError">
+                    <p>{{ t("errors.invalid_password", { remaining: remainingAttempts }) }}</p>
+                </div>
+
+                <div class="zelf-card__actions stellar-assets__actions">
+                    <button
+                        (click)="goToBiometrics()"
+                        [disabled]="sending || !hasCredentials"
+                        *ngIf="requiresBiometrics"
+                        class="zelf-button zelf-button--primary zelf-button--wide"
+                        mat-flat-button
+                        type="button"
+                    >
+                        {{ t("common.verify") }}
+                    </button>
+
+                    <button
+                        (click)="confirm()"
+                        [disabled]="sending || !hasCredentials"
+                        *ngIf="!requiresBiometrics"
+                        class="zelf-button zelf-button--primary zelf-button--wide"
+                        mat-flat-button
+                        type="button"
+                    >
+                        {{ t("common.confirm") }}
+
+                        <mat-spinner *ngIf="sending" mode="indeterminate" diameter="18"></mat-spinner>
+                    </button>
+
+                    <button
+                        (click)="cancelPending()"
+                        [disabled]="sending"
+                        class="zelf-button zelf-button--outlined zelf-button--wide"
+                        mat-flat-button
+                        type="button"
+                    >
+                        {{ t("common.cancel") }}
+                    </button>
+                </div>
+            </form>
+        </ng-container>
+    </div>
+</div>
+
+<ng-template #infoIcon>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="stellar-assets__info-icon">
+        <path
+            d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM10 11C9.45 11 9 10.55 9 10V6C9 5.45 9.45 5 10 5C10.55 5 11 5.45 11 6V10C11 10.55 10.55 11 10 11ZM11 15H9V13H11V15Z"
+            fill="#FF5721"
+        />
+    </svg>
+</ng-template>
+
+<ng-template #openEye>
+    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
+        <path
+            d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z"
+        />
+    </svg>
+</ng-template>
+
+<ng-template #closedEye>
+    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
+        <path
+            d="m644-428-58-58q9-47-27-88t-93-32l-58-58q17-8 34.5-12t37.5-4q75 0 127.5 52.5T660-500q0 20-4 37.5T644-428Zm128 126-58-56q38-29 67.5-63.5T832-500q-50-101-143.5-160.5T480-720q-29 0-57 4t-55 12l-62-62q41-17 84-25.5t90-8.5q151 0 269 83.5T920-500q-23 59-60.5 109.5T772-302Zm20 246L624-222q-35 11-70.5 16.5T480-200q-151 0-269-83.5T40-500q21-53 53-98.5t73-81.5L56-792l56-56 736 736-56 56ZM222-624q-29 26-53 57t-41 67q50 101 143.5 160.5T480-280q20 0 39-2.5t39-5.5l-36-38q-11 3-21 4.5t-21 1.5q-75 0-127.5-52.5T300-500q0-11 1.5-21t4.5-21l-84-82Zm319 93Zm-151 75Z"
+        />
+    </svg>
+</ng-template>

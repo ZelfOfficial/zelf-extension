@@ -90,6 +90,11 @@ const routes: Routes = [
                 loadComponent: () => import("./token-detail/token-detail.component").then((m) => m.TokenDetailComponent),
             },
             {
+                // #147: add / remove Stellar trustlines (USDC, EURC or any CODE + issuer).
+                path: "stellar-assets",
+                loadComponent: () => import("./stellar-assets/stellar-assets.component").then((m) => m.StellarAssetsComponent),
+            },
+            {
                 path: "activity",
                 loadComponent: () => import("./zelf-activity/zelf-activity.component").then((m) => m.ZelfActivityComponent),
             },
@@ -436,6 +441,11 @@ const routes: Routes = [
             {
                 path: "import",
                 loadComponent: () => import("./welcome-zelfid-import/welcome-zelfid-import").then((m) => m.WelcomeZelfidImportComponent),
+                canActivate: [ZelfIdNameGuard],
+            },
+            {
+                path: "import-qr",
+                loadComponent: () => import("./welcome-zelfid-import-qr/welcome-zelfid-import-qr").then((m) => m.WelcomeZelfidImportQrComponent),
                 canActivate: [ZelfIdNameGuard],
             },
             {

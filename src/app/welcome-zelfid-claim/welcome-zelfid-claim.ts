@@ -412,6 +412,13 @@ export class WelcomeZelfidClaimComponent implements OnInit, OnDestroy, AfterCont
         this._router.navigate(["/welcome-zelfid", "import"]);
     }
 
+    /** #42: link the wallet of a Zelf ID QR (e.g. an expired one) to the free name just chosen. */
+    async goToImportQr(): Promise<void> {
+        if (this.referralLimitReached) return;
+
+        this._router.navigate(["/welcome-zelfid", "import-qr"]);
+    }
+
     // --- Referral logic (absorbed from welcome-available) ---
 
     private _setReferralLimitReached(value: string): void {

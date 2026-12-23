@@ -52,6 +52,21 @@
                 </button>
             </div>
 
+            <!-- #147: assets other than XLM need a trustline before this account can receive them -->
+            <div class="tip-box receive-qr__trustline" *ngIf="symbol === 'XLM' && address">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="receive-qr__trustline-icon">
+                    <path
+                        d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM10 11C9.45 11 9 10.55 9 10V6C9 5.45 9.45 5 10 5C10.55 5 11 5.45 11 6V10C11 10.55 10.55 11 10 11ZM11 15H9V13H11V15Z"
+                        fill="#FF5721"
+                    />
+                </svg>
+
+                <span class="tip-box__text">
+                    {{ t("stellar_assets.receive_warning") }}
+                    <button type="button" class="tip-box__link" (click)="openStellarAssets()">{{ t("stellar_assets.receive_link") }}</button>
+                </span>
+            </div>
+
             <div class="zelf-action-row receive-qr__action-row receive-qr__action-row--substrate" *ngIf="needsSubstrateAddress">
                 <div class="receive-qr__action-col receive-qr__action-col--wide">
                     <p class="receive-qr__token-type">

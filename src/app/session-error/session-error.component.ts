@@ -14,8 +14,15 @@ import { LanguageComponent } from "app/language/language.component";
 export class SessionErrorComponent {
     constructor(private _router: Router) {}
 
-    tryAgain() {
-        this._router.navigate(["/"], { replaceUrl: true });
+    /** Session, public key and domains are only loaded when the app starts, so start it again. */
+    tryAgain(): void {
+        this.restartApp();
+    }
+
+    /** Seam for tests. */
+    restartApp(): void {
+        location.hash = "#/";
+        location.reload();
     }
 
     async goToDownload(): Promise<void> {

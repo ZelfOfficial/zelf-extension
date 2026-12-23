@@ -127,6 +127,23 @@
                 </div>
             </div>
 
+            <!-- #147: Stellar accounts need a trustline to receive USDC, EURC or any asset other than XLM -->
+            <button
+                (click)="openStellarAssets()"
+                *ngIf="isStellarAsset && !showBlockdagNotice"
+                class="zelf-action-row token-detail__stellar-assets"
+                type="button"
+            >
+                <span class="token-detail__stellar-assets-copy">
+                    <span class="token-detail__stellar-assets-title">{{ t("stellar_assets.entry_title") }}</span>
+                    <span class="token-detail__stellar-assets-sub">{{ t("stellar_assets.entry_subtitle") }}</span>
+                </span>
+
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+
             <div class="token-detail__tabs">
                 <div class="animated-tabs">
                     <div

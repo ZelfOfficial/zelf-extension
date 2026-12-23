@@ -6,9 +6,11 @@
                 {{ mode === 'single' ? t('zelf_keys.vault.export_item') : t('zelf_keys.vault.export_title') }}
             </h2>
             <p class="privy-modal__subtitle">
-                {{ state === 'ready' 
-                    ? t('zelf_keys.vault.export_ready_count', { count: decryptedCredentials.length }) 
-                    : t('zelf_keys.vault.export_biometrics_explain', { count: items.length }) 
+                {{ state === 'ready'
+                    ? t('zelf_keys.vault.export_ready_count', { count: decryptedCredentials.length })
+                    : isGrouped
+                        ? t('zelf_keys.vault.export_next_group', { from: groupFrom, to: groupTo, total: items.length })
+                        : t('zelf_keys.vault.export_biometrics_explain', { count: items.length })
                 }}
             </p>
         </div>
@@ -19,7 +21,13 @@
 
     <!-- State 1: Locked -->
     <div *ngIf="state === 'locked'" class="privy-modal__content">
-        <div *ngIf="hasMasterPassword" class="privy-modal__field">
+        <p *ngIf="isFollowUpGroup" class="privy-modal__footnote">
+            {{ t('zelf_keys.vault.export_ready_so_far', { count: decryptedCredentials.length }) }}
+        </p>
+
+        <p *ngIf="groupError" class="privy-modal__warning" role="alert">{{ groupError }}</p>
+
+        <div *ngIf="needsMasterPassword" class="privy-modal__field">
             <label class="privy-modal__label" for="exportMasterPass">
                 {{ t('zelf_keys.vault.master_password_label') }}
             </label>
@@ -37,10 +45,20 @@
             type="button"
             class="privy-modal__primary-btn"
             (click)="onStartUnlock()"
-            [disabled]="hasMasterPassword && !masterPassword.trim()"
+            [disabled]="needsMasterPassword && !masterPassword.trim()"
         >
             <span class="material-symbols-outlined">face</span>
             {{ t('zelf_keys.vault.export_scan_face_btn') }}
+        </button>
+
+        <button
+            *ngIf="isFollowUpGroup && decryptedCredentials.length > 0"
+            type="button"
+            class="privy-modal__secondary-btn"
+            (click)="onExportReady()"
+        >
+            <span class="material-symbols-outlined">download</span>
+            {{ t('zelf_keys.vault.export_partial_btn', { count: decryptedCredentials.length }) }}
         </button>
 
         <p class="privy-modal__footnote">
@@ -87,6 +105,12 @@
         <!-- Failure note if any -->
         <p *ngIf="failedCount > 0" class="privy-modal__warning">
             {{ t('zelf_keys.vault.export_failed_count', { count: failedCount }) }}
+        </p>
+        <p *ngIf="lockedCount > 0" class="privy-modal__warning">
+            {{ t('zelf_keys.vault.export_locked_count', { count: lockedCount }) }}
+        </p>
+        <p *ngIf="skippedCount > 0" class="privy-modal__warning">
+            {{ t('zelf_keys.vault.export_skipped_count', { count: skippedCount }) }}
         </p>
 
         <!-- Actions -->
