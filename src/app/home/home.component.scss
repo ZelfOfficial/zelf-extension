@@ -256,38 +256,6 @@
         }
     }
 
-    &__start-toggle {
-        width: 100%;
-        text-align: left;
-        border-radius: 16px !important;
-        padding: calc(14px * var(--zns-space-scale, 1)) !important;
-        border: 1px solid variables.$themeBorder !important;
-        background: variables.$themeCard !important;
-        height: auto !important;
-        line-height: 1.35 !important;
-    }
-
-    &__start-title {
-        display: block;
-        font-weight: 700;
-        font-size: calc(16px * var(--zns-font-scale, 1));
-        color: variables.$themeText;
-    }
-
-    &__start-sub {
-        display: block;
-        margin-top: 6px;
-        font-size: calc(13px * var(--zns-font-scale, 1));
-        color: variables.$themeTextSecondary;
-        font-weight: 400;
-    }
-
-    &__start-progress {
-        margin-top: calc(10px * var(--zns-space-scale, 1));
-        font-size: calc(13px * var(--zns-font-scale, 1));
-        color: variables.$themeTextMuted;
-    }
-
     &__quick-row {
         width: 100%;
         flex-wrap: wrap;

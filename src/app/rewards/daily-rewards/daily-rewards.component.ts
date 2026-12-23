@@ -13,6 +13,8 @@ import { ZelfIdsService } from "app/zelf-ids.service";
 import { RewardsService, WheelSegment, RouletteWheelResponse, DailyRewardResponse } from "../../services/rewards.service";
 import { WalletService } from "../../wallet.service";
 import { TagsService } from "../../tags.service";
+import { startGuideOwnerKey } from "app/home/home-start-guide/start-guide";
+import { StartGuideStoreService } from "app/home/home-start-guide/start-guide-store.service";
 import {
     dailyRewardErrorTranslationKey,
     DailyRewardClaimRequest,
@@ -68,7 +70,8 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
         private _zelfIdsService: ZelfIdsService,
         private _translocoService: TranslocoService,
         private _router: Router,
-        private _changeDetectorRef: ChangeDetectorRef
+        private _changeDetectorRef: ChangeDetectorRef,
+        private _startGuideStore: StartGuideStoreService
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -184,6 +187,7 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
                 });
             } else if (wheelConfig.alreadyClaimedToday) {
                 this.hasSpunToday = true;
+                this._markStartGuideStep();
 
                 if ((wheelConfig.todayReward?.currency || "").toUpperCase() === "BDAG") {
                     this.errorMessage = this._translocoService.translate("errors.BDAG_DEPRECATED");
@@ -412,6 +416,8 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
                 this._stopSpinWithoutReward();
                 return;
             }
+
+            this._markStartGuideStep();
 
             // Store the winning data
             this.pendingWinningIndex = response.reward.winningIndex;
@@ -689,7 +695,13 @@ export class DailyRewardsComponent implements OnInit, OnDestroy {
         );
     }
 
+    /** «Empieza aquí» (#150): once the wheel is spun, its step stays done on this Zelf ID. */
+    private _markStartGuideStep(): void {
+        void this._startGuideStore.markDailyRewardClaimed(startGuideOwnerKey(this.tagName, this.domain)).catch(() => undefined);
+    }
+
     private _markAlreadyClaimed(): void {
+        this._markStartGuideStep();
         this._claimOutcome = "already-claimed";
         this.pendingWinningIndex = null;
         this.canRetryClaim = false;

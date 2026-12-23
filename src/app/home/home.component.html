@@ -112,14 +112,8 @@
             </div>
         </section>
 
-        <section class="home-hub__section home-hub__section--start" *ngIf="showStartHere">
-            <button type="button" class="home-hub__start-toggle" mat-flat-button>
-                <span class="home-hub__start-title">{{ t("home_hub.start_here_title") }}</span>
-                <span class="home-hub__start-sub">{{ t("home_hub.start_here_subtitle") }}</span>
-            </button>
-            <div class="home-hub__start-progress">
-                {{ t("home_hub.start_here_progress", { current: startHereCurrent, total: startHereTotal }) }}
-            </div>
+        <section class="home-hub__section home-hub__section--start" *ngIf="startGuide">
+            <home-start-guide [state]="startGuide" (toggle)="onStartGuideToggle()" />
         </section>
 
         <section class="home-hub__section">
