@@ -313,6 +313,8 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
 
             if (this._released || this.response?.base64Image) return;
 
+            this.signalReport = this._faceCaptureService.lastSignalReport ?? this.signalReport;
+
             if (detection.length > 0) {
                 this.lastFace = detection[0];
                 this.errorFace = null;

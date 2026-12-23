@@ -3,6 +3,7 @@ import * as faceapi from "@vladmandic/face-api";
 
 import { HttpWrapperService } from "app/http-wrapper.service";
 import { CaptureSignalReport, CaptureSignalsService, VideoInputSummary } from "app/services/capture-signals.service";
+import { FrameAnalysisService } from "app/services/frame-analysis.service";
 import { MediaStreamService } from "app/services/media-stream.service";
 import { isDevBiometricsBypassEnabled, loadDevBiometricsFixtureBase64 } from "app/utils/dev-biometrics-bypass.util";
 import { FacingMode, OvalData } from "../biometrics-general/sdk.models";
@@ -81,12 +82,17 @@ export class FaceCaptureService {
     static readonly DEFAULT_ASPECT_RATIO = 0.75;
     static readonly CAPTURE_JPEG_QUALITY = 0.92;
 
+    /** Signals of the current capture, or of the last one when no camera is open. */
     lastSignalReport: CaptureSignalReport | null = null;
+
+    private _inspectedVideo: HTMLVideoElement | null = null;
+    private _streamReport: CaptureSignalReport | null = null;
 
     constructor(
         private _httpWrapperService: HttpWrapperService,
         private _mediaStreamService: MediaStreamService,
-        private _captureSignalsService: CaptureSignalsService
+        private _captureSignalsService: CaptureSignalsService,
+        private _frameAnalysis: FrameAnalysisService | null = null
     ) {}
 
     /**
@@ -97,9 +103,30 @@ export class FaceCaptureService {
             streamOrVideo && "srcObject" in streamOrVideo
                 ? (streamOrVideo.srcObject as MediaStream | null)
                 : (streamOrVideo as MediaStream | null);
+        const video = streamOrVideo instanceof HTMLVideoElement ? streamOrVideo : null;
+
+        this._inspectedVideo = video;
+        this._streamReport = null;
+        this.lastSignalReport = null;
+        if (video) this._frameAnalysis?.watch(video);
+
         const report = await this._captureSignalsService.collectSignals(stream);
+
+        // Another preview started while this one was being inspected: its signals are the ones that count.
+        if (this._inspectedVideo !== video) return report;
+
+        this._streamReport = report;
         this.lastSignalReport = report;
-        return report;
+        this._updateFrameSignals();
+
+        return this.lastSignalReport;
+    }
+
+    /** Adds what the frames have shown so far to the report of the camera (#95). */
+    private _updateFrameSignals(): void {
+        if (!this._streamReport || !this._frameAnalysis) return;
+
+        this.lastSignalReport = this._captureSignalsService.withFrameAnalysis(this._streamReport, this._frameAnalysis.summary());
     }
 
     /**
@@ -231,7 +258,18 @@ export class FaceCaptureService {
         input: HTMLImageElement | HTMLVideoElement | HTMLCanvasElement,
         minConfidence = 0.2
     ): Promise<any[]> {
-        return faceapi.detectAllFaces(input as any, new faceapi.SsdMobilenetv1Options({ minConfidence })).withFaceLandmarks();
+        const video = input instanceof HTMLVideoElement ? input : null;
+
+        if (video && video !== this._inspectedVideo) void this.inspectStream(video);
+
+        const faces = await faceapi.detectAllFaces(input as any, new faceapi.SsdMobilenetv1Options({ minConfidence })).withFaceLandmarks();
+
+        if (video && video === this._inspectedVideo) {
+            this._frameAnalysis?.addLandmarks(faces[0]?.landmarks);
+            this._updateFrameSignals();
+        }
+
+        return faces;
     }
 
     /**
@@ -377,6 +415,12 @@ export class FaceCaptureService {
      */
     releaseVideo(video?: HTMLVideoElement | null): void {
         if (!video) return;
+
+        if (video === this._inspectedVideo) {
+            this._updateFrameSignals();
+            this._frameAnalysis?.stop(video);
+            this._inspectedVideo = null;
+        }
 
         let stream: unknown = null;
         try {
