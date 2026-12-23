@@ -307,3 +307,140 @@ describe("BiometricsGeneralComponent without face models (#232)", () => {
         component.ngOnDestroy();
     });
 });
+
+describe("BiometricsGeneralComponent getting ready and camera format (#262)", () => {
+    let component: any;
+    let models: BehaviorSubject<boolean | null>;
+    let faceCapture: FaceCaptureService;
+    let video: HTMLVideoElement;
+    let host: HTMLElement;
+    let format: { width: number; height: number };
+
+    beforeEach(() => {
+        host = document.createElement("div");
+        document.body.appendChild(host);
+        models = new BehaviorSubject<boolean | null>(null);
+        const media = new MediaStreamService();
+        faceCapture = new FaceCaptureService({ encryptMessage: async () => "pgp" } as any, media, new CaptureSignalsService());
+        spyOn(faceCapture, "inspectStream").and.resolveTo({ videoInputs: [] } as any);
+
+        component = new BiometricsGeneralComponent(
+            { markForCheck() {}, detectChanges() {} } as any,
+            {} as any,
+            media,
+            { listen: () => () => undefined } as any,
+            { translate: (key: string) => key } as any,
+            { getDeviceData: () => ({ time: 250 }), faceapi$: models.asObservable() } as any,
+            { nativeElement: host } as any,
+            faceCapture
+        );
+
+        format = { width: 1280, height: 720 };
+        video = document.createElement("video");
+        Object.defineProperty(video, "readyState", { get: () => 2 });
+        Object.defineProperty(video, "videoWidth", { get: () => format.width });
+        Object.defineProperty(video, "videoHeight", { get: () => format.height });
+        // The element keeps the size of the old format until Angular draws it again.
+        Object.defineProperty(video, "clientWidth", { get: () => 789 });
+        Object.defineProperty(video, "clientHeight", { get: () => 444 });
+
+        void component.ngOnInit();
+        component.camera.dimensions.video.max = { width: 789, height: 444 };
+        component.webcamRef = { nativeVideoElement: video };
+        component.maskResultCanvasRef = { nativeElement: document.createElement("canvas") };
+    });
+
+    afterEach(() => {
+        component.ngOnDestroy();
+        host.remove();
+    });
+
+    const ovalCenter = () => component.face.video.center.x;
+
+    it("moves the oval to the center of the new frame when the camera goes from 16:9 to 4:3", () => {
+        component._checkVideoStreamReady();
+        expect(component.camera.dimensions.video.width).toBe(789);
+        expect(ovalCenter()).toBeCloseTo(394.5);
+
+        format = { width: 1280, height: 960 };
+        video.dispatchEvent(new Event("resize"));
+
+        expect(component.camera.dimensions.video.width).toBe(592);
+        expect(component.camera.dimensions.video.height).toBe(444);
+        expect(ovalCenter()).toBe(296);
+        expect(component.maskResultCanvasRef.nativeElement.width).toBe(592);
+    });
+
+    it("grows back when the camera returns to 16:9", () => {
+        format = { width: 1280, height: 960 };
+        component._checkVideoStreamReady();
+        expect(component.camera.dimensions.video.width).toBe(592);
+
+        format = { width: 1280, height: 720 };
+        video.dispatchEvent(new Event("resize"));
+
+        expect(component.camera.dimensions.video.width).toBe(789);
+    });
+
+    it("keeps the oval as it is when the camera repeats the size it already had", () => {
+        component._checkVideoStreamReady();
+        const mask = spyOn(component, "_drawOvalCenterAndMask");
+
+        video.dispatchEvent(new Event("resize"));
+
+        expect(mask).not.toHaveBeenCalled();
+    });
+
+    it("looks at the face again right after a format change", () => {
+        const detect = spyOn(faceCapture, "detectFacesWithLandmarks").and.returnValue(new Promise(() => undefined));
+        component._checkVideoStreamReady();
+        component._modelsReady = true;
+        expect(detect).not.toHaveBeenCalled();
+
+        format = { width: 1280, height: 960 };
+        video.dispatchEvent(new Event("resize"));
+
+        expect(detect).toHaveBeenCalledTimes(1);
+    });
+
+    it("ignores a format change after the camera was released", () => {
+        component._checkVideoStreamReady();
+        component._releaseCamera();
+
+        format = { width: 1280, height: 960 };
+        video.dispatchEvent(new Event("resize"));
+
+        expect(component.camera.dimensions.video.width).toBe(789);
+    });
+
+    it("says it is getting ready until both the camera and the models are ready", () => {
+        spyOn(faceCapture, "detectFacesWithLandmarks").and.returnValue(new Promise(() => undefined));
+        expect(component.preparing).toBeTrue();
+
+        component._checkVideoStreamReady();
+        expect(component.preparing).toBeTrue();
+
+        models.next(true);
+        expect(component.preparing).toBeFalse();
+    });
+
+    it("does not say it is getting ready when the models cannot run", () => {
+        models.next(false);
+
+        expect(component.preparing).toBeFalse();
+        expect(component.modelsFailed).toBeTrue();
+    });
+
+    it("stops showing the face as placed when nobody is in front of the camera", async () => {
+        component._checkVideoStreamReady();
+        component.faceFramed = true;
+        spyOn(faceCapture, "detectFacesWithLandmarks").and.resolveTo([]);
+        const oval = spyOn(component, "_drawStatusOval");
+
+        await component._detectFace();
+
+        expect(component.faceFramed).toBeFalse();
+        expect(component.errorFace.title).toBe("zelf_keys.biometrics.errors.no_face_detected");
+        expect(oval).toHaveBeenCalledWith(jasmine.anything(), false);
+    });
+});

@@ -1280,6 +1280,10 @@
         "zelfproof_removed_successfully": "Zelf ID QR가 성공적으로 제거되었습니다"
     },
     "liveness": {
+        "preparing_title": "얼굴 인식을 준비하는 중",
+        "preparing_subtitle": "몇 초 후에 준비됩니다.",
+        "hold_still_title": "얼굴이 중앙에 있습니다",
+        "hold_still_subtitle": "잠시 움직이지 마세요.",
         "center_your_face": "화면 중앙에 얼굴을 위치시키세요",
         "center_your_face_subtitle": "얼굴이 중앙에 위치하도록 해주세요",
         "get_closer_subtitle": "더 나은 얼굴 인식을 위해 조금 더 가까이 와주세요.",

@@ -1280,6 +1280,10 @@
         "zelfproof_removed_successfully": "Matagumpay na naalis ang Zelf ID QR"
     },
     "liveness": {
+        "preparing_title": "Inihahanda ang pagkilala ng mukha",
+        "preparing_subtitle": "Magiging handa ito sa loob ng ilang segundo.",
+        "hold_still_title": "Nakagitna ang mukha",
+        "hold_still_subtitle": "Huwag gumalaw sandali.",
         "center_your_face": "I-center ang iyong mukha sa screen",
         "center_your_face_subtitle": "Mangyaring siguraduhing nasa gitna ang iyong mukha",
         "get_closer_subtitle": "Mangyaring lumapit nang kaunti para sa mas magandang pagkilala ng mukha.",

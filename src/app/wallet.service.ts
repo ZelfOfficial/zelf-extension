@@ -84,7 +84,8 @@ export class WalletService {
 
         this._userFingerPrint = this.getUserFingerprint();
 
-        this.loadModels();
+        const opened = performance.now();
+        void this.loadModels().then(() => this._reportFaceModelsTime(opened));
 
         this._breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small]).subscribe((result) => {
             this.deviceData.isMobile = result.matches;
@@ -385,6 +386,14 @@ export class WalletService {
         } finally {
             outputs.forEach((tensor) => tensor.dispose());
         }
+    }
+
+    /** How long face recognition took to be ready since the app opened (#262). Also in the Performance panel. */
+    private _reportFaceModelsTime(start: number): void {
+        if (this._faceapi.value !== true) return;
+
+        const { duration } = performance.measure("zelf-face-models-ready", { start });
+        console.info(`Face recognition ready in ${Math.round(duration)} ms`);
     }
 
     detectOS() {

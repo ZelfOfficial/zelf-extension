@@ -48,6 +48,23 @@ import { DataBiometricsComponent } from "app/zelf-keys/shared/data-biometrics/da
             expect(detect).toHaveBeenCalledTimes(2);
         });
 
+        it("says it is getting ready until both the camera and the models are ready (#262)", () => {
+            component._modelsReady = false;
+            component._previewReady = true;
+            expect(component.preparing).toBeTrue();
+
+            component._modelsReady = true;
+            component._previewReady = false;
+            expect(component.preparing).toBeTrue();
+
+            component._previewReady = true;
+            expect(component.preparing).toBeFalse();
+
+            component._modelsReady = false;
+            component.modelsFailed = true;
+            expect(component.preparing).toBeFalse();
+        });
+
         it("turns the camera off and shows the message when the models cannot run", () => {
             component._failModels();
 

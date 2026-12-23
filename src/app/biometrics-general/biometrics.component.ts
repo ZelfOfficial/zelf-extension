@@ -70,12 +70,16 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
     private _modelsReady = false;
     private _previewReady = false;
     private _unbindPreview: () => void = () => undefined;
+    private _unwatchFormat: () => void = () => undefined;
 
     /** Toggled to remount ngx-webcam after the camera was released and the screen is still open. */
     cameraAttached = true;
 
     /** This browser cannot run the face models (#232). */
     modelsFailed = false;
+
+    /** The last frame had the face in place: green oval, only the capture is left. */
+    faceFramed = false;
 
     //ACTIVE DEBUG GRAPHIC MODE
     debugIndex!: number;
@@ -179,6 +183,11 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
         this.unsubscriber$.complete();
     }
 
+    /** Camera or face models not ready yet. The screen says so instead of leaving an oval that does not react (#262). */
+    get preparing(): boolean {
+        return !this.modelsFailed && !(this._modelsReady && this._previewReady);
+    }
+
     public get takePicture$(): Observable<void> {
         return this._takePicture.asObservable();
     }
@@ -247,6 +256,7 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
             this.camera.isLoading = false;
             this._setVideoDimensions(videoNgx);
             this._drawOvalCenterAndMask();
+            this._watchVideoFormat(videoNgx);
             this.canNavigate.emit(true);
             void this._inspectActiveStream(videoNgx);
 
@@ -262,6 +272,34 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
 
         videoNgx.addEventListener("loadeddata", onFirstFrame, { once: true });
     };
+
+    /**
+     * A camera can change format with the preview open (16:9 to 4:3). Measure again, or the oval stays where the old
+     * frame was and a face placed inside it never counts as centered (#262).
+     */
+    private _watchVideoFormat(video: HTMLVideoElement): void {
+        this._unwatchFormat();
+
+        const onResize = () => {
+            if (this._released || this.response?.base64Image) return;
+
+            const { width, height } = this.camera.dimensions.video;
+            const fitted = this._fitVideo(video);
+            // The event also fires when the camera opens, with the size already in use.
+            if (this.displayMode === "portrait" || !fitted || (fitted.width === width && fitted.height === height)) return;
+
+            this._setVideoDimensions(video);
+            this._drawOvalCenterAndMask();
+
+            // The result on screen was for the old frame: look at the new one now.
+            clearTimeout(this._intervals.detectFace);
+            this._intervals.detectFace = null;
+            if (this._modelsReady) this._startFaceDetectionInterval();
+        };
+
+        video.addEventListener("resize", onResize);
+        this._unwatchFormat = () => video.removeEventListener("resize", onResize);
+    }
 
     private async _inspectActiveStream(videoElement: HTMLVideoElement): Promise<void> {
         const report = await this._faceCaptureService.inspectStream(videoElement);
@@ -326,6 +364,7 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
                 this._drawOvalCenterAndMask();
                 this._isFaceCentered(this.lastFace.landmarks.getNose()[3]);
                 this._isFaceClose(this.lastFace.landmarks);
+                this.faceFramed = !this.errorFace;
 
                 const context = this.maskResultCanvasRef?.nativeElement?.getContext("2d", { willReadFrequently: true });
                 if (context) this._drawStatusOval(context, !this.errorFace);
@@ -341,6 +380,8 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
                     this._captureCurrentFrame(video);
                     return;
                 }
+            } else {
+                this._showNoFace();
             }
 
             this._changeDetectorRef.markForCheck();
@@ -353,6 +394,22 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
             }
         }
     };
+
+    /** Nobody in front of the camera: say so, and don't leave the oval green from an earlier frame. */
+    private _showNoFace(): void {
+        this.faceFramed = false;
+        this.errorFace = {
+            icon: "face",
+            title: this._translocoService.translate("zelf_keys.biometrics.errors.no_face_detected"),
+            subtitle: this._translocoService.translate("zelf_keys.biometrics.errors.look_at_camera"),
+        };
+
+        const context = this.maskResultCanvasRef?.nativeElement?.getContext("2d", { willReadFrequently: true });
+        if (!context) return;
+
+        this._drawOvalCenterAndMask();
+        this._drawStatusOval(context, false);
+    }
 
     private _drawOvalCenterAndMask(): void {
         const videoDim = this.camera.dimensions.video;
@@ -708,7 +765,7 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
     }
 
     private _setVideoDimensions(videoElement: HTMLVideoElement) {
-        const frame = this.displayMode === "portrait" ? this.camera.dimensions.video.max : undefined;
+        const frame = this.displayMode === "portrait" ? this.camera.dimensions.video.max : this._fitVideo(videoElement);
         const actualWidth = frame?.width || videoElement.clientWidth;
         const actualHeight = frame?.height || videoElement.clientHeight;
 
@@ -733,6 +790,19 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
         maskResultCanvas.style.marginTop = `0px`;
 
         this._changeDetectorRef.markForCheck();
+    }
+
+    /** Size ngx-webcam gives the video for its current format. The element itself still has the old size when the format changes. */
+    private _fitVideo(video: HTMLVideoElement): { width: number; height: number } | undefined {
+        const { width, height } = this.camera.dimensions.video.max || {};
+        if (!video.videoWidth || !video.videoHeight || !width || !height) return undefined;
+
+        const ratio = video.videoWidth / video.videoHeight;
+
+        return {
+            width: Math.floor(Math.min(width, height * ratio)),
+            height: Math.floor(Math.min(height, width / ratio)),
+        };
     }
 
     private _captureCurrentFrame(video: HTMLVideoElement): void {
@@ -813,6 +883,7 @@ export class BiometricsGeneralComponent implements OnInit, OnDestroy {
         this._detecting = false;
         this._unbindPreview();
         this._unbindPreview = () => undefined;
+        this._unwatchFormat();
         this._killIntervals();
         this._debounceWindowResize?.cancel();
         this._resizeObserver?.disconnect();
