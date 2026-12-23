@@ -15,6 +15,28 @@ type AptosEstimateResponse = {
     };
 };
 
+/** The network's floor for a transaction's max gas (MIN_MAX_GAS_AMOUNT in the Aptos SDK). */
+const APTOS_MIN_MAX_GAS_AMOUNT = 2_000;
+
+/** Gas to reserve for a transfer: what the simulation used plus 50%, never below the network's floor. */
+export function aptosMaxGasAmount(gasUsed: unknown): number {
+    const used = Number(gasUsed);
+    if (!Number.isFinite(used) || used <= 0) return APTOS_MIN_MAX_GAS_AMOUNT;
+
+    return Math.max(APTOS_MIN_MAX_GAS_AMOUNT, Math.ceil(used * 1.5));
+}
+
+/** Translation key for a failed simulation. A shortfall for the amount or the fee reads as insufficient funds. */
+export function aptosSimulationErrorKey(vmStatus: unknown): string {
+    return isAptosInsufficientBalance(String(vmStatus ?? "")) ? "errors.insufficient_funds" : "errors.something_went_wrong";
+}
+
+export function isAptosInsufficientBalance(text: string): boolean {
+    const upper = text.toUpperCase();
+
+    return upper.includes("INSUFFICIENT_BALANCE") || upper.includes("ECANT_PAY_GAS_DEPOSIT");
+}
+
 @Injectable({
     providedIn: "root",
 })
@@ -108,10 +130,30 @@ export class AptosService {
             throw new Error("Aptos signer does not match the selected wallet");
         }
 
-        const transaction = await this._client.transferCoinTransaction({
+        const transfer = {
             sender: signer.accountAddress,
             recipient: params.to,
             amount: aptToOctas(params.value),
+        };
+
+        // Without a limit the SDK reserves 2,000,000 gas units (about 2 APT) for the fee, and the network
+        // rejects the send from any account holding less, even though a transfer costs a tiny fraction of
+        // that (#212). Simulate first, then reserve only what the transfer uses plus a margin.
+        const draft = await this._client.transferCoinTransaction(transfer);
+        const [simulation] = await this._client.transaction.simulate.simple({
+            signerPublicKey: signer.publicKey,
+            transaction: draft,
+            options: { estimateGasUnitPrice: true, estimateMaxGasAmount: true },
+        });
+
+        if (!simulation?.success) throw new Error(aptosSimulationErrorKey(simulation?.vm_status));
+
+        const transaction = await this._client.transferCoinTransaction({
+            ...transfer,
+            options: {
+                maxGasAmount: aptosMaxGasAmount(simulation.gas_used),
+                gasUnitPrice: Number(simulation.gas_unit_price),
+            },
         });
         const pending = await this._client.signAndSubmitTransaction({ signer, transaction });
 
