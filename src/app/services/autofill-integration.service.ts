@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { Router } from "@angular/router";
 
 import { AutofillMessage, AutofillResponse, MessageSender, SendResponse, UrlInfo } from "@shared/types/autofill.types";
+import { isToolbarPopupView } from "app/core/utils/extension-view.util";
 import { AutofillDataService, AutofillUrlInfo } from "./autofill-data.service";
 import { PopoutCommunicationService, PopoutDecryptionData } from "./popout-communication.service";
 
@@ -62,6 +63,10 @@ export class AutofillIntegrationService {
 
                     return true;
                 case "PASSWORD_DECRYPTOR_DATA":
+                    // The background sends this to every extension page. Only the toolbar popup runs the
+                    // decryptor; an open Zelf tab or side panel must not start a second face capture.
+                    if (!this._isToolbarPopup()) return false;
+
                     this._handlePasswordDecryptorData(message.payload, sendResponse);
 
                     return true;
@@ -105,6 +110,11 @@ export class AutofillIntegrationService {
 
             sendResponse({ success: false, error: errorMessage });
         }
+    }
+
+    /** Seam for tests. */
+    protected _isToolbarPopup(): boolean {
+        return isToolbarPopupView();
     }
 
     private _handlePasswordDecryptorData(payload: PopoutDecryptionData, sendResponse: SendResponse): void {
