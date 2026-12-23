@@ -54,6 +54,9 @@
 
 .dashboard {
     position: relative;
+    // Fixed elements inside (the vault's + button, its sheet and its dialogs) are placed against this
+    // card instead of the browser window. In a tab they ended up outside the extension frame (#263).
+    contain: layout;
     overflow: hidden;
     display: flex;
     flex-direction: column;
