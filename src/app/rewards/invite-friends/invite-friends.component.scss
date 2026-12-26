@@ -368,7 +368,9 @@
     // Stats Cards - Glass Morphism
     &__stats {
         display: flex;
-        gap: calc(16px * var(--zns-space-scale, 1));
+        // Long words or amounts take a second line instead of leaving the column
+        flex-wrap: wrap;
+        gap: calc(12px * var(--zns-space-scale, 1));
         width: 100%;
         flex-shrink: 0;
     }
@@ -379,10 +381,10 @@
         border: 1px solid variables.$themeBorder;
         box-shadow: 0 8px 32px variables.$themeShadow;
         border-radius: calc(22px * var(--zns-space-scale, 1));
-        padding: calc(20px * var(--zns-space-scale, 1));
+        padding: calc(20px * var(--zns-space-scale, 1)) calc(14px * var(--zns-space-scale, 1));
         display: flex;
         align-items: center;
-        gap: calc(16px * var(--zns-space-scale, 1));
+        gap: calc(10px * var(--zns-space-scale, 1));
         transition: all 0.3s ease;
 
         &:hover {
